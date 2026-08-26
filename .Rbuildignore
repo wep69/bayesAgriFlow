@@ -10,3 +10,4 @@
 ^_pkgdown$
 ^_pkgdown[.]yml$
 ^SOURCE_SHA256SUMS[.]txt$
+^cheatsheet$

@@ -4,15 +4,21 @@
 
 ## Installation
 
-```r
-# Fast install without rebuilding vignettes (pak)
-pak::pak("wep69/bayesAgriFlow")
+Download and install with all dependencies and the 30 vignettes rebuilt:
 
-# Full install, rebuilding the 30 vignettes (remotes)
-remotes::install_github("wep69/bayesAgriFlow", build_vignettes = TRUE)
+```r
+remotes::install_github(
+    "wep69/bayesAgriFlow",
+    dependencies = TRUE,
+    build_vignettes = TRUE,
+    upgrade = "never",
+    force = FALSE
+)
 ```
 
 Documentation: <https://wep69.github.io/bayesAgriFlow/>
+
+Cheatsheets (PDF, outside the package installation): <https://wep69.github.io/cheatsheet/bayesAgriFlow_cheatsheets.pdf>
 
 ## Core principle
 
