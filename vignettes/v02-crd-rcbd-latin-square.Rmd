@@ -1,0 +1,416 @@
+---
+title: "CRD, RCBD, and Latin Square: One Bayesian Design-Aware Workflow"
+author: "bayesAgriFlow Development Team"
+date: "`r format(Sys.Date())`"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{CRD, RCBD, and Latin Square}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+set.seed(20260824)
+```
+
+
+# 1. Why these three designs belong in one vignette
+
+Completely randomized, randomized complete block, and Latin-square experiments
+are often taught as three separate ANOVA procedures. That organization can hide
+their common logic.
+
+All three ask about treatment differences. What changes is the
+**randomization structure and the nuisance variation that the model must
+represent**.
+
+This vignette therefore uses one progression:
+
+\[
+\text{CRD}
+\rightarrow
+\text{add one blocking direction}
+\rightarrow
+\text{add two blocking directions}.
+\]
+
+The Bayesian workflow stays recognizable while the design object changes.
+
+# 2. Learning objectives
+
+After completing this vignette, the reader should be able to:
+
+1. identify experimental units and treatment replication in a CRD;
+2. understand why an RCBD is not a CRD with an extra descriptive column;
+3. verify the defining row-column treatment arrangement of a Latin square;
+4. audit each design before fitting;
+5. fit the same Gaussian posterior-estimation engine to all three designs;
+6. construct treatment contrasts on the response scale;
+7. define ROPE and meaningful thresholds in scientific units;
+8. compare posterior uncertainty across designs;
+9. understand how `BayesFactor` and `brms` provide alternative capability
+   routes;
+10. use the frequentist ANOVA only as a conceptual crosswalk.
+
+# 3. CRD: treatment assignment at the experimental-unit level
+
+Load the simulated bioinput example.
+
+```{r crd-data}
+crd_dat <- bayes_teaching_data("crd")
+head(crd_dat)
+with(crd_dat, table(treatment))
+```
+
+The experimental unit is the unit independently assigned to a treatment. The
+`replicate` identifier is descriptive and is not a blocking factor.
+
+```{r crd-spec}
+crd <- bayes_crd(
+  crd_dat,
+  response = "yield",
+  treatment = "treatment"
+)
+
+crd_audit <- bayes_design_audit(crd)
+crd_audit
+```
+
+A balanced example is convenient for teaching, but balance is not a
+substitute for checking whether observations actually correspond to independent
+experimental units.
+
+# 4. CRD model
+
+The native version 1.0.0 model is
+
+\[
+y_{ij}
+=
+\mu+\tau_i+\varepsilon_{ij},
+\qquad
+\varepsilon_{ij}\sim N(0,\sigma^2),
+\]
+
+expressed in the treatment-coded model matrix used by R.
+
+```{r crd-fit}
+crd_fit <- bayes_fit(
+  crd,
+  engine = "native",
+  prior = bayes_prior("regularizing"),
+  draws = 2000
+)
+
+bayes_summary(crd_fit)
+```
+
+The coefficient table depends on the chosen reference level. Treatment
+comparisons are usually more directly scientific than raw treatment-coded
+coefficients.
+
+```{r crd-contrasts}
+crd_con <- bayes_contrasts(
+  crd_fit,
+  factor = "treatment",
+  rope = c(-0.20, 0.20),
+  meaningful = 0.40
+)
+
+crd_con
+```
+
+For a contrast \(A-B\), `p_a_gt_b` means
+
+\[
+P(\mu_A-\mu_B>0\mid y).
+\]
+
+The sign follows the printed contrast label.
+
+# 5. RCBD: why blocking changes the analysis
+
+Now consider cultivars evaluated in four blocks.
+
+```{r rcbd-data}
+rcbd_dat <- bayes_teaching_data("rcbd")
+with(rcbd_dat, table(block, cultivar))
+```
+
+In an RCBD, each block contains the treatment set. Blocks are introduced to
+account for a systematic source of variation that is not itself the principal
+treatment question.
+
+```{r rcbd-spec}
+rcbd <- bayes_rcbd(
+  rcbd_dat,
+  response = "yield",
+  treatment = "cultivar",
+  block = "block"
+)
+
+bayes_design_audit(rcbd)
+```
+
+The fixed-design native model is
+
+\[
+y_{ij}
+=
+\mu+\tau_i+b_j+\varepsilon_{ij}.
+\]
+
+For a multilevel Stan analysis, the package's hierarchical compiler instead
+uses a grouping-level block intercept:
+
+\[
+y_{ij}
+=
+\mu+\tau_i+u_j+\varepsilon_{ij},
+\qquad
+u_j\sim N(0,\sigma_b^2).
+\]
+
+Both preserve block structure, but the interpretation and prior specification
+of the block contribution differ. `bayesAgriFlow` does not pretend they are
+identical parameterizations.
+
+# 6. Fit and compare cultivars
+
+```{r rcbd-fit}
+rcbd_fit <- bayes_fit(
+  rcbd,
+  engine = "native",
+  prior = bayes_prior("regularizing"),
+  draws = 2000
+)
+
+rcbd_con <- bayes_contrasts(
+  rcbd_fit,
+  factor = "cultivar",
+  meaningful = 0.30
+)
+
+rcbd_con
+```
+
+A meaningful threshold of 0.30 is only an example for the simulated teaching
+scale. A real agronomic analysis should justify its threshold from biological,
+economic, management, or measurement considerations.
+
+# 7. Why block effects are not treatment replicates
+
+Suppose four blocks are present. That does not mean that every individual
+observation is independent evidence for the block effect in the same sense as
+a treatment replicate. Blocking is part of the randomization structure.
+
+This distinction becomes more important in split plots, where whole-plot and
+subplot treatments are randomized at different experimental-unit levels. The
+same design-first logic used here is carried into `v05-split-plot-experiments`.
+
+# 8. Latin square: two nuisance directions
+
+The Latin-square teaching data contain five rows, five columns, and five
+treatments.
+
+```{r latin-data}
+lat_dat <- bayes_teaching_data("latin_square")
+with(lat_dat, table(row, treatment))
+with(lat_dat, table(column, treatment))
+```
+
+A valid Latin square requires each treatment exactly once in every row and
+every column.
+
+```{r latin-spec}
+latin <- bayes_latin_square(
+  lat_dat,
+  response = "biomass",
+  treatment = "treatment",
+  row = "row",
+  column = "column"
+)
+
+lat_audit <- bayes_design_audit(latin)
+lat_audit
+lat_audit$checks$latin_square_order
+```
+
+The model is
+
+\[
+y_{ijk}
+=
+\mu+\tau_i+\rho_j+\kappa_k+\varepsilon_{ijk}.
+\]
+
+The row and column effects absorb two orthogonal nuisance directions in the
+classical balanced design.
+
+# 9. Fit the Latin-square model
+
+```{r latin-fit}
+lat_fit <- bayes_fit(
+  latin,
+  engine = "native",
+  draws = 2000
+)
+
+lat_con <- bayes_contrasts(
+  lat_fit,
+  factor = "treatment",
+  rope = c(-0.15, 0.15)
+)
+
+lat_con
+```
+
+The posterior treatment contrast is still interpreted on the response scale.
+What changed is the model's adjustment for row and column structure.
+
+# 10. A common API makes design differences visible
+
+The three analyses use the same downstream functions:
+
+```{r common-api}
+bayes_diagnose(crd_fit)
+bayes_diagnose(rcbd_fit)
+bayes_diagnose(lat_fit)
+
+bayes_pp_check(crd_fit, ndraws = 100)$observed
+bayes_pp_check(rcbd_fit, ndraws = 100)$observed
+bayes_pp_check(lat_fit, ndraws = 100)$observed
+```
+
+The common API is useful only because the design object remains explicit. A
+unified interface should not erase the differences among randomization
+structures.
+
+# 11. Frequentist crosswalk
+
+```{r frequentist}
+bayes_compare_frequentist(crd_fit)$anova
+bayes_compare_frequentist(rcbd_fit)$anova
+bayes_compare_frequentist(lat_fit)$anova
+```
+
+These are familiar ANOVA decompositions. They are shown to help students
+connect designs across inferential frameworks.
+
+The Bayesian posterior does not obtain its validity from agreement with a
+frequentist p-value. Likewise, a discrepancy between a p-value and a BF does
+not imply that one software result is wrong. The procedures condition on
+different inferential structures [@vanDoorn2021; @Tendeiro2025].
+
+# 12. Optional Bayes-factor evidence
+
+```{r bf, eval=FALSE}
+if (requireNamespace("BayesFactor", quietly = TRUE)) {
+  bf_crd <- bayes_fit(crd, engine = "bayesfactor")
+  bf_rcbd <- bayes_fit(rcbd, engine = "bayesfactor")
+  bf_lat <- bayes_fit(latin, engine = "bayesfactor")
+
+  bayes_evidence(bf_crd)
+  bayes_evidence(bf_rcbd)
+  bayes_evidence(bf_lat)
+}
+```
+
+The evidence adapter uses the priors and model-comparison conventions of
+`BayesFactor`. Therefore, use BF for its own evidence question and retain the
+posterior-estimation output for effect magnitude.
+
+# 13. Optional Stan formulation
+
+For an RCBD:
+
+```{r rcbd-brms, eval=FALSE}
+cmp <- bayes_compute(
+  backend = "cmdstanr",
+  n_cpus = 4,
+  chains = 4,
+  parallel_chains = 4
+)
+
+fit_rcbd_stan <- bayes_fit(
+  rcbd,
+  engine = "brms",
+  prior = bayes_prior(),
+  compute = cmp
+)
+
+bayes_diagnose(fit_rcbd_stan)
+bayes_contrasts(fit_rcbd_stan, "cultivar")
+```
+
+The Stan route is especially useful when future versions add heterogeneous
+variance, non-Gaussian responses, repeated measures, spatial terms, or other
+hierarchical components that cannot be represented by the narrow conjugate
+engine.
+
+# 14. Design mistakes the package cannot repair
+
+No Bayesian method can repair an experiment whose replication or randomization
+was misunderstood.
+
+Examples include:
+
+- treating subsamples as independent treatment replicates;
+- calling a column "block" even though it was not part of randomization;
+- fitting a Latin-square model to a table in which treatments do not occur once
+  per row and column;
+- ignoring missing cells that destroy the original balance;
+- assigning a block effect after data inspection merely to improve fit.
+
+The audit catches some structural symptoms. It cannot reconstruct undocumented
+randomization.
+
+# 15. Interpretation template
+
+For each design, report:
+
+1. the experimental unit;
+2. treatment assignment and blocking structure;
+3. response likelihood;
+4. prior specification and justification;
+5. posterior treatment estimates;
+6. treatment contrasts with credible intervals;
+7. direction probability only when scientifically useful;
+8. ROPE or meaningful thresholds only when justified;
+9. posterior predictive checks;
+10. prior sensitivity;
+11. MCMC diagnostics if a Stan route was used;
+12. BF only for explicitly defined evidence questions.
+
+# 16. Complete comparative script
+
+```{r all-three, eval=FALSE}
+# CRD
+crd <- bayes_crd(
+  bayes_teaching_data("crd"),
+  "yield", "treatment"
+)
+fit_crd <- bayes_fit(crd, draws = 4000)
+bayes_contrasts(fit_crd, "treatment")
+
+# RCBD
+rcbd <- bayes_rcbd(
+  bayes_teaching_data("rcbd"),
+  "yield", "cultivar", "block"
+)
+fit_rcbd <- bayes_fit(rcbd, draws = 4000)
+bayes_contrasts(fit_rcbd, "cultivar")
+
+# Latin square
+latin <- bayes_latin_square(
+  bayes_teaching_data("latin_square"),
+  "biomass", "treatment", "row", "column"
+)
+fit_latin <- bayes_fit(latin, draws = 4000)
+bayes_contrasts(fit_latin, "treatment")
+```
+
+# References

@@ -1,0 +1,347 @@
+---
+title: "Bayesian Qualitative Factorial Experiments"
+author: "bayesAgriFlow Development Team"
+date: "`r format(Sys.Date())`"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Bayesian Qualitative Factorial Experiments}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+set.seed(20260824)
+```
+
+
+# 1. Purpose
+
+Factorial experiments are not collections of unrelated one-factor tests. Their
+main value is that they allow the response to one factor to be studied across
+the levels of another factor.
+
+`bayesAgriFlow` version 1.0.0 supports qualitative factorial Gaussian models
+with all interactions implied by the supplied factor list. Blocking can also
+be declared.
+
+The central interpretive rule is:
+
+**Inspect the interaction before reducing the analysis to marginal main
+effects.**
+
+# 2. Learning objectives
+
+After completing this vignette, the reader should be able to:
+
+1. create and audit a qualitative factorial design;
+2. recognize empty or unbalanced factorial cells;
+3. understand hierarchical model terms such as `A * B`;
+4. distinguish coefficient coding from scientific contrasts;
+5. obtain posterior marginal treatment comparisons;
+6. interpret posterior interaction coefficients;
+7. apply ROPE or meaningful thresholds to comparisons;
+8. request optional model-space Bayes-factor evidence;
+9. understand the limitations of automatic inclusion evidence;
+10. prepare the analysis for future simple-effect and higher-order contrast
+    extensions.
+
+# 3. Teaching example
+
+The bundled example has two cultivars, three fertilizer treatments, and four
+blocks.
+
+```{r data}
+d <- bayes_teaching_data("factorial")
+with(d, table(block, cultivar, fertilizer))
+```
+
+Create the design object.
+
+```{r design}
+des <- bayes_factorial(
+  data = d,
+  response = "yield",
+  factors = c("cultivar", "fertilizer"),
+  block = "block"
+)
+
+des
+audit <- bayes_design_audit(des)
+audit
+```
+
+The audit verifies that all combinations exist and whether the cell counts are
+balanced.
+
+# 4. Model structure
+
+For two factors \(A\) and \(B\), the Gaussian model can be written
+
+\[
+y_{ijk}
+=
+\mu
++\alpha_i
++\beta_j
++(\alpha\beta)_{ij}
++b_k
++\varepsilon_{ijk}.
+\]
+
+The term \((\alpha\beta)_{ij}\) means that the effect of one factor is allowed
+to depend on the level of the other.
+
+The R formula compiler uses
+
+```text
+cultivar * fertilizer + block
+```
+
+for the native path and
+
+```text
+cultivar * fertilizer + (1 | block)
+```
+
+for the multilevel `brms` path.
+
+# 5. Fit the posterior model
+
+```{r fit}
+fit <- bayes_fit(
+  des,
+  engine = "native",
+  prior = bayes_prior(),
+  draws = 2500,
+  seed = 20260824
+)
+
+fit
+bayes_summary(fit)
+```
+
+Coefficient names reflect treatment contrasts used by R's model matrix. They
+are useful for reconstructing the linear predictor, but they are not always
+the most intuitive quantities for scientific reporting.
+
+# 6. Interpret the interaction first
+
+Suppose the coefficient table includes one or more terms whose names contain
+both factor names. Those terms represent departures from an additive model
+under the chosen reference coding.
+
+```{r interaction-rows}
+sm <- bayes_summary(fit)
+sm[grepl(":", sm$parameter), ]
+```
+
+A posterior interaction should be interpreted with its magnitude, interval,
+and direction probability. It should not be reduced to a binary label.
+
+A practical workflow is:
+
+1. inspect interaction terms;
+2. visualize or summarize cell means;
+3. construct scientifically planned comparisons;
+4. only then summarize marginal effects if they remain meaningful.
+
+# 7. Marginal cultivar comparison
+
+Version 1.0.0 standardizes one factor at a time over the observed distribution
+of the other variables.
+
+```{r cultivar}
+cultivar_con <- bayes_contrasts(
+  fit,
+  factor = "cultivar",
+  rope = c(-0.20, 0.20),
+  meaningful = 0.40
+)
+
+cultivar_con
+```
+
+This is a marginal comparison. It is not a replacement for cultivar
+comparisons within each fertilizer level when interaction is important.
+
+# 8. Fertilizer comparisons
+
+```{r fertilizer}
+fert_con <- bayes_contrasts(
+  fit,
+  factor = "fertilizer",
+  meaningful = 0.40
+)
+
+fert_con
+```
+
+A contrast labelled `F1 - F0` is summarized by posterior draws of the
+population-level difference after standardizing over the observed cultivar and
+block distribution represented by the fixed-design model.
+
+# 9. Direction versus practical importance
+
+A high `pd` value means that most posterior mass is on one side of zero. It
+does not show that the effect exceeds a useful agronomic difference.
+
+For a threshold \(\delta\),
+
+\[
+P(|\Delta|>\delta\mid y)
+\]
+
+asks a direct magnitude question.
+
+```{r meaningful}
+bayes_practical_significance(
+  fit,
+  threshold = 0.40,
+  factor = "fertilizer"
+)
+```
+
+The threshold should be chosen before interpreting the posterior whenever
+possible.
+
+# 10. Equivalence
+
+When two fertilizer levels would be operationally interchangeable if their
+yield difference were between \(-0.20\) and \(0.20\), the question becomes
+
+\[
+P(-0.20\leq\Delta\leq0.20\mid y).
+\]
+
+```{r equivalence}
+bayes_equivalence(
+  fit,
+  range = c(-0.20, 0.20),
+  probability = 0.95,
+  factor = "fertilizer"
+)
+```
+
+A result that does not satisfy the chosen 0.95 rule is not automatically
+evidence of a meaningful difference. It means that this specific equivalence
+decision rule was not satisfied.
+
+# 11. Prior predictive and posterior predictive checking
+
+```{r predictive}
+prior_check <- bayes_prior_predictive(
+  des,
+  bayes_prior(),
+  draws = 200
+)
+prior_check$summary
+
+ppc <- bayes_pp_check(fit, ndraws = 200)
+ppc$observed
+summary(ppc$replicated$mean)
+```
+
+For a factorial experiment, useful custom checks include:
+
+- replicated cell means;
+- replicated interaction contrasts;
+- cell-specific variances;
+- extreme responses in each treatment combination.
+
+The stored replicated-draw matrix can be used to construct these checks.
+
+# 12. Optional inclusion Bayes factors
+
+```{r bf, eval=FALSE}
+if (requireNamespace("BayesFactor", quietly = TRUE)) {
+  fit_bf <- bayes_fit(des, engine = "bayesfactor")
+  bayes_evidence(fit_bf)
+  bayes_inclusion_bf(fit_bf)
+}
+```
+
+Inclusion evidence is conditional on the enumerated model set. A model space
+containing implausible combinations should not be treated as if it were a
+scientifically pre-specified theory space.
+
+For confirmatory work, the preferable route is to define a small number of
+scientifically meaningful models or hypotheses.
+
+# 13. Stan path
+
+```{r stan, eval=FALSE}
+cmp <- bayes_compute(
+  backend = "cmdstanr",
+  n_cpus = 4,
+  chains = 4,
+  parallel_chains = 4
+)
+
+fit_stan <- bayes_fit(
+  des,
+  engine = "brms",
+  prior = bayes_prior(),
+  compute = cmp
+)
+
+bayes_diagnose(fit_stan)
+bayes_contrasts(fit_stan, "fertilizer")
+```
+
+The `brms` path also supports current extensions involving non-Gaussian
+responses, heterogeneous variance, random slopes, or more complex hierarchies.
+
+# 14. Why version 1.0.0 does not automatically print compact letters
+
+Posterior pairwise probabilities can be converted into grouping letters only
+after a decision rule is defined. Different rules can produce different
+groups:
+
+- posterior probability of superiority above a threshold;
+- posterior probability outside a ROPE;
+- probability of exceeding a meaningful difference;
+- a combination of these criteria.
+
+Therefore, version 1.0.0 leaves the posterior contrast table explicit rather
+than hiding it behind letters. A future grouping helper can be added once the
+decision rule is made fully auditable.
+
+# 15. Future simple-effect syntax
+
+The object architecture is prepared for a future interface such as:
+
+```r
+# planned, not implemented in 1.0.0
+# bayes_contrasts(
+#   fit,
+#   factor = "cultivar",
+#   by = "fertilizer"
+# )
+```
+
+Version 1.0.0 deliberately rejects unsupported semantics instead of silently
+producing a marginal comparison when the user intended a conditional one.
+
+# 16. Reporting checklist
+
+A factorial Bayesian analysis should report:
+
+- factors and levels;
+- experimental unit and blocks;
+- balance or missing cells;
+- likelihood and model formula;
+- priors and prior predictive assessment;
+- interaction estimates;
+- planned contrasts;
+- credible intervals;
+- direction probabilities only when useful;
+- meaningful thresholds or ROPE with justification;
+- posterior predictive assessment;
+- prior sensitivity;
+- sampler diagnostics for MCMC models;
+- explicit models and priors when Bayes factors are reported.
+
+# References

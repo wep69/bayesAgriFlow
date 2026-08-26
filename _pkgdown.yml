@@ -1,0 +1,19 @@
+url: https://wep69.github.io/bayesAgriFlow/
+
+template:
+  bootstrap: 5
+  lang: en
+
+development:
+  mode: release
+
+authors:
+  Walter Esfrain Pereira:
+    href: https://github.com/wep69
+  Magali Haidee Pereira Martinez:
+    href: https://github.com/wep69
+
+footer:
+  structure:
+    left: [developed_by]
+    right: [built_with]

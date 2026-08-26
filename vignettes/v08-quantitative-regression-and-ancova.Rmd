@@ -1,0 +1,556 @@
+---
+title: "Quantitative Factors, Polynomial Regression, ANCOVA, and Qualitative-by-Quantitative Models"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Quantitative Factors, Polynomial Regression, ANCOVA, and Qualitative-by-Quantitative Models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+```
+
+# Purpose
+
+This vignette extends the design-aware grammar of `bayesAgriFlow` from qualitative treatments to quantitative experimental factors and covariates. The scientific target is not merely a coefficient table. The workflow asks which experimental quantity is being varied, what functional relationship is scientifically plausible, which part of the response curve is supported by the experimental domain, and how uncertainty in the curve propagates to derived quantities.
+
+The examples use simulated agronomic teaching data. They are not empirical evidence.
+
+# Learning objectives
+
+By the end of the vignette, readers should be able to distinguish a quantitative treatment from a qualitative factor, fit linear and polynomial Bayesian regressions, use ANCOVA to adjust treatment comparisons for a quantitative baseline, interpret treatment-by-covariate interactions, fit qualitative-by-quantitative response models, and avoid extrapolating optima beyond the experimental domain.
+
+# 1. A quantitative factor is not a set of unrelated treatment labels
+
+A fertilizer dose of 0, 40, 80, 120, 160, and 200 kg ha^-1 contains ordered metric information. Converting these values to six unrelated factor levels discards that structure. Conversely, forcing a polynomial relationship solely because a variable is numeric can also be inappropriate. The model should follow the scientific question and design.
+
+```{r dose-data}
+dose <- bayes_teaching_data("dose")
+head(dose)
+range(dose$nitrogen)
+```
+
+# 2. Linear regression
+
+```{r linear-design}
+des_lin <- bayes_regression(dose, "yield", "nitrogen")
+bayes_design_audit(des_lin)
+fit_lin <- bayes_fit(des_lin, engine = "native", draws = 2000, seed = 20260824)
+bayes_summary(fit_lin)
+```
+
+The slope posterior describes uncertainty in the expected change in response per unit increase in nitrogen under the specified linear model. It does not establish that linearity is adequate. Model adequacy must be considered together with the observed domain, residual pattern, posterior predictive behavior, and biological plausibility.
+
+# 3. Polynomial response models
+
+A quadratic model is common in agronomic dose-response work because it can represent diminishing returns and an interior maximum. It should not be selected mechanically because the quadratic coefficient differs from zero.
+
+```{r quadratic}
+des_quad <- bayes_polynomial(dose, "yield", "nitrogen", degree = 2)
+fit_quad <- bayes_fit(des_quad, engine = "native", draws = 3000, seed = 20260824)
+bayes_summary(fit_quad)
+```
+
+A cubic model is available for sensitivity and genuinely asymmetric curvature, but additional flexibility increases uncertainty and the possibility of implausible shapes.
+
+```{r cubic}
+des_cubic <- bayes_polynomial(dose, "yield", "nitrogen", degree = 3)
+fit_cubic <- bayes_fit(des_cubic, engine = "native", draws = 2000, seed = 20260824)
+bayes_summary(fit_cubic)
+```
+
+# 4. Posterior prediction and model checking
+
+Posterior prediction should be examined before any optimum is reported. The optimum is a derived quantity from the fitted response surface; it inherits every modeling assumption.
+
+```{r ppc}
+bayes_pp_check(fit_quad)
+```
+
+For research analyses, the `brms` route is recommended when richer priors, hierarchical terms, or Stan-based predictive diagnostics are required.
+
+```{r brms-example, eval=FALSE}
+ctrl <- bayes_compute(backend = "cmdstanr", n_cpus = 8, chains = 4,
+                      parallel_chains = 4)
+fit_quad_stan <- bayes_fit(des_quad, engine = "brms", compute = ctrl)
+bayes_diagnose(fit_quad_stan)
+```
+
+# 5. ANCOVA
+
+ANCOVA is useful when treatment comparisons should be adjusted for a quantitative baseline covariate such as initial soil nutrient concentration. The covariate should be measured before treatment whenever a baseline-adjustment interpretation is intended.
+
+```{r ancova-data}
+anc <- bayes_teaching_data("ancova")
+head(anc)
+```
+
+The common-slope model is:
+
+```{r ancova-fit}
+des_a <- bayes_ancova(anc, "yield", "treatment", "initial_p")
+fit_a <- bayes_fit(des_a, engine = "native", draws = 2500, seed = 20260824)
+bayes_summary(fit_a)
+bayes_contrasts(fit_a, "treatment", rope = c(-0.25, 0.25), meaningful = 0.50)
+```
+
+The adjusted treatment contrasts average predictions over the observed covariate distribution in the current implementation. This population-standardization choice should be reported.
+
+# 6. Testing the parallel-slopes assumption scientifically
+
+If treatment effects may depend on the covariate, fit the interaction model rather than relying on an automatic pretest decision.
+
+```{r ancova-interaction}
+des_ai <- bayes_ancova(anc, "yield", "treatment", "initial_p", interaction = TRUE)
+fit_ai <- bayes_fit(des_ai, engine = "native", draws = 2500, seed = 20260824)
+bayes_summary(fit_ai)
+```
+
+The interaction posterior should be interpreted as variation in covariate slopes among treatments. If interaction is scientifically important, a single adjusted mean difference can obscure the response pattern.
+
+# 7. Qualitative-by-quantitative models
+
+Many agronomic experiments compare cultivars across fertilizer or irrigation rates. The key question is then whether response curves differ among cultivars.
+
+```{r qq-data}
+qq <- bayes_teaching_data("qual_quant")
+des_qq <- bayes_qual_quant(qq, "yield", "cultivar", "nitrogen")
+fit_qq <- bayes_fit(des_qq, engine = "native", draws = 2500, seed = 20260824)
+bayes_summary(fit_qq)
+```
+
+Version 1.0.0 fits the linear factor-by-quantitative interaction directly and also provides separate nonlinear, spline, and Gaussian-process workflows when a more flexible response shape is scientifically justified. The design roles keep qualitative and quantitative components explicit across these model families.
+
+# 8. Frequentist crosswalk
+
+The frequentist comparison is pedagogical. A p-value is not converted into a Bayes factor, and a confidence interval is not interpreted as a posterior probability interval. The two frameworks may address related scientific questions using different inferential objects.
+
+```{r crosswalk}
+bayes_compare_frequentist(fit_a)
+```
+
+# 9. Reporting checklist
+
+A quantitative-factor analysis should report the experimental range, units, functional form, priors, posterior summaries, uncertainty bands or derived uncertainty, predictive checks, any model comparison procedure, the definition of practical relevance, and whether reported optima fall within the experimental range. If Stan is used, sampler diagnostics and computational settings should also be reported.
+
+# 10. Common mistakes
+
+Do not convert doses to unrelated factors merely to reproduce a traditional ANOVA table. Do not select polynomial degree only by a single p-value or Bayes factor. Do not report an optimum outside the experimental domain as if it were experimentally supported. Do not interpret a narrow posterior around a misspecified curve as evidence that the curve is scientifically adequate. Do not adjust for a post-treatment covariate as though it were a baseline ANCOVA variable.
+
+# 11. Complete starter workflow
+
+```{r starter}
+dat <- bayes_teaching_data("dose")
+des <- bayes_polynomial(dat, "yield", "nitrogen", degree = 2)
+prior <- bayes_prior("regularizing")
+fit <- bayes_fit(des, prior = prior, engine = "native", draws = 3000,
+                 seed = 20260824)
+bayes_summary(fit)
+bayes_pp_check(fit)
+bayes_optimum(fit, domain = range(dat$nitrogen))
+```
+
+# Further reading
+
+The general Bayesian reporting and model-checking principles described in the package foundations vignette apply unchanged to quantitative models. The essential distinction is that a continuous experimental factor creates a response function, so uncertainty should propagate from model parameters to predictions, derivatives, turning points, and decisions rather than stopping at coefficient significance.
+
+# 12. Centering and scaling quantitative predictors
+
+The numerical representation of a quantitative predictor affects the meaning
+of the intercept and the dependence among polynomial coefficients. It does not
+change the underlying observed treatment doses.
+
+Centering can make the intercept correspond to a scientifically meaningful
+reference dose and can improve numerical geometry in more complex models.
+Scaling can also help Stan when predictors have very different magnitudes.
+However, the transformation must be recorded so predictions and optima can be
+returned to the original experimental scale.
+
+For example:
+
+```{r centered-dose}
+dose2 <- dose
+dose2$nitrogen_c <- dose2$nitrogen - mean(dose2$nitrogen)
+
+des_centered <- bayes_polynomial(
+  dose2,
+  response = "yield",
+  quantitative = "nitrogen_c",
+  degree = 2
+)
+
+bayes_design_audit(des_centered)
+```
+
+The scientific recommendation should still be expressed in the original dose
+units, not as a centered numerical value without explanation.
+
+# 13. Raw versus orthogonal polynomial representations
+
+Version 1.0.0 uses an explicit polynomial representation that preserves a
+straightforward relationship between coefficients and the original predictor.
+Orthogonal polynomials can reduce coefficient correlation, but individual
+orthogonal-polynomial coefficients are less directly interpretable in
+agronomic units.
+
+The choice of basis is computational. The scientific estimands are response
+curves, contrasts, derivatives, turning points, and predictions. Therefore,
+interpretation should focus on these derived quantities rather than on whether
+a particular polynomial coefficient is individually far from zero.
+
+# 14. Polynomial hierarchy
+
+If a quadratic model is used, the corresponding linear component should remain
+in the model. If a cubic model is used, lower-order components should normally
+remain as part of the hierarchical polynomial representation.
+
+Selecting isolated powers because they individually cross a threshold can
+produce a difficult-to-interpret curve. The package therefore treats degree as
+a structural model choice rather than as a collection of independent
+coefficient tests.
+
+# 15. Compare candidate response curves predictively
+
+When Stan fits are available, candidate curves can be compared by predictive
+performance rather than by a sequence of p-value deletion steps.
+
+```{r polynomial-loo, eval=FALSE}
+ctrl <- bayes_compute(
+  backend = "cmdstanr",
+  n_cpus = 8,
+  chains = 4,
+  parallel_chains = 4,
+  seed = 20260824
+)
+
+fit1 <- bayes_fit(
+  bayes_polynomial(dose, "yield", "nitrogen", degree = 1),
+  engine = "brms", compute = ctrl
+)
+fit2 <- bayes_fit(
+  bayes_polynomial(dose, "yield", "nitrogen", degree = 2),
+  engine = "brms", compute = ctrl
+)
+fit3 <- bayes_fit(
+  bayes_polynomial(dose, "yield", "nitrogen", degree = 3),
+  engine = "brms", compute = ctrl
+)
+
+bayes_compare_models(linear = fit1, quadratic = fit2, cubic = fit3)
+```
+
+Predictive comparison is only one part of model choice. Also examine curve
+shape, experimental support, posterior predictive adequacy, stability of the
+optimum, and biological plausibility.
+
+# 16. Response-scale predictions and uncertainty bands
+
+A coefficient table is not a response curve. Use posterior predictions across
+the observed domain.
+
+```{r dose-predictions}
+grid <- data.frame(
+  nitrogen = seq(min(dose$nitrogen), max(dose$nitrogen), length.out = 41)
+)
+
+pred_quad <- bayes_predict(
+  fit_quad,
+  newdata = grid,
+  type = "mean"
+)
+
+head(cbind(grid, pred_quad$summary))
+```
+
+The posterior interval around the expected response represents uncertainty in
+the fitted mean curve. A posterior predictive interval is wider because it
+also includes observation-level variation.
+
+# 17. Extrapolation is a scientific decision
+
+The regression equation can be evaluated outside the experimental range, but
+that does not mean the extrapolated values are supported by the experiment.
+
+For dose-response studies, the default scientific domain should usually be the
+range of tested doses. Extrapolation may be appropriate when supported by
+independent biological knowledge, but it should be explicit and should not be
+hidden inside an automatic optimization function.
+
+# 18. ANCOVA begins with temporal ordering
+
+A variable should not be called a baseline covariate merely because it is
+numeric. A baseline-adjustment interpretation requires that the covariate be
+measured before treatment assignment or before treatment could affect it.
+
+Adjusting for a post-treatment variable can change the estimand and may
+introduce bias. `bayesAgriFlow` cannot infer causal timing from a column name.
+The analyst must document why the covariate belongs in the model.
+
+# 19. Centering the ANCOVA covariate
+
+Treatment coefficients in an ANCOVA are conditional on the covariate reference
+value. Centering the covariate at a meaningful value can make this reference
+scientifically useful.
+
+```{r centered-ancova}
+anc2 <- anc
+anc2$initial_p_c <- anc2$initial_p - mean(anc2$initial_p)
+
+des_ac <- bayes_ancova(
+  anc2,
+  response = "yield",
+  treatment = "treatment",
+  covariate = "initial_p_c"
+)
+
+bayes_design_audit(des_ac)
+```
+
+At zero on the centered scale, treatment contrasts refer to a plot with the
+average initial phosphorus concentration in this dataset.
+
+# 20. Common-slope ANCOVA as an estimand
+
+The common-slope ANCOVA assumes that the relationship between the covariate
+and response is shared across treatment groups. Under this model, adjusted
+treatment comparisons are conditional on that common relationship.
+
+This should not be described as merely “correcting the data for phosphorus.”
+The covariate is part of a model that defines the treatment comparison.
+
+# 21. Treatment-specific slopes
+
+When the interaction is scientifically plausible, the model becomes:
+
+\[
+y_i = \beta_0 + \beta_T T_i + \beta_X X_i +
+      \beta_{TX} T_i X_i + \varepsilon_i.
+\]
+
+The treatment difference now depends on \(X\). Consequently, a single adjusted
+mean difference may no longer summarize the scientific effect.
+
+Response predictions at meaningful baseline values are usually clearer.
+
+# 22. Prediction grid for ANCOVA interactions
+
+```{r ancova-grid}
+anc_grid <- expand.grid(
+  treatment = levels(anc$treatment),
+  initial_p = as.numeric(stats::quantile(anc$initial_p, c(0.25, 0.50, 0.75)))
+)
+
+pred_ai <- bayes_predict(
+  fit_ai,
+  newdata = anc_grid,
+  type = "mean"
+)
+
+head(cbind(anc_grid, pred_ai$summary))
+```
+
+These values can be used to explain how treatment differences change across
+the baseline covariate rather than reducing the interaction to a single test.
+
+# 23. Qualitative-by-quantitative interactions
+
+A cultivar-by-dose interaction means that the expected dose response differs
+among cultivars. In the current linear version, this means different slopes.
+
+A useful visualization shows all cultivar curves on the same dose axis with
+posterior uncertainty. A useful numerical summary may include the posterior
+difference between cultivars at selected doses.
+
+```{r qq-grid}
+qq_grid <- expand.grid(
+  cultivar = levels(qq$cultivar),
+  nitrogen = sort(unique(qq$nitrogen))
+)
+
+pred_qq <- bayes_predict(
+  fit_qq,
+  newdata = qq_grid,
+  type = "mean"
+)
+
+head(cbind(qq_grid, pred_qq$summary))
+```
+
+# 24. Do not average away an important interaction
+
+When curves cross, a marginal average treatment effect can be small even if
+large treatment differences occur at important doses. Conversely, a marginal
+difference can be large while the treatments are practically equivalent over
+a locally important dose range.
+
+The analysis should follow the scientific estimand. If the question concerns a
+recommended dose, comparisons should be made near the relevant dose or over a
+clearly defined dose distribution.
+
+# 25. Practical relevance for slopes
+
+A ROPE for a slope must be defined in response units per predictor unit. For
+example, a slope difference of 0.01 t ha^-1 per kg N ha^-1 may or may not be
+agronomically meaningful depending on the dose range and production context.
+
+An apparently small slope difference can accumulate to a large response
+difference over 200 kg N ha^-1. This is why practical relevance is often
+better evaluated on the predicted-response scale.
+
+# 26. Bayes factors and polynomial models
+
+A Bayes factor can compare explicitly specified models, but it should not be
+used as an automatic degree-selection machine without considering priors and
+scientific plausibility.
+
+The marginal likelihood depends on priors over all model-specific parameters.
+Very broad priors can materially affect BF results. The prior-sensitivity
+principles explained in the Bayesian evidence vignette apply here as well.
+
+# 27. Posterior predictive checks for regression curves
+
+A posterior predictive check should target features that matter for the
+response curve:
+
+- systematic lack of fit across the dose range;
+- changing residual spread;
+- curvature not represented by the selected degree;
+- extreme observations;
+- treatment-specific lack of fit in qualitative-by-quantitative models;
+- block-related patterns if blocking is part of the design.
+
+A high posterior probability for a quadratic coefficient does not compensate
+for a visibly inadequate response shape.
+
+# 28. Heterogeneous residual variation
+
+Dose-response experiments can show larger variability at high doses or under
+particular treatments. Version 1.0.0 exposes heterogeneous residual SD through
+the mixed-model design layer. A future release can integrate the same structure
+directly into more quantitative-design convenience wrappers.
+
+When heteroscedasticity is scientifically important, use the explicit mixed
+model route rather than transforming the response automatically.
+
+# 29. Random blocks in quantitative experiments
+
+A blocked dose-response experiment contains both a quantitative fixed effect
+and block-related dependence. The current dedicated quantitative wrappers keep
+the original quantitative teaching grammar simple, while the current mixed-model layer provides
+the hierarchical route for advanced analyses.
+
+For a publication model with random block effects and a quantitative slope,
+construct a `bayes_mixed()` model explicitly.
+
+```{r quantitative-mixed, eval=FALSE}
+dm <- bayes_teaching_data("mixed")
+
+des_m <- bayes_mixed(
+  dm,
+  response = "yield",
+  fixed = ~ nitrogen,
+  group = "block",
+  random_slopes = list(block = "nitrogen")
+)
+
+bayes_plan(des_m)
+```
+
+# 30. Model comparison and scientific stability
+
+A model should not be preferred merely because it has the best point estimate
+of ELPD. Examine uncertainty in ELPD differences, posterior predictive checks,
+and whether the substantive conclusion remains stable across plausible models.
+
+For optimum estimation, especially examine whether the posterior optimum is
+stable across candidate response curves. A model that shifts the optimum from
+80 to 200 kg ha^-1 under small changes in specification signals substantial
+model uncertainty.
+
+# 31. Reproducibility requirements
+
+For every quantitative analysis, preserve:
+
+- original units;
+- transformations and centering constants;
+- experimental domain;
+- prior specification;
+- random seed;
+- backend and software versions;
+- sampler controls when Stan is used;
+- model-comparison settings;
+- prediction grids used for reported figures and optima.
+
+This information is necessary to reconstruct derived quantities exactly.
+
+# 32. Reporting example structure
+
+A complete report can be organized as:
+
+1. **Design and estimand.** Identify the quantitative treatment and its tested
+   domain.
+2. **Model.** State the response function and likelihood.
+3. **Prior.** Report prior distributions and their justification.
+4. **Computation.** Report engine, chains, iterations, warmup, and CPU settings
+   when applicable.
+5. **Diagnostics.** Report convergence and posterior predictive checks.
+6. **Response function.** Present posterior predictions with uncertainty.
+7. **Derived quantities.** Report contrasts, slopes, or optima with posterior
+   uncertainty.
+8. **Sensitivity.** Describe relevant prior or model-form sensitivity.
+9. **Limits.** State the experimental domain and any extrapolation explicitly.
+
+# 33. Extended starter workflow using CmdStanR
+
+```{r advanced-starter, eval=FALSE}
+library(bayesAgriFlow)
+
+d <- bayes_teaching_data("dose")
+
+des <- bayes_polynomial(
+  d,
+  response = "yield",
+  quantitative = "nitrogen",
+  degree = 2
+)
+
+ctrl <- bayes_compute(
+  backend = "cmdstanr",
+  n_cpus = 8,
+  chains = 4,
+  parallel_chains = 4,
+  seed = 20260824
+)
+
+fit <- bayes_fit(
+  des,
+  engine = "brms",
+  prior = bayes_prior("regularizing"),
+  compute = ctrl
+)
+
+bayes_diagnose(fit)
+bayes_pp_check(fit)
+
+nd <- data.frame(
+  nitrogen = seq(min(d$nitrogen), max(d$nitrogen), length.out = 101)
+)
+
+bayes_predict(fit, newdata = nd, type = "mean")
+bayes_optimum(fit, domain = range(d$nitrogen))
+```
+
+# 34. Scope and future extensions
+
+The current quantitative module provides linear and polynomial response
+models, ANCOVA, qualitative-by-quantitative linear interactions, response-scale
+prediction, and posterior optimization. The architecture is prepared for
+nonlinear dose-response curves, plateau models, random-coefficient response
+curves, heteroscedastic quantitative models, model averaging, projection
+predictive selection, and decision-theoretic recommendations.
+
+Those future methods should extend the same design-first workflow rather than
+create a separate API for each regression family.

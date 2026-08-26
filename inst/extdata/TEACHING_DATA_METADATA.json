@@ -1,0 +1,193 @@
+{
+  "seed": 20260824,
+  "status": "simulated teaching and validation data; not field evidence",
+  "datasets": {
+    "agri_crd.csv": {
+      "design": "CRD",
+      "response": "yield",
+      "generator": "Gaussian additive treatment model",
+      "n": 32
+    },
+    "agri_rcbd.csv": {
+      "design": "RCBD",
+      "response": "yield",
+      "generator": "Gaussian block + cultivar model",
+      "n": 20
+    },
+    "agri_latin_square.csv": {
+      "design": "Latin square",
+      "response": "biomass",
+      "generator": "Gaussian row + column + treatment model",
+      "n": 25
+    },
+    "agri_factorial.csv": {
+      "design": "2 x 3 factorial in blocks",
+      "response": "yield",
+      "generator": "Gaussian cultivar * fertilizer + block model",
+      "n": 24
+    },
+    "agri_splitplot.csv": {
+      "design": "split plot",
+      "response": "yield",
+      "generator": "Gaussian block + irrigation + cultivar + interaction + whole-plot error + subplot error",
+      "n": 36
+    },
+    "agri_dose.csv": {
+      "design": "quantitative dose response",
+      "response": "yield",
+      "generator": "Gaussian quadratic nitrogen response",
+      "n": 30
+    },
+    "agri_ancova.csv": {
+      "design": "ANCOVA",
+      "response": "yield",
+      "generator": "Gaussian treatment + initial soil P model",
+      "n": 36
+    },
+    "agri_qual_quant.csv": {
+      "design": "qualitative by quantitative",
+      "response": "yield",
+      "generator": "Gaussian cultivar-specific quantitative response",
+      "n": 72
+    },
+    "agri_mixed.csv": {
+      "design": "random-intercept and random-slope mixed model",
+      "response": "yield",
+      "generator": "Gaussian nitrogen response with block-specific intercepts and slopes",
+      "n": 40
+    },
+    "agri_repeated.csv": {
+      "design": "repeated measures",
+      "response": "height",
+      "generator": "Gaussian treatment x time model with plot random intercepts/slopes and AR(1)-like residuals",
+      "n": 120
+    },
+    "agri_split_split.csv": {
+      "design": "split-split plot",
+      "response": "yield",
+      "generator": "Gaussian three-stage randomization with whole-plot and subplot errors",
+      "n": 48
+    },
+    "agri_strip_plot.csv": {
+      "design": "strip plot",
+      "response": "yield",
+      "generator": "Gaussian orthogonal strip randomization with row- and column-strip errors",
+      "n": 36
+    },
+    "agri_glmm_count.csv": {
+      "design": "negative-binomial GLMM teaching data",
+      "response": "insects",
+      "generator": "Gamma-Poisson counts with random block effect",
+      "n": 72
+    },
+    "agri_glmm_binomial.csv": {
+      "design": "binomial GLMM teaching data",
+      "response": "infected",
+      "generator": "Binomial disease incidence with random block effect",
+      "n": 48
+    },
+    "agri_heterogeneous.csv": {
+      "design": "heterogeneous Gaussian mixed model",
+      "response": "yield",
+      "generator": "Treatment-specific residual SDs with random block effect",
+      "n": 32
+    },
+    "agri_nonlinear.csv": {
+      "design": "nonlinear quantitative response",
+      "response": "yield",
+      "generator": "Gaussian Mitscherlich-like nitrogen response",
+      "n": 42
+    },
+    "agri_smooth.csv": {
+      "design": "flexible one-dimensional smooth",
+      "response": "biomass",
+      "generator": "Gaussian nonlinear soil-moisture response",
+      "n": 54
+    },
+    "agri_gp.csv": {
+      "design": "two-dimensional response surface",
+      "response": "yield",
+      "generator": "Gaussian nonlinear nitrogen-by-water surface",
+      "n": 80
+    },
+    "agri_bart.csv": {
+      "design": "flexible multivariable prediction",
+      "response": "yield",
+      "generator": "Gaussian nonlinear response with interactions and cultivar thresholds",
+      "n": 160
+    },
+    "agri_spatial.csv": {
+      "design": "spatial field trial",
+      "response": "yield",
+      "generator": "Gaussian treatment response plus smooth two-dimensional spatial field effect",
+      "n": 80
+    },
+    "agri_gxe.csv": {
+      "design": "multi-environment genotype trial",
+      "response": "yield",
+      "generator": "Gaussian genotype + environment + genotype-by-environment + nested block model",
+      "n": 120
+    },
+    "agri_multivariate.csv": {
+      "design": "multivariate blocked experiment",
+      "response": "biomass, nitrogen_uptake, water_use_efficiency",
+      "generator": "Correlated Gaussian plant-trait responses with shared latent biological variation",
+      "n": 54
+    },
+    "agri_measurement_error.csv": {
+      "design": "predictor measurement error",
+      "response": "yield",
+      "generator": "Gaussian yield model with latent soil N and known observation-specific soil-N measurement error",
+      "n": 80
+    },
+    "agri_missing.csv": {
+      "design": "joint missing-predictor model",
+      "response": "yield",
+      "generator": "Gaussian yield model with partially missing continuous soil-N predictor",
+      "n": 90,
+      "missingness_note": "Eighteen soil_n values are intentionally missing, concentrated among lower organic_matter observations, so the auxiliary organic-matter model is informative for the teaching workflow."
+    },
+    "agri_censored.csv": {
+      "design": "left-censored laboratory response",
+      "response": "residue",
+      "generator": "Lognormal treatment response with laboratory limit of detection",
+      "n": 108
+    },
+    "agri_ordinal.csv": {
+      "design": "ordinal disease severity",
+      "response": "severity",
+      "generator": "Five-category latent severity model with block and treatment effects",
+      "n": 144
+    },
+    "agri_mixture.csv": {
+      "design": "finite mixture response",
+      "response": "seed_weight",
+      "generator": "Two-component Gaussian seed-weight mixture with treatment-dependent location",
+      "n": 200
+    },
+    "agri_distributional.csv": {
+      "design": "distributional regression",
+      "response": "yield",
+      "generator": "Gaussian irrigation and treatment response with irrigation- and treatment-dependent residual SD",
+      "n": 48
+    },
+    "agri_model_selection.csv": {
+      "design": "predictive model selection and model averaging",
+      "response": "yield",
+      "generator": "Gaussian agronomic response with nonlinear nitrogen effect, correlated predictors, and irrelevant noise variables",
+      "n": 160
+    },
+    "agri_decision.csv": {
+      "design": "blocked treatment decision with costs",
+      "response": "yield",
+      "generator": "Four nitrogen-management actions with treatment-specific costs and posterior decision uncertainty",
+      "n": 96
+    },
+    "agri_voi.csv": {
+      "design": "value-of-information nested-simulation teaching output",
+      "response": "conditional expected utility",
+      "generator": "Five hundred hypothetical future datasets summarized by action-specific conditional expected utilities under weather uncertainty",
+      "n": 500
+    }
+  }
+}

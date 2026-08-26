@@ -1,0 +1,879 @@
+---
+title: "bayesAgriFlow: From Experimental Design Foundations to Unified Bayesian Analysis"
+author: "bayesAgriFlow Development Team"
+date: "`r format(Sys.Date())`"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{bayesAgriFlow: Foundations to Advanced Unified Bayesian Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+set.seed(20260824)
+```
+
+
+# 1. Why this tutorial exists
+
+Bayesian analysis of agricultural experiments can become difficult for a reason
+that is independent of Bayes' theorem. Several scientific decisions have to be
+made at the same time:
+
+1. identify the experimental unit;
+2. reconstruct the randomization and blocking structure;
+3. decide which effects are fixed, nuisance, or grouping-level;
+4. choose a likelihood;
+5. choose priors and inspect what they imply before observing the data;
+6. fit the model with a numerical method appropriate for its complexity;
+7. diagnose the fit before interpreting it;
+8. distinguish parameter estimation from evidence between hypotheses;
+9. define treatment contrasts in scientifically meaningful units;
+10. decide whether a difference is merely directional or large enough to matter;
+11. assess predictive adequacy;
+12. communicate the result without translating Bayesian quantities into
+    frequentist terminology.
+
+`bayesAgriFlow` is organized around those decisions. Its central rule is:
+
+**Start with the experimental unit and randomization. Define the scientific
+estimand. Specify priors. Fit and diagnose the model. Only then interpret
+effects, comparisons, evidence, and decisions.**
+
+This principle follows the design-first instructional structure used throughout
+the Scientific Package Builder workflow. It is also consistent with Bayesian
+reporting guidance that separates model specification, prior justification,
+computation, posterior description, decisions, sensitivity, and
+reproducibility [@Kruschke2021; @vanDoorn2021].
+
+The package does not present a Bayes factor as a Bayesian p-value. A Bayes
+factor compares the predictive performance of specified models or hypotheses,
+whereas posterior estimation describes uncertainty about parameters or derived
+quantities [@Tendeiro2025; @HeldOtt2018].
+
+# 2. Learning objectives
+
+After completing this tutorial, the reader should be able to:
+
+1. create explicit CRD, RCBD, Latin-square, factorial, and split-plot design
+   objects;
+2. audit replication, balance, Latin-square structure, and split-plot
+   experimental units;
+3. distinguish a design object from a fitted statistical model;
+4. specify transparent priors and perform prior predictive checks;
+5. use the dependency-light native Gaussian teaching engine;
+6. understand when the `brms`/Stan route is required;
+7. configure `cmdstanr`, parallel chains, CPU budgets, and optional
+   within-chain threads;
+8. summarize posterior location, uncertainty, direction probability, and
+   standardized descriptive effect indices;
+9. construct pairwise treatment contrasts from posterior draws;
+10. use a scientifically justified region of practical equivalence;
+11. calculate probabilities of exceeding meaningful effect thresholds;
+12. distinguish posterior estimation, ROPE decisions, and Bayes-factor
+    evidence;
+13. perform posterior predictive checks;
+14. interpret R-hat, effective sample sizes, divergences, tree depth, and
+    E-BFMI for Stan fits;
+15. use the frequentist crosswalk as a teaching aid without treating its
+    output as a Bayesian calibration;
+16. produce a Markdown report and audit reporting completeness;
+17. analyze quantitative factors, polynomial curves, ANCOVA, and posterior optima;
+18. specify general mixed models with random slopes, nested or crossed grouping,
+    and heterogeneous residual variation;
+19. model repeated measurements with explicit subject and time roles and an
+    optional Gaussian AR(1) residual structure;
+20. analyze split-split-plot and strip-plot randomization structures;
+21. fit non-Gaussian GLMMs and interpret effects on the response scale;
+22. understand how the version 1.0.0 architecture supports classical, flexible, complex-system, model-uncertainty, and decision workflows and can accommodate future
+    spatial field trials, genotype-by-environment models, multivariate
+    responses, measurement error, censoring, and other advanced extensions.
+
+# 3. The package in one map
+
+The public API is intentionally layered.
+
+| Layer | Scientific purpose | Main functions |
+|---|---|---|
+| Design | Encode experimental roles and randomization | `bayes_design()`, `bayes_crd()`, `bayes_rcbd()`, `bayes_latin_square()`, `bayes_factorial()`, `bayes_split_plot()`, `bayes_split_split_plot()`, `bayes_strip_plot()`, `bayes_mixed()`, `bayes_repeated()`, `bayes_glmm()` |
+| Audit | Detect structural problems before fitting | `bayes_design_audit()`, `bayes_plan()` |
+| Priors | Make prior assumptions explicit | `bayes_prior()`, `bayes_prior_predictive()`, `bayes_prior_sensitivity()` |
+| Computation | Control backend and hardware | `bayes_compute()`, `bayes_compute_info()`, `bayes_capabilities()` |
+| Fit | Compile and estimate the model | `bayes_fit()`, `bayes_analyze()` |
+| Posterior | Estimate effects and contrasts | `bayes_summary()`, `bayes_effects()`, `bayes_contrasts()`, `bayes_hypothesis()` |
+| Practical relevance | Define equivalence and meaningful effects | `bayes_rope()`, `bayes_equivalence()`, `bayes_practical_significance()` |
+| Evidence | Compare models or hypotheses | `bayes_evidence()`, `bayes_bf()`, `bayes_inclusion_bf()` |
+| Prediction | Obtain response-scale means or predictive distributions | `bayes_predict()`, `bayes_optimum()`, `bayes_economic_optimum()` |
+| Hierarchy | Summarize group-level variation and compare models | `bayes_variance_components()`, `bayes_random_effects()`, `bayes_loo()`, `bayes_compare_models()` |
+| Validation | Check computation and predictive behavior | `bayes_diagnose()`, `bayes_pp_check()` |
+| Communication | Compare frameworks and report | `bayes_compare_frequentist()`, `bayes_plot()`, `bayes_table()`, `bayes_report()`, `bayes_report_check()` |
+
+The conceptual workflow is
+
+\[
+\boxed{
+\text{design}
+\rightarrow
+\text{audit}
+\rightarrow
+\text{prior}
+\rightarrow
+\text{fit}
+\rightarrow
+\text{diagnostics}
+\rightarrow
+\text{posterior effects}
+\rightarrow
+\text{practical relevance}
+\rightarrow
+\text{evidence/prediction}
+\rightarrow
+\text{report}
+}
+\]
+
+# 4. Teaching data are not field evidence
+
+The package bundles fifteen simulated datasets. Their purpose is to make
+examples reproducible and to support parameter-recovery and validation
+exercises across simple, quantitative, hierarchical, repeated, and
+non-Gaussian models.
+
+```{r data-catalog}
+lapply(
+  c("crd", "rcbd", "latin_square", "factorial", "split_plot",
+    "dose", "ancova", "qual_quant", "mixed", "repeated",
+    "split_split", "strip_plot", "glmm_count", "glmm_binomial",
+    "heterogeneous"),
+  function(x) dim(bayes_teaching_data(x))
+)
+```
+
+The generator seed and design descriptions are stored in
+`inst/extdata/TEACHING_DATA_METADATA.json`. Numerical results from these
+datasets illustrate software behavior only.
+
+# 5. Begin with a completely randomized design
+
+Consider a treatment experiment in which each experimental unit receives one
+of four bioinput treatments.
+
+```{r crd-design}
+d_crd <- bayes_teaching_data("crd")
+
+crd <- bayes_crd(
+  data = d_crd,
+  response = "yield",
+  treatment = "treatment"
+)
+
+crd
+bayes_design_audit(crd)
+```
+
+The design object does not fit a model. It records the roles that must be
+preserved by any backend.
+
+## 5.1 Analysis plan
+
+```{r crd-plan}
+bayes_plan(crd)
+bayes_capabilities("crd")
+```
+
+For simple fixed-effect Gaussian designs, version 1.0.0 chooses the native
+conjugate engine by default. This route is primarily pedagogical and provides a
+small dependency footprint. It is not intended to replace a fully specified
+Stan model when the scientific analysis requires custom priors, hierarchical
+effects, alternative likelihoods, or more complex parameterization.
+
+# 6. Prior specification before fitting
+
+A Bayesian model contains a likelihood and priors. Priors are not an optional
+annotation added after fitting.
+
+```{r prior}
+pr <- bayes_prior("regularizing")
+pr
+```
+
+The native teaching engine uses scale-aware regularizing priors. Its intercept
+prior is centered at the observed response mean and scale is calibrated to the
+observed response SD. That construction is transparent and convenient for
+instruction, but it is partly data-calibrated. Confirmatory studies that require
+priors elicited independently of the current data should use explicit
+scientific priors through the `brms` path.
+
+## 6.1 Prior predictive checking
+
+```{r prior-predictive}
+prior_sim <- bayes_prior_predictive(crd, pr, draws = 200)
+prior_sim$summary
+```
+
+A prior predictive check asks whether draws from the prior model generate data
+that are plausible on the measurement scale. It is not an assessment of model
+fit to the observed data. Bayesian reporting guidelines explicitly recommend
+showing that the prior generates scientifically defensible data patterns
+[@Kruschke2021].
+
+# 7. Fit the native posterior model
+
+For the Gaussian fixed-effect engine,
+
+\[
+\mathbf y \mid \boldsymbol\beta,\sigma^2
+\sim
+N(\mathbf X\boldsymbol\beta,\sigma^2\mathbf I),
+\]
+
+with
+
+\[
+\boldsymbol\beta \mid \sigma^2
+\sim
+N(\mathbf m_0,\sigma^2\mathbf V_0),
+\qquad
+\sigma^2 \sim \operatorname{InvGamma}(a_0,b_0).
+\]
+
+The posterior remains conjugate. Let
+
+\[
+\mathbf V_n =
+(\mathbf V_0^{-1}+\mathbf X^\mathsf T\mathbf X)^{-1}
+\]
+
+and
+
+\[
+\mathbf m_n =
+\mathbf V_n
+\left(
+\mathbf V_0^{-1}\mathbf m_0+
+\mathbf X^\mathsf T\mathbf y
+\right).
+\]
+
+Then posterior draws of \(\sigma^2\) and \(\boldsymbol\beta\) can be obtained
+directly without an MCMC chain. This is useful for teaching because sampling
+diagnostics such as R-hat and divergences are not needed for this narrow
+conjugate model.
+
+```{r crd-fit}
+fit_crd <- bayes_fit(
+  crd,
+  engine = "native",
+  prior = pr,
+  draws = 2000,
+  seed = 20260824
+)
+
+fit_crd
+head(bayes_summary(fit_crd))
+```
+
+# 8. Effects: direction is not magnitude
+
+```{r effects}
+head(bayes_effects(fit_crd))
+```
+
+The output separates several ideas.
+
+- The posterior median is an effect estimate.
+- The credible interval describes posterior uncertainty.
+- `p_positive` and `p_negative` describe direction.
+- `pd` is the larger of those two direction probabilities.
+- `standardized_median` is a descriptive scaling by the observed response SD.
+
+A high probability that an effect is positive does not establish that the
+effect is agronomically important. Direction and practical magnitude are
+different questions [@Makowski2019].
+
+# 9. Treatment comparisons
+
+```{r contrasts}
+con_crd <- bayes_contrasts(
+  fit_crd,
+  factor = "treatment",
+  rope = c(-0.20, 0.20),
+  meaningful = 0.40
+)
+
+con_crd
+```
+
+For treatment levels \(i\) and \(j\), the package forms posterior draws
+
+\[
+\Delta_{ij}^{(s)} =
+\mu_i^{(s)}-\mu_j^{(s)}.
+\]
+
+It then reports quantities such as
+
+\[
+P(\Delta_{ij}>0\mid y),
+\]
+
+\[
+P(\Delta_{ij}\in \mathrm{ROPE}\mid y),
+\]
+
+and
+
+\[
+P(|\Delta_{ij}|>\delta_{\mathrm{meaningful}}\mid y).
+\]
+
+These are not interchangeable statistics. The first concerns direction, the
+second concerns a user-defined equivalence region, and the third concerns a
+minimum effect magnitude.
+
+# 10. ROPE must be scientific
+
+A ROPE is not a generic statistical constant. Its limits should correspond to
+changes that are negligible for the scientific application.
+
+```{r rope}
+bayes_rope(
+  fit_crd,
+  range = c(-0.20, 0.20),
+  factor = "treatment"
+)
+
+bayes_equivalence(
+  fit_crd,
+  range = c(-0.20, 0.20),
+  probability = 0.95,
+  factor = "treatment"
+)
+```
+
+BARG recommends reporting and justifying both ROPE limits and the posterior
+mass required for a decision [@Kruschke2021]. The package therefore does not
+silently assign a universal treatment-comparison ROPE.
+
+# 11. Prior sensitivity
+
+```{r prior-sensitivity}
+sens <- bayes_prior_sensitivity(
+  crd,
+  coefficient_scales = c(1, 2.5, 5),
+  draws = 1000
+)
+
+head(sens)
+```
+
+Sensitivity analysis asks whether conclusions depend strongly on plausible
+alternative priors. This becomes especially important when data are sparse or
+Bayes factors are used, because marginal likelihoods depend on priors
+[@Tendeiro2025; @HeldOtt2018].
+
+# 12. Posterior predictive checking
+
+```{r ppc}
+ppc <- bayes_pp_check(fit_crd, ndraws = 200)
+ppc$observed
+summary(ppc$replicated$mean)
+summary(ppc$replicated$sd)
+```
+
+The package returns replicated draws, not only a single figure. This makes it
+possible to build checks that correspond to the actual design. For example,
+one can compare group-specific spreads, extreme values, or replicated
+treatment differences.
+
+# 13. RCBD: randomization changes the model
+
+Load the blocked cultivar experiment.
+
+```{r rcbd}
+d_rcbd <- bayes_teaching_data("rcbd")
+
+rcbd <- bayes_rcbd(
+  d_rcbd,
+  response = "yield",
+  treatment = "cultivar",
+  block = "block"
+)
+
+bayes_design_audit(rcbd)
+fit_rcbd <- bayes_fit(rcbd, engine = "native", draws = 2000)
+bayes_contrasts(fit_rcbd, "cultivar", meaningful = 0.30)
+```
+
+In the native engine, blocks enter as nuisance fixed effects. In the `brms`
+hierarchical compiler, RCBD blocks enter as a grouping-level intercept. In the
+`BayesFactor` evidence adapter they may also be represented as random nuisance
+terms. Those routes answer closely related experimental questions, but their
+priors and parameterizations are not assumed to be identical.
+
+# 14. Latin square: two blocking directions
+
+```{r latin}
+d_lat <- bayes_teaching_data("latin_square")
+
+latin <- bayes_latin_square(
+  d_lat,
+  response = "biomass",
+  treatment = "treatment",
+  row = "row",
+  column = "column"
+)
+
+bayes_design_audit(latin)
+fit_lat <- bayes_fit(latin, draws = 1500)
+bayes_contrasts(fit_lat, "treatment")
+```
+
+The audit verifies that each treatment occurs once per row and once per column
+and that each row-column cell contains one observation. The model does not make
+a malformed Latin square valid.
+
+# 15. Factorial experiments: interactions first
+
+```{r factorial}
+d_fac <- bayes_teaching_data("factorial")
+
+fac <- bayes_factorial(
+  d_fac,
+  response = "yield",
+  factors = c("cultivar", "fertilizer"),
+  block = "block"
+)
+
+bayes_design_audit(fac)
+fit_fac <- bayes_fit(fac, draws = 2000)
+head(bayes_summary(fit_fac))
+```
+
+The compiled model contains `cultivar * fertilizer`. When an interaction is
+scientifically meaningful, main-effect summaries should not be interpreted in
+isolation. Version 1.0.0 allows marginal pairwise comparisons for one factor at
+a time, averaged over the observed distribution of the other factor.
+
+```{r factorial-contrast}
+bayes_contrasts(fit_fac, factor = "cultivar")
+bayes_contrasts(fit_fac, factor = "fertilizer")
+```
+
+Dedicated simple-effect and interaction-contrast syntax is reserved for a
+later version so that it can be added without changing the core object model.
+
+# 16. Bayes factors as relative evidence
+
+If `BayesFactor` is installed, a model-space evidence analysis can be requested.
+
+```{r bf, eval=FALSE}
+fit_bf <- bayes_fit(
+  crd,
+  engine = "bayesfactor"
+)
+
+bayes_evidence(fit_bf)
+bayes_inclusion_bf(fit_bf)
+```
+
+The package keeps three warnings explicit.
+
+1. A Bayes factor is not a posterior effect size.
+2. A Bayes factor is not posterior odds unless prior odds are supplied and the
+   update is performed.
+3. Evidence from a `BayesFactor` adapter uses that backend's priors. It should
+   not be described as if it came from the native posterior-estimation prior.
+
+For \(H_1\) versus \(H_0\),
+
+\[
+\frac{P(H_1\mid y)}{P(H_0\mid y)}
+=
+BF_{10}
+\frac{P(H_1)}{P(H_0)}.
+\]
+
+This updating relationship is central to correct interpretation
+[@Tendeiro2025].
+
+# 17. Split plots require hierarchy
+
+The split-plot example contains irrigation as the whole-plot factor and
+cultivar as the subplot factor.
+
+```{r split-design}
+d_sp <- bayes_teaching_data("split_plot")
+
+sp <- bayes_split_plot(
+  d_sp,
+  response = "yield",
+  block = "block",
+  whole_plot = "irrigation",
+  subplot = "cultivar",
+  whole_plot_id = "whole_plot_id"
+)
+
+sp
+bayes_design_audit(sp)
+bayes_plan(sp)
+```
+
+Version 1.0.0 compiles the Gaussian hierarchical model conceptually as
+
+\[
+y \sim A*B + (1\mid block) + (1\mid whole\_plot\_id).
+\]
+
+The explicit whole-plot identifier is important because pseudoreplication can
+occur if subplot observations are treated as independent replicates of the
+whole-plot treatment.
+
+# 18. CmdStanR and CPU control
+
+```{r compute}
+cmp <- bayes_compute(
+  backend = "cmdstanr",
+  n_cpus = 8,
+  chains = 4,
+  parallel_chains = 4,
+  threads_per_chain = 1,
+  iter_warmup = 1000,
+  iter_sampling = 1000,
+  seed = 20260824
+)
+
+cmp
+bayes_compute_info(cmp)
+```
+
+The CPU budget is explicit. If `parallel_chains = 4` and
+`threads_per_chain = 2`, the maximum requested workers are eight. The package
+rejects configurations that exceed `n_cpus`.
+
+Within-chain threading is optional because it is not universally beneficial.
+Current `brms` documentation describes its threading path as experimental and
+based on Stan `reduce_sum`; users should benchmark it on genuinely expensive
+models rather than assuming that more threads always reduce wall time.
+
+# 19. Fit a split plot with brms and CmdStan
+
+The full computation is deliberately not evaluated during vignette building.
+
+```{r split-fit, eval=FALSE}
+fit_sp <- bayes_fit(
+  sp,
+  engine = "brms",
+  prior = bayes_prior("regularizing"),
+  compute = cmp
+)
+
+bayes_diagnose(fit_sp)
+bayes_contrasts(fit_sp, "irrigation", rope = c(-0.20, 0.20))
+bayes_contrasts(fit_sp, "cultivar", meaningful = 0.30)
+bayes_pp_check(fit_sp)
+```
+
+Heavy Stan analyses belong in the developer-side validation workflow. Their
+seeds, versions, CPU configuration, and result hashes should be frozen before
+a release vignette uses precomputed results.
+
+# 20. MCMC diagnostics are a gate
+
+For a Stan fit, `bayes_diagnose()` summarizes:
+
+- R-hat;
+- bulk effective sample size;
+- tail effective sample size;
+- Monte Carlo standard error;
+- divergent transitions;
+- maximum tree-depth saturation;
+- E-BFMI when energy diagnostics are available.
+
+Stan makes flexible Bayesian models practical, but model flexibility does not
+remove the need to establish that the numerical sampler explored the intended
+posterior [@Annis2017].
+
+Do not interpret a complex treatment comparison merely because a fitted object
+was returned.
+
+# 21. Frequentist comparison is pedagogical
+
+```{r freq}
+freq <- bayes_compare_frequentist(fit_crd)
+freq$anova
+```
+
+The package intentionally does not calculate a conversion between a p-value
+and a Bayes factor. The two frameworks condition on different objects and
+answer different questions. The classical analysis is included to help a
+student map familiar experimental-design terminology onto the Bayesian model,
+similar to the explicitly pedagogical frequentist comparison in
+@Tendeiro2025.
+
+# 22. Reporting
+
+```{r report}
+report_lines <- bayes_report(
+  fit_crd,
+  contrast_factor = "treatment",
+  rope = c(-0.20, 0.20),
+  meaningful = 0.40
+)
+
+head(report_lines, 20)
+```
+
+A report audit makes missing components visible.
+
+```{r report-check}
+bayes_report_check(
+  fit_crd,
+  rope_supplied = TRUE,
+  sensitivity_done = TRUE,
+  ppc_done = TRUE
+)
+```
+
+This does not guarantee that the science is correct. It checks whether core
+reporting components are present.
+
+# 23. Current and future-compatible roles
+
+Version 1.0.0 now uses explicit roles for subject, time, random slopes, nested
+and crossed grouping factors, split-split and strip-plot experimental units,
+residual-variance groups, binomial trials, and count exposure. Quantitative
+factors, ANCOVA, polynomial regression, and biological or economic posterior
+optima are also implemented.
+
+The role registry remains intentionally broader than the current release.
+Recognized future directions include:
+
+- nonlinear and plateau dose-response models;
+- richer repeated-measures covariance structures;
+- spatial field trials and spatiotemporal dependence;
+- genotype-by-environment hierarchical models;
+- multivariate responses;
+- measurement error and censoring;
+- joint missing-data models;
+- ordinal, mixture, hurdle, and zero-inflated responses;
+- broader distributional regression;
+- Bayesian model averaging;
+- projection predictive selection;
+- expected utility, regret, and value-of-information decision analysis.
+
+Unimplemented roles are never silently treated as if they had been modeled.
+The purpose of the registry is to keep future additions compatible with the
+same design-first grammar.
+
+# 24. Quantitative factors, ANCOVA, and Bayesian optima
+
+Version 1.0.0 retains the quantitative workflows introduced after the initial
+experimental-design core. A numeric dose is kept numeric when the scientific
+question concerns a response curve, whereas a qualitative treatment remains a
+factor when the question concerns distinct treatment levels.
+
+```{r foundations-quantitative}
+dose <- bayes_teaching_data("dose")
+poly <- bayes_polynomial(dose, "yield", "nitrogen", degree = 2)
+bayes_design_audit(poly)
+```
+
+Posterior biological and economic optima are derived from posterior curve
+draws rather than from a single fitted coefficient vector. Boundary probability
+and the experimental domain remain part of the interpretation.
+
+# 25. Mixed models, repeated measures, and non-Gaussian responses
+
+The same design-first grammar extends to random slopes, nested and crossed
+grouping factors, repeated measurements, split-split plots, strip plots, and
+generalized linear mixed models.
+
+```{r foundations-mixed}
+mix <- bayes_mixed(
+  bayes_teaching_data("mixed"),
+  response = "yield",
+  fixed = ~ nitrogen,
+  group = "block",
+  random_slopes = list(block = "nitrogen")
+)
+bayes_plan(mix)
+```
+
+The important continuity is that hierarchy is specified from the experimental
+structure before fitting rather than reconstructed from a preferred inferential
+result.
+
+# 26. Nonlinear curves
+
+Version 1.0.0 adds named nonlinear templates for agronomic response modeling.
+
+```{r foundations-nonlinear}
+nl <- bayes_nonlinear(
+  bayes_teaching_data("nonlinear"),
+  "yield", "nitrogen",
+  model = "mitscherlich"
+)
+bayes_plan(nl)
+```
+
+The fitted parameter names have scientific meaning, so priors and parameter
+recovery deserve special attention. Use the dedicated nonlinear vignette before
+applying a template to publication data.
+
+# 27. Splines and Gaussian processes
+
+When the response shape is unknown but smoothness is plausible, the package can
+construct a Bayesian spline or Gaussian process and route it to `brms`/Stan.
+
+```{r foundations-flexible}
+sm <- bayes_smooth(
+  bayes_teaching_data("smooth"),
+  "biomass", "soil_moisture", k = 10
+)
+
+gp <- bayes_gp(
+  bayes_teaching_data("gp"),
+  "yield", c("nitrogen", "water"),
+  cov = "matern32"
+)
+
+bayes_plan(sm)
+bayes_plan(gp)
+```
+
+A flexible curve is not automatically a biological mechanism. Posterior
+prediction, uncertainty, support of the observed predictor domain, and
+predictive diagnostics remain central.
+
+# 28. Bayesian bootstrap
+
+The Bayesian bootstrap supplies a dependency-light flexible sensitivity tool
+for simple exchangeable observations.
+
+```{r foundations-bootstrap}
+bb <- bayes_bootstrap(
+  bayes_teaching_data("crd"),
+  "yield", "treatment",
+  draws = 1000
+)
+bayes_bootstrap_contrasts(bb, rope = c(-0.2, 0.2), meaningful = 0.5)
+```
+
+It is not presented as a generic substitute for blocked, repeated-measures, or
+hierarchical models.
+
+# 29. Optional PyMC-BART
+
+PyMC is optional and is never imported or installed during normal R package
+loading. Its first supported role is Bayesian additive regression trees.
+
+```{r foundations-bart}
+bd <- bayes_bart(
+  bayes_teaching_data("bart"),
+  "yield",
+  c("nitrogen", "water", "soil_p", "cultivar")
+)
+bayes_plan(bd)
+bayes_pymc_info()
+```
+
+BART is most attractive when prediction over unknown nonlinearities and
+interactions is more important than estimating a named mechanistic parameter.
+
+# 30. A complete starter script
+
+```{r starter, eval=FALSE}
+library(bayesAgriFlow)
+
+d <- bayes_teaching_data("rcbd")
+
+des <- bayes_rcbd(
+  d,
+  response = "yield",
+  treatment = "cultivar",
+  block = "block"
+)
+
+audit <- bayes_design_audit(des)
+stopifnot(audit$status == "PASS")
+
+prior <- bayes_prior("regularizing")
+bayes_prior_predictive(des, prior, draws = 500)
+
+fit <- bayes_fit(
+  des,
+  engine = "native",
+  prior = prior,
+  draws = 4000,
+  seed = 20260824
+)
+
+bayes_diagnose(fit)
+bayes_effects(fit)
+
+contrasts <- bayes_contrasts(
+  fit,
+  factor = "cultivar",
+  rope = c(-0.20, 0.20),
+  meaningful = 0.30,
+  keep_draws = TRUE
+)
+
+bayes_pp_check(fit, ndraws = 500)
+
+bayes_report(
+  fit,
+  file = "analysis.md",
+  contrast_factor = "cultivar",
+  rope = c(-0.20, 0.20),
+  meaningful = 0.30
+)
+```
+
+# 31. Final checklist
+
+Before reporting a Bayesian agricultural experiment, ask:
+
+- [ ] Is the experimental unit explicit?
+- [ ] Is randomization encoded rather than inferred from column names?
+- [ ] Did the design audit pass?
+- [ ] Is the likelihood appropriate for the response?
+- [ ] Are priors stated and scientifically interpretable?
+- [ ] Was the prior predictive distribution inspected?
+- [ ] Was the computational backend recorded?
+- [ ] Were CPU, chains, seeds, and versions recorded?
+- [ ] Were sampler diagnostics reviewed when MCMC was used?
+- [ ] Was posterior predictive behavior examined?
+- [ ] Are effect direction and effect magnitude reported separately?
+- [ ] Are ROPE limits or meaningful thresholds scientifically justified?
+- [ ] If a BF is reported, are both competing hypotheses/models and priors clear?
+- [ ] Was prior sensitivity assessed where it could affect the conclusion?
+- [ ] Is the frequentist output clearly identified as a pedagogical crosswalk?
+- [ ] Can another analyst reproduce the full analysis?
+
+# References
+
+
+## What version 1.0.0 adds
+
+The current release adds spatial field-trial adjustment, hierarchical genotype-by-environment models, multivariate responses, explicit predictor measurement error, one-step continuous missing-data models, censored responses, ordinal outcomes, finite mixtures, and distributional regression. These are current capabilities, not future placeholders. See [v18-spatial-field-trials.Rmd](v18-spatial-field-trials.Rmd), [v19-genotype-by-environment.Rmd](v19-genotype-by-environment.Rmd), [v20-multivariate-responses.Rmd](v20-multivariate-responses.Rmd), [v21-measurement-error-and-missing-data.Rmd](v21-measurement-error-and-missing-data.Rmd), [v22-censored-responses.Rmd](v22-censored-responses.Rmd), [v23-ordinal-outcomes.Rmd](v23-ordinal-outcomes.Rmd), [v24-finite-mixture-models.Rmd](v24-finite-mixture-models.Rmd), and [v25-distributional-regression.Rmd](v25-distributional-regression.Rmd).
+
+
+## Version 1.0.0: model uncertainty and decisions
+
+The 1.0.0 layer separates four questions that are often mixed together: which candidate model receives posterior probability, which models should contribute to an ensemble prediction, which smaller model can reproduce a rich reference model, and which action should be selected after uncertainty is translated into utility. Formal Bayesian model averaging is discussed in [v26](v26-model-uncertainty-and-predictive-averaging.Rmd) alongside predictive stacking [@Hoeting1999; @Yao2018]. Projection predictive reduction is developed in [v27](v27-projection-predictive-selection.Rmd) [@PiironenVehtari2017; @Pavone2023].
+
+```{r decision-overview-060}
+set.seed(20260824)
+outcomes <- cbind(A = rnorm(2000, 5.0, .4), B = rnorm(2000, 5.5, .6))
+u <- bayes_utility(outcomes, value_per_unit = 1000, action_costs = c(A = 0, B = 350))
+d <- bayes_decision(u)
+d$table
+bayes_value_of_information(u)
+```
+
+Posterior utility and expected regret are developed in [v28](v28-bayesian-decision-analysis-utility-and-regret.Rmd). EVPI and the explicit nested-simulation EVSI contract are developed in [v29](v29-value-of-information-and-research-decisions.Rmd) [@FrazierPowell2010; @Ades2004]. These functions do not turn a posterior distribution into an automatic recommendation: actions, costs, values, and utility assumptions are part of the scientific decision model and must be reported.

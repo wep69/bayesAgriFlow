@@ -1,0 +1,27 @@
+# R package build/check artifacts
+*.tar.gz
+*.Rcheck/
+.Rcheck
+doc/
+Meta/
+docs/
+
+# testthat debris
+tests/testthat/_problems/
+testthat-problems.rds
+
+# R session artifacts
+.Rhistory
+.RData
+.Rproj.user
+*.Rproj
+
+# validation and backup material kept outside the repository
+_original_snapshot_backup/
+validation_*/
+logs/
+runtime-results*/
+
+# OS noise
+Thumbs.db
+.DS_Store

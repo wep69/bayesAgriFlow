@@ -1,0 +1,332 @@
+---
+title: "PyMC and PyMC-BART as Optional Bayesian Backends"
+author: "bayesAgriFlow Development Team"
+date: "`r format(Sys.Date())`"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{PyMC and PyMC-BART as Optional Bayesian Backends}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+set.seed(20260824)
+```
+
+# 1. Why PyMC is optional rather than mandatory
+
+`bayesAgriFlow` is an R-first package. Version 1.0.0 adds PyMC only where it provides a useful complementary capability, beginning with Bayesian additive regression trees through PyMC-BART. Loading the R package must never require Python, and no Python environment is created or modified without an explicit user request.
+
+This separation follows the package's capability-based architecture: the scientific design is specified first, and a backend is selected only when it is compatible with the requested model.
+
+# 2. Learning objectives
+
+The reader will learn how to inspect the optional Python environment, understand the R-to-Python boundary, create a PyMC environment explicitly, specify BART predictors, understand the sum-of-trees model, fit with parallel chains, obtain posterior predictions, inspect variable inclusion, diagnose sampling, run PSIS-LOO, preserve factor encoding, and decide when BART is inappropriate for an interpretable agronomic mechanism.
+
+# 3. PyMC and probabilistic programming
+
+PyMC is a modern probabilistic programming framework for Bayesian models, with ArviZ used for diagnostics and model assessment [@AbrilPla2023]. PyMC-BART adds Bayesian additive regression trees as a flexible nonparametric regression component [@Chipman2010; @Quiroga2022].
+
+# 4. Inspect the optional environment
+
+```{r pymc-info}
+bayes_pymc_info()
+```
+
+The function reports status only. It does not import PyMC at package load and does not install software.
+
+# 5. Explicit installation only
+
+```{r pymc-setup-status}
+bayes_setup_pymc(install = FALSE)
+```
+
+To create the environment, the user must explicitly request installation:
+
+```{r pymc-install, eval=FALSE}
+bayes_setup_pymc(
+  envname = "bayesagriflow-pymc",
+  install = TRUE
+)
+```
+
+This installs the current compatibility floor used by version 1.0.0 for PyMC, PyMC-BART, ArviZ, and NumPy.
+
+# 6. Frozen BART teaching data
+
+```{r bart-data}
+d <- bayes_teaching_data("bart")
+head(d)
+summary(d[c("nitrogen", "water", "soil_p", "yield")])
+```
+
+The dataset includes continuous predictors and a cultivar factor so that the R-side encoding path can be demonstrated.
+
+# 7. Why predictor encoding stays in R
+
+`bayesAgriFlow` constructs a no-intercept model matrix in R before calling Python. This ensures that factor levels and predictor columns are explicit and reproducible. Prediction data are checked against the same training schema so an unseen cultivar cannot silently become an arbitrary numeric code.
+
+# 8. Specify a BART design
+
+```{r bart-design}
+bart_des <- bayes_bart(
+  d, response = "yield",
+  predictors = c("nitrogen", "water", "soil_p", "cultivar"),
+  trees = 50
+)
+bart_des
+bayes_design_audit(bart_des)
+bayes_plan(bart_des)
+```
+
+The automatic engine is `pymc`.
+
+# 9. What BART represents
+
+BART models the response as a sum of many regularized regression trees. Individual trees are intentionally weak; their ensemble can represent nonlinearities and interactions without requiring them to be specified in advance [@Chipman2010]. This flexibility is useful for prediction but changes the interpretive target compared with a named nonlinear curve.
+
+# 10. Tree-count control
+
+```{r bart-trees}
+bart100 <- bayes_bart(d, "yield", c("nitrogen", "water", "soil_p"), trees = 100)
+bart100$model_options$bart_trees
+```
+
+Tree count is not selected solely by chasing the smallest in-sample error. Examine predictive performance, posterior stability, computational cost, and the scientific role of the model.
+
+# 11. Tree-depth prior parameters
+
+`alpha` and `beta` regulate the probability of deeper trees. The defaults favor shallow trees and regularization. Changing these values changes the prior over function complexity and should be treated as prior sensitivity, not hidden tuning.
+
+# 12. Leaf response
+
+The wrapper defaults to `leaf_response = "constant"`, the stable reference configuration. Alternative linear or mixed leaf responses are exposed for advanced work but should be regarded as more experimental and validated against the installed PyMC-BART version.
+
+# 13. PyMC computation control
+
+```{r pymc-compute}
+ctrl_py <- bayes_compute(
+  backend = "pymc",
+  n_cpus = 4,
+  chains = 4,
+  parallel_chains = 4,
+  threads_per_chain = 1,
+  iter_warmup = 1000,
+  iter_sampling = 2000,
+  seed = 20260824
+)
+ctrl_py
+```
+
+Version 1.0.0 prevents Stan-style within-chain threading settings from being passed to PyMC. CPU budgeting instead concerns parallel chains and the underlying BLAS budget.
+
+# 14. Fit BART
+
+```{r bart-fit, eval=FALSE}
+fit_bart <- bayes_fit(
+  bart_des,
+  engine = "pymc",
+  compute = ctrl_py
+)
+fit_bart
+```
+
+Python is imported only at this point.
+
+# 15. Compound sampling
+
+PyMC-BART uses a sampler specialized for tree structure while ordinary continuous parameters, such as Gaussian residual scale, can use NUTS. The backend therefore represents a compound sampling problem rather than pretending that all parameters are sampled by the same algorithm.
+
+# 16. Diagnose the PyMC fit
+
+```{r bart-diag, eval=FALSE}
+bayes_diagnose(fit_bart)
+```
+
+The adapter summarizes ArviZ diagnostics such as R-hat and effective sample sizes and records divergences when applicable. Diagnostic interpretation remains conditional on which variables are sampled by which step method.
+
+# 17. Posterior predictions
+
+```{r bart-predict, eval=FALSE}
+p <- bayes_predict(
+  fit_bart,
+  newdata = d[1:8, ],
+  type = "mean",
+  ndraws = 500
+)
+p$summary
+```
+
+# 18. Posterior predictive observations
+
+```{r bart-predictive, eval=FALSE}
+pp <- bayes_predict(fit_bart, d[1:8, ], type = "predictive", ndraws = 500)
+```
+
+Expected-response uncertainty and future-observation uncertainty answer different questions and should be plotted separately.
+
+# 19. Unseen factor levels are rejected
+
+If prediction data contain a cultivar level not present during training, `bayesAgriFlow` stops rather than generating a new arbitrary dummy-variable column. New-level prediction requires a model with a scientific rule for such levels; BART factor encoding alone cannot invent that rule.
+
+# 20. Variable inclusion information
+
+```{r bart-vi, eval=FALSE}
+vi <- bayes_bart_variable_importance(fit_bart)
+vi
+```
+
+Variable inclusion summarizes how often predictors participate in tree splitting under the fitted ensemble. It should not be described as a causal effect, a standardized effect size, or proof that a variable is scientifically important.
+
+# 21. Correlated predictors
+
+When nitrogen, soil phosphorus, and water are correlated, inclusion can be distributed among substitutable predictors. Interpret importance jointly with experimental design and predictive sensitivity rather than ranking variables mechanically.
+
+# 22. Interactions are learned implicitly
+
+BART can represent interactions without a formula such as `nitrogen * water`. This is useful when the interaction structure is exploratory. If the scientific hypothesis specifically concerns a named interaction and its magnitude, a transparent parametric or semiparametric model may be preferable.
+
+# 23. PSIS-LOO
+
+```{r bart-loo, eval=FALSE}
+bayes_loo(fit_bart)
+```
+
+The Python helper stores pointwise log likelihood when possible and delegates predictive assessment to ArviZ. Pareto diagnostics should be inspected rather than reporting only a scalar LOO score.
+
+# 24. Compare BART models
+
+```{r bart-compare, eval=FALSE}
+fit_small <- bayes_fit(
+  bayes_bart(d, "yield", c("nitrogen", "water", "soil_p"), trees = 30),
+  engine = "pymc", compute = ctrl_py
+)
+bayes_compare_models(fit_small, fit_bart)
+```
+
+Only models fitted to the same target observations should be compared.
+
+# 25. Do not compare brms and PyMC LOO objects naively
+
+Version 1.0.0 requires models in `bayes_compare_models()` to come from the same engine. This conservative rule avoids silently combining backend-specific summary structures. Cross-engine comparisons can be added later only after their pointwise predictive quantities are standardized and validated.
+
+# 26. BART versus an agronomic dose-response curve
+
+If the goal is to estimate an interpretable saturation rate, ED50, asymptote, or biological optimum, a named nonlinear curve may be more useful. If the primary goal is prediction over several interacting predictors with unknown shape, BART may be attractive. The package should help the user make that scientific distinction before fitting.
+
+# 27. BART versus Gaussian process
+
+Both are flexible. A GP encodes smoothness through a covariance kernel in continuous predictor space; BART represents the function through a sum of trees and naturally accommodates threshold-like interactions and mixed predictor types. Model choice should reflect data structure, extrapolation expectations, interpretability, and predictive validation.
+
+# 28. BART and Bayes factors
+
+Version 1.0.0 does not expose a generic Bayes factor for BART. For this model class, posterior prediction, variable inclusion, uncertainty, and out-of-sample performance are the primary outputs. Forcing a marginal-likelihood BF onto a flexible predictive model would conflict with the package principle that evidence indices must match a clearly specified hypothesis.
+
+# 29. Python provenance
+
+The analysis record should include the Python executable, Python version, PyMC version, PyMC-BART version, ArviZ version, NumPy version, random seed, chain count, and CPU budget. `bayes_pymc_info()` is intended to make this provenance visible.
+
+# 30. Environment isolation
+
+Use a dedicated virtual environment for reproducibility. Avoid installing PyMC packages into an unrelated project environment merely to satisfy the package backend. An isolated environment also makes it easier to freeze dependency versions for a publication or teaching laboratory.
+
+# 31. No silent installation
+
+This rule is deliberate: package installation and model fitting should not modify a user's Python environment unexpectedly. If the backend is absent, the package reports the missing capability and stops with setup instructions.
+
+# 32. Validation strategy
+
+The 1.0.0 validation protocol includes an optional PyMC gate. When PyMC is available, the frozen BART dataset is fitted with a short smoke-test run, posterior predictions are checked for dimension and finiteness, diagnostics are recorded, and reproducibility metadata are saved. Longer parameter-recovery experiments belong to developer validation rather than `R CMD check`.
+
+# 33. Complete BART starter
+
+```{r bart-complete, eval=FALSE}
+d <- bayes_teaching_data("bart")
+des <- bayes_bart(
+  d, "yield",
+  c("nitrogen", "water", "soil_p", "cultivar"),
+  trees = 50
+)
+ctrl <- bayes_compute(backend = "pymc", n_cpus = 4,
+                      chains = 4, parallel_chains = 4)
+fit <- bayes_fit(des, engine = "pymc", compute = ctrl)
+bayes_diagnose(fit)
+bayes_predict(fit, d[1:10, ], type = "mean")
+bayes_bart_variable_importance(fit)
+bayes_loo(fit)
+```
+
+# 34. Scope of version 1.0.0
+
+The PyMC engine is intentionally validated only for BART in this release. Future adapters may expose custom probabilistic models that are difficult to express in `brms`, but they must still return the common `bayes_fit`, diagnostic, prediction, provenance, and reporting interfaces. The existence of a Python backend is not a reason to duplicate models already handled well in the R/Stan path.
+
+# References
+
+PyMC workflow and diagnostics are grounded in the modern PyMC/ArviZ ecosystem [@AbrilPla2023]. BART follows the model introduced by Chipman, George, and McCulloch [@Chipman2010], with the optional implementation supplied by PyMC-BART [@Quiroga2022].
+# Reproducibility checklist
+
+Before treating the worked analysis as scientific evidence, verify each item below:
+
+1. **Check 1.** the experimental unit and prediction target are stated explicitly.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+2. **Check 2.** the response scale and physical units are documented.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+3. **Check 3.** the candidate model was chosen before examining inferential summaries when the analysis is confirmatory.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+4. **Check 4.** priors are reported together with their scientific rationale.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+5. **Check 5.** prior predictive simulations cover plausible but not absurd agronomic responses.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+6. **Check 6.** all sampler diagnostics are inspected rather than only R-hat.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+7. **Check 7.** posterior predictive checks address features that matter for the scientific question.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+8. **Check 8.** the interpolation domain is separated from extrapolation.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+9. **Check 9.** posterior intervals accompany point summaries.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+10. **Check 10.** practical thresholds and ROPE limits are justified in measurement units.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+11. **Check 11.** model comparison is interpreted according to its target, predictive or evidential.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+12. **Check 12.** sensitivity to priors and important tuning choices is documented.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+13. **Check 13.** the computation seed and backend versions are stored.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+14. **Check 14.** the complete code can be run without personal absolute paths.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+15. **Check 15.** the reported conclusion does not claim more than the fitted likelihood and design support.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+

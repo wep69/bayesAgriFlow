@@ -1,0 +1,96 @@
+function,category,source_file
+bayes_design,design,design-core.R
+bayes_design_audit,design,design-core.R
+bayes_plan,design,design-core.R
+bayes_crd,design,design-wrappers.R
+bayes_rcbd,design,design-wrappers.R
+bayes_latin_square,design,design-wrappers.R
+bayes_factorial,design,design-wrappers.R
+bayes_split_plot,design,design-wrappers.R
+bayes_prior,priors,prior-core.R
+bayes_prior_predictive,priors,prior-core.R
+bayes_prior_sensitivity,priors,prior-core.R
+bayes_compute,computation,compute-control.R
+bayes_compute_info,computation,compute-control.R
+bayes_capabilities,computation,capabilities.R
+bayes_fit,fitting,fit-core.R
+bayes_analyze,fitting,fit-core.R
+bayes_summary,posterior/effects,posterior-summary.R
+bayes_effects,posterior/effects,posterior-summary.R
+bayes_contrasts,posterior/effects,posterior-summary.R
+bayes_hypothesis,posterior/effects,posterior-summary.R
+bayes_rope,posterior/effects,rope-equivalence.R
+bayes_equivalence,posterior/effects,rope-equivalence.R
+bayes_practical_significance,posterior/effects,rope-equivalence.R
+bayes_evidence,evidence,evidence.R
+bayes_bf,evidence,evidence.R
+bayes_inclusion_bf,evidence,evidence.R
+bayes_diagnose,diagnostics/prediction,diagnostics-predictive.R
+bayes_pp_check,diagnostics/prediction,diagnostics-predictive.R
+bayes_compare_frequentist,reporting/teaching,frequentist-crosswalk.R
+bayes_plot,reporting/teaching,reporting.R
+bayes_table,reporting/teaching,reporting.R
+bayes_report,reporting/teaching,reporting.R
+bayes_report_check,reporting/teaching,reporting.R
+bayes_teaching_data,teaching data,teaching-data.R
+bayes_prior_summary,posterior/effects,additional-api.R
+bayes_rope_sensitivity,posterior/effects,additional-api.R
+bayes_setup_cmdstan,posterior/effects,additional-api.R
+bayes_regression,quantitative/nonlinear,quantitative-models.R
+bayes_polynomial,quantitative/nonlinear,quantitative-models.R
+bayes_ancova,quantitative/nonlinear,quantitative-models.R
+bayes_qual_quant,quantitative/nonlinear,quantitative-models.R
+bayes_optimum,quantitative/nonlinear,quantitative-models.R
+bayes_economic_optimum,quantitative/nonlinear,quantitative-models.R
+bayes_mixed,mixed/GLMM,mixed-models.R
+bayes_repeated,mixed/GLMM,mixed-models.R
+bayes_split_split_plot,mixed/GLMM,mixed-models.R
+bayes_strip_plot,mixed/GLMM,mixed-models.R
+bayes_glmm,mixed/GLMM,mixed-models.R
+bayes_residual_structure,mixed/GLMM,mixed-models.R
+bayes_family_info,mixed/GLMM,mixed-models.R
+bayes_variance_components,mixed/GLMM,mixed-models.R
+bayes_random_effects,mixed/GLMM,mixed-models.R
+bayes_loo,mixed/GLMM,mixed-models.R
+bayes_compare_models,mixed/GLMM,mixed-models.R
+bayes_predict,diagnostics/prediction,prediction.R
+bayes_nonlinear_models,flexible,flexible-models.R
+bayes_nonlinear,flexible,flexible-models.R
+bayes_smooth,flexible,flexible-models.R
+bayes_gp,flexible,flexible-models.R
+bayes_bart,flexible,flexible-models.R
+bayes_bootstrap,flexible,flexible-models.R
+bayes_bootstrap_contrasts,flexible,flexible-models.R
+bayes_pymc_info,flexible,flexible-models.R
+bayes_setup_pymc,flexible,flexible-models.R
+bayes_bart_variable_importance,flexible,flexible-models.R
+bayes_spatial_field,complex systems,advanced-models-0.5.R
+bayes_spatial_parameters,complex systems,advanced-models-0.5.R
+bayes_gxe,complex systems,advanced-models-0.5.R
+bayes_gxe_components,complex systems,advanced-models-0.5.R
+bayes_multivariate,complex systems,advanced-models-0.5.R
+bayes_multivariate_correlations,complex systems,advanced-models-0.5.R
+bayes_measurement_error,complex systems,advanced-models-0.5.R
+bayes_missing,complex systems,advanced-models-0.5.R
+bayes_censored,complex systems,advanced-models-0.5.R
+bayes_censoring_summary,complex systems,advanced-models-0.5.R
+bayes_ordinal,complex systems,advanced-models-0.5.R
+bayes_ordinal_probabilities,complex systems,advanced-models-0.5.R
+bayes_mixture,complex systems,advanced-models-0.5.R
+bayes_mixture_membership,complex systems,advanced-models-0.5.R
+bayes_distributional,complex systems,advanced-models-0.5.R
+bayes_distributional_effects,complex systems,advanced-models-0.5.R
+bayes_model_weights,model uncertainty/decision,decision-selection-0.6.R
+bayes_bma_weights,model uncertainty/decision,decision-selection-0.6.R
+bayes_bma_from_fits,model uncertainty/decision,decision-selection-0.6.R
+bayes_model_average,model uncertainty/decision,decision-selection-0.6.R
+bayes_projection_select,model uncertainty/decision,decision-selection-0.6.R
+bayes_projection_summary,model uncertainty/decision,decision-selection-0.6.R
+bayes_projection_predict,model uncertainty/decision,decision-selection-0.6.R
+bayes_utility,model uncertainty/decision,decision-selection-0.6.R
+bayes_decision,model uncertainty/decision,decision-selection-0.6.R
+bayes_expected_regret,model uncertainty/decision,decision-selection-0.6.R
+bayes_value_of_information,model uncertainty/decision,decision-selection-0.6.R
+bayes_evsi,model uncertainty/decision,decision-selection-0.6.R
+bayes_treatment_decision,model uncertainty/decision,decision-selection-0.6.R
+bayes_decision_sensitivity,model uncertainty/decision,decision-selection-0.6.R

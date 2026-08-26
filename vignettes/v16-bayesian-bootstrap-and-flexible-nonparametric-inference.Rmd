@@ -1,0 +1,373 @@
+---
+title: "Bayesian Bootstrap and Flexible Nonparametric Inference"
+author: "bayesAgriFlow Development Team"
+date: "`r format(Sys.Date())`"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Bayesian Bootstrap and Flexible Nonparametric Inference}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+set.seed(20260824)
+```
+
+# 1. Why a Bayesian bootstrap is included
+
+The Bayesian bootstrap provides a posterior distribution over empirical-support weights rather than imposing a parametric likelihood for the observed values. Rubin introduced the method as a Bayesian analogue of resampling-based reasoning [@Rubin1981]. In `bayesAgriFlow`, it is deliberately presented as a transparent sensitivity and flexible-estimation tool, not as a universal Bayesian replacement for Kruskal-Wallis, rank tests, or ANOVA.
+
+# 2. Learning objectives
+
+This vignette develops Dirichlet posterior weights, posterior means and medians, grouped summaries, pairwise contrasts, probability of direction, ROPE, meaningful-effect probabilities, reproducibility, small-sample behavior, and the limits of what the Bayesian bootstrap can answer.
+
+# 3. The posterior-weight idea
+
+For observations $y_1,\ldots,y_n$, the Bayesian bootstrap assigns posterior random weights
+
+$$
+(w_1,\ldots,w_n)\sim\text{Dirichlet}(1,\ldots,1),
+$$
+
+and computes a functional of the weighted empirical distribution. A posterior mean draw is
+
+$$
+\theta^{(s)}=\sum_i w_i^{(s)}y_i.
+$$
+
+The package simulates the Dirichlet weights using normalized independent exponential draws.
+
+# 4. Frozen CRD data
+
+```{r bb-data}
+d <- bayes_teaching_data("crd")
+head(d)
+```
+
+# 5. Overall posterior mean
+
+```{r bb-overall}
+bb_all <- bayes_bootstrap(d, "yield", draws = 2000, seed = 20260824)
+bb_all
+```
+
+The posterior interval describes uncertainty in the weighted empirical functional under the Bayesian-bootstrap model.
+
+# 6. Group-specific posterior means
+
+```{r bb-groups}
+bb <- bayes_bootstrap(
+  d, response = "yield", group = "treatment",
+  statistic = "mean", draws = 2000, seed = 20260824
+)
+bb$summary
+```
+
+# 7. Posterior medians
+
+```{r bb-medians}
+bb_med <- bayes_bootstrap(d, "yield", "treatment", statistic = "median", draws = 1500)
+bb_med$summary
+```
+
+Posterior medians can be useful for skewed or outlier-prone responses, but changing the estimand from mean to median is a scientific decision, not a device for obtaining a preferred conclusion.
+
+# 8. Pairwise posterior contrasts
+
+```{r bb-contrasts}
+con <- bayes_bootstrap_contrasts(bb)
+con
+```
+
+Each contrast is computed draw by draw, preserving joint posterior uncertainty across group functionals.
+
+# 9. Probability of direction
+
+The `pd` column reports the larger posterior probability that a contrast is positive or negative. It is an index of directional certainty, not an effect-size measure. The dedicated ROPE vignette explains why direction, magnitude, practical relevance, and Bayes-factor evidence should not be collapsed into one label [@Makowski2019].
+
+# 10. ROPE for practical equivalence
+
+```{r bb-rope}
+con_rope <- bayes_bootstrap_contrasts(bb, rope = c(-0.20, 0.20))
+con_rope
+```
+
+The interval must be justified in response units. A universal default ROPE would be scientifically inappropriate because 0.2 units can be negligible in one measurement system and consequential in another.
+
+# 11. Meaningful-effect thresholds
+
+```{r bb-meaningful}
+con_mid <- bayes_bootstrap_contrasts(bb, meaningful = 0.50)
+con_mid
+```
+
+`p_abs_gt_meaningful` asks how much posterior mass lies beyond an absolute meaningful-effect threshold. Direction-specific thresholds can be calculated directly from the stored draw matrix when the scientific decision is asymmetric.
+
+# 12. Reproducibility
+
+```{r bb-repro}
+a <- bayes_bootstrap(d, "yield", "treatment", draws = 500, seed = 17)
+b <- bayes_bootstrap(d, "yield", "treatment", draws = 500, seed = 17)
+identical(a$draws, b$draws)
+```
+
+The explicit seed is stored in the object.
+
+# 13. Why this is not the classical bootstrap
+
+The classical nonparametric bootstrap repeatedly samples observations with replacement. The Bayesian bootstrap keeps the observed support fixed and samples posterior probability weights. Although their large-sample behavior can be related for some functionals, they represent different probability constructions and should not be described as identical methods.
+
+# 14. Why this is not a rank test
+
+A rank test has a sampling-distribution target defined under a frequentist null hypothesis. The Bayesian bootstrap instead produces posterior uncertainty for empirical-distribution functionals. If the scientific question concerns stochastic ordering, medians, quantiles, or probability of superiority, define that estimand directly rather than calling the procedure a Bayesian Mann-Whitney test.
+
+# 15. Why this is not a generic Bayesian ANOVA
+
+The current grouped bootstrap treats each group distribution separately and compares posterior functionals. It does not automatically account for blocks, repeated measurements, split-plot randomization, covariates, or hierarchical shrinkage. Those designs require the corresponding model-aware workflow.
+
+# 16. Blocking cannot be ignored
+
+For a randomized complete block design, observations within a block share design structure. Applying the grouped Bayesian bootstrap only by treatment discards that pairing. Use `bayes_rcbd()` with the hierarchical model when block variation is part of the experiment.
+
+# 17. Repeated measures cannot be ignored
+
+Similarly, repeated observations on a plot are dependent. A naive empirical-weight bootstrap over rows treats measurements as exchangeable and is not the package's recommended repeated-measures method. Use `bayes_repeated()` to model the subject and temporal structure.
+
+# 18. Small-sample interpretation
+
+With very few unique observations, the posterior remains supported only on the observed values. This can be a useful feature for transparent sensitivity analysis, but it also means the method cannot learn tail behavior or values not represented in the empirical support. Report the sample size and observed support clearly.
+
+# 19. Outliers
+
+An extreme observation can receive substantial posterior weight in some draws. That is not a software defect. The correct response is to verify data quality, understand the measurement process, and consider a scientifically justified robust likelihood or median estimand rather than deleting the point because it is inconvenient.
+
+# 20. Missing data
+
+The current implementation requires complete responses. Missing outcomes should be handled by an explicit missing-data model or principled preprocessing plan. The package does not silently remove rows because doing so can change both the estimand and uncertainty.
+
+# 21. Sensitivity to the estimand
+
+Compare posterior means and medians only when both answer scientifically relevant questions. A change in conclusion indicates that distribution shape matters and should motivate closer inspection, not automatic selection of whichever statistic supports the desired story.
+
+# 22. Visualizing posterior group functionals
+
+The draw matrix can be converted to long form for density or interval plots. Always retain observed group data in the visualization when possible so readers can distinguish observed variation from posterior uncertainty in a summary functional.
+
+# 23. Pairwise multiplicity
+
+Bayesian posterior probabilities do not require a mechanical frequentist multiplicity correction, but a large family of exploratory contrasts still creates interpretive and decision problems. Pre-specify scientifically meaningful contrasts when the analysis is confirmatory and report the full comparison family when exploration is broad.
+
+# 24. Decision thresholds
+
+A rule such as `P(Delta > MID | data) > 0.95` is a decision rule, not a universal law of Bayesian inference. The threshold and loss implications should be justified before treating it as a recommendation.
+
+# 25. ROPE sensitivity
+
+Evaluate several scientifically defensible ROPE widths when the practical-equivalence boundary is uncertain. Report whether the substantive interpretation changes. This parallels broader Bayesian sensitivity analysis recommended in reporting guidance [@Kruschke2021].
+
+# 26. Simulation validation
+
+Because the method is simple, it is valuable to simulate known group distributions and examine bias, posterior interval behavior, and treatment-ranking recovery over realistic sample sizes. Simulations should preserve the intended design rather than treating all rows as independent if the future target is hierarchical.
+
+# 27. A complete grouped workflow
+
+```{r bb-complete}
+d <- bayes_teaching_data("crd")
+bb <- bayes_bootstrap(d, "yield", "treatment", draws = 4000, seed = 20260824)
+summary_table <- bb$summary
+contrast_table <- bayes_bootstrap_contrasts(
+  bb, rope = c(-0.2, 0.2), meaningful = 0.5
+)
+summary_table
+contrast_table
+```
+
+# 28. When to prefer a parametric or semiparametric model
+
+Prefer a model-aware likelihood when the experimental design contains blocks or repeated units, when covariates are essential, when prediction outside observed values is required, when variance components are scientific targets, or when a distributional model represents the measurement process more clearly.
+
+# 29. When the Bayesian bootstrap is useful
+
+It is especially useful as a teaching device for posterior uncertainty without a conventional parametric likelihood, as a sensitivity analysis for simple independent groups, and for posterior uncertainty of functionals such as means or medians when the empirical support is an acceptable representation of the target distribution.
+
+# 30. Reporting
+
+Report the functional, grouping structure, number of posterior draws, random seed, credible mass, all practical thresholds, and why exchangeability of observations is defensible. State explicitly that the analysis uses Rubin's Bayesian bootstrap and not a generic Bayesian ANOVA.
+
+# 31. Scope of version 1.0.0
+
+The current implementation provides mean and median functionals and pairwise grouped contrasts. Future extensions can add quantiles, ratios, probabilities of superiority, stratified/pair-aware weights, and user-supplied functionals, but those additions must preserve design awareness rather than silently generalizing an independent-observation method.
+
+# References
+
+The method follows Rubin's original Bayesian bootstrap construction [@Rubin1981]. Interpretation of posterior effect indices follows the broader distinction among existence, magnitude, and practical relevance discussed by Makowski et al. [@Makowski2019] and the reporting principles in BARG [@Kruschke2021].
+# Reproducibility checklist
+
+Before treating the worked analysis as scientific evidence, verify each item below:
+
+1. **Check 1.** the experimental unit and prediction target are stated explicitly.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+2. **Check 2.** the response scale and physical units are documented.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+3. **Check 3.** the candidate model was chosen before examining inferential summaries when the analysis is confirmatory.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+4. **Check 4.** priors are reported together with their scientific rationale.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+5. **Check 5.** prior predictive simulations cover plausible but not absurd agronomic responses.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+6. **Check 6.** all sampler diagnostics are inspected rather than only R-hat.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+7. **Check 7.** posterior predictive checks address features that matter for the scientific question.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+8. **Check 8.** the interpolation domain is separated from extrapolation.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+9. **Check 9.** posterior intervals accompany point summaries.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+10. **Check 10.** practical thresholds and ROPE limits are justified in measurement units.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+11. **Check 11.** model comparison is interpreted according to its target, predictive or evidential.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+12. **Check 12.** sensitivity to priors and important tuning choices is documented.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+13. **Check 13.** the computation seed and backend versions are stored.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+14. **Check 14.** the complete code can be run without personal absolute paths.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+15. **Check 15.** the reported conclusion does not claim more than the fitted likelihood and design support.
+
+   Record the result of this check in the analysis notebook and explain any exception.
+
+
+# Worked sensitivity exercise: mean versus median
+
+A useful exercise is to examine how the scientific conclusion changes when the
+estimand changes for a defensible reason. The point is not to choose the
+functional that produces a more attractive comparison. It is to understand
+which aspect of the response distribution is scientifically important.
+
+```{r bb-mean-median-exercise}
+bb_mean <- bayes_bootstrap(
+  d, "yield", "treatment",
+  statistic = "mean", draws = 1000, seed = 41
+)
+
+bb_median <- bayes_bootstrap(
+  d, "yield", "treatment",
+  statistic = "median", draws = 1000, seed = 41
+)
+
+bb_mean$summary
+bb_median$summary
+```
+
+For each treatment, compare the posterior center and interval. A large
+mean-median discrepancy is a prompt to inspect the observed distribution,
+measurement process, and possible skewness. It is not, by itself, evidence
+that either estimand is invalid.
+
+# Worked sensitivity exercise: practical thresholds
+
+Suppose domain knowledge suggests that differences smaller than 0.20 response
+units are practically negligible, whereas an absolute difference of at least
+0.50 units is scientifically consequential. The two thresholds answer
+different questions and should both remain visible.
+
+```{r bb-threshold-exercise}
+bb_thresholds <- bayes_bootstrap_contrasts(
+  bb_mean,
+  rope = c(-0.20, 0.20),
+  meaningful = 0.50
+)
+
+bb_thresholds
+```
+
+Interpret the columns separately:
+
+1. `median` is a posterior contrast location;
+2. `lower` and `upper` quantify posterior uncertainty;
+3. `pd` expresses directional certainty;
+4. `rope_pct` expresses posterior compatibility with practical equivalence;
+5. `p_abs_gt_meaningful` expresses posterior probability of exceeding the
+   meaningful absolute threshold.
+
+No single column is a replacement for the others.
+
+# Worked sensitivity exercise: Monte Carlo resolution
+
+The Bayesian bootstrap itself is inexpensive, so there is little reason to
+use very few posterior weight draws in a final analysis. A simple Monte Carlo
+stability exercise can compare summaries at increasing draw counts.
+
+```{r bb-draw-sensitivity}
+bb_500 <- bayes_bootstrap(d, "yield", "treatment", draws = 500, seed = 51)
+bb_2000 <- bayes_bootstrap(d, "yield", "treatment", draws = 2000, seed = 51)
+
+bb_500$summary
+bb_2000$summary
+```
+
+Posterior summaries should stabilize as simulation error decreases. If the
+scientific conclusion changes materially because 500 versus 2,000 weight
+draws were used, the final run needs greater Monte Carlo resolution and the
+instability should be investigated.
+
+# Suggested simulation study for developers
+
+A package-level simulation can generate groups from symmetric, skewed,
+heavy-tailed, and mixture distributions. For each scenario and sample size,
+record posterior mean and median bias, interval coverage for the chosen
+functional, directional-probability calibration, and sensitivity to a single
+extreme observation.
+
+The simulation should also include a negative control in which observations
+are generated with block or subject dependence. The purpose of that control is
+to show that the independent grouped Bayesian bootstrap is not a substitute
+for the design-aware hierarchical model when exchangeability is violated.
+
+# Final interpretation template
+
+A concise scientific interpretation can follow this structure:
+
+> The Bayesian bootstrap was used to estimate treatment-specific [mean/median]
+> responses without imposing a parametric response distribution. Posterior
+> pairwise differences were summarized by credible intervals, directional
+> probability, the posterior mass within the prespecified practical-equivalence
+> interval, and the probability of exceeding the prespecified meaningful
+> difference. The analysis treats observations as exchangeable within groups;
+> therefore its conclusions apply only to designs for which that assumption is
+> defensible.
+
+The bracketed choices and thresholds must be replaced by the actual estimand
+and scientifically justified values used in the analysis.

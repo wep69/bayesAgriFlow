@@ -1,0 +1,63 @@
+Package: bayesAgriFlow
+Type: Package
+Title: Unified Bayesian Workflows for Agricultural Experimental Designs
+Version: 1.0.0
+Authors@R: c(
+    person("Walter Esfrain", "Pereira",
+           role = c("aut", "cre", "cph"),
+           email = "wep69@cca.ufpb.br",
+           comment = c(ORCID = "0000-0003-1085-0191")),
+    person("Magali Haidee", "Pereira Martinez",
+           role = "aut",
+           comment = c(ORCID = "0009-0009-5419-959X"))
+    )
+Description: Provides a design-aware, teaching-oriented interface for Bayesian
+    analysis of agricultural and biological experiments. Version 1.0.0
+    consolidates the complete 0.1.0--0.6.0 development series into a unified
+    stable API spanning randomized experimental designs, factorial and
+    split-plot structures, quantitative regression and ANCOVA, posterior
+    biological and economic optima, mixed and repeated-measures models,
+    non-Gaussian GLMMs, nonlinear and flexible response models, spatial and
+    genotype-by-environment models, multivariate and imperfect-observation
+    workflows, Bayesian model uncertainty, projection predictive selection,
+    and explicit decision analysis. Posterior estimation, Bayes factors,
+    ROPE-based practical relevance, posterior prediction, PSIS-LOO, model
+    averaging, MCMC diagnostics, prior and posterior predictive checking,
+    CmdStan parallel computing, optional PyMC/PyMC-BART workflows, reporting
+    guidance, and a pedagogical frequentist crosswalk are integrated through
+    common design and fit objects. Optional heavy backends are never installed
+    or activated silently, and evidence, effect magnitude, prediction, and
+    decision quantities remain conceptually distinct.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports:
+    stats,
+    utils,
+    graphics,
+    parallel
+Suggests:
+    BayesFactor,
+    bayestestR,
+    posterior,
+    brms,
+    cmdstanr,
+    rstan,
+    BFpack,
+    bridgesampling,
+    loo,
+    projpred,
+    bayesplot,
+    emmeans,
+    lme4,
+    mgcv,
+    reticulate,
+    ggplot2,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://wep69.github.io/bayesAgriFlow/, https://github.com/wep69/bayesAgriFlow
+BugReports: https://github.com/wep69/bayesAgriFlow/issues
+Config/roxygen2/version: 8.1.0
