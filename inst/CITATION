@@ -1,18 +1,18 @@
 citHeader("To cite bayesAgriFlow in publications, use:")
 
-citEntry(
-  entry = "Manual",
+bibentry(
+  bibtype = "Manual",
   title = "bayesAgriFlow: Unified Bayesian Workflows for Agricultural Experimental Designs",
-  author = personList(
+  author = c(
     person("Walter Esfrain", "Pereira"),
     person("Magali Haidee", "Pereira Martinez")
   ),
   year = "2026",
-  note = "R package version 1.0.0",
+  note = "R package version 1.3.0",
   url = "https://github.com/wep69/bayesAgriFlow",
   textVersion = paste(
     "Pereira WE and Pereira Martinez MH (2026).",
     "bayesAgriFlow: Unified Bayesian Workflows for Agricultural Experimental Designs.",
-    "R package version 1.0.0."
+    "R package version 1.3.0."
   )
 )

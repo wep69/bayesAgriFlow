@@ -1,0 +1,52 @@
+table,factors,design,n_runs,relative_integrated_variance_efficiency
+1,2,Berardo central composite,9,0.406
+1,2,Plan Puebla III,9,0.4098
+1,2,Myers central composite,9,0.6744
+1,2,D-optimal,13,0.7466
+1,2,Box-Draper central composite,9,0.7946
+1,2,Box central composite,9,0.8377
+1,2,Rotatable central composite,9,0.8405
+1,2,Thompson central composite,9,0.8546
+1,2,Rotatable triple square,17,0.8753
+1,2,San Cristobal,7,0.8833
+1,2,D-optimal,16,0.8931
+1,2,Orthogonal San Cristobal a=0.91,8,0.9423
+1,2,Orthogonal double square a=1.63,13,0.9545
+1,2,D-optimal,9,0.9569
+1,2,Thompson central composite,13,1.0206
+1,2,Escobar double square,13,1.0577
+1,2,A-optimal,9,1.0789
+1,2,Augmented San Cristobal,8,1.0932
+1,2,Orthogonal triple square,17,1.1261
+1,2,Thompson central composite,16,1.1437
+1,2,Thompson central composite,12,1.1599
+1,2,Orthogonal double square a=2.20,13,1.1646
+1,2,A-optimal,16,1.1817
+1,2,Orthogonal San Cristobal a=0.66,11,1.2216
+1,2,A-optimal,13,1.249
+1,2,Double square,13,1.2665
+1,2,Repeated double square,17,1.2968
+2,3,Plan Puebla II,15,0.04442
+2,3,Plan Puebla I,14,0.07361
+2,3,Plan Puebla III,15,0.11349
+2,3,Box-Draper central composite,14,0.34858
+2,3,Rotatable triple cube,31,0.45472
+2,3,Rotatable central composite,15,0.48045
+2,3,Orthogonal triple cube,31,0.58207
+2,3,Orthogonal double cube a=2.82,23,0.60637
+2,3,San Cristobal,12,0.60952
+2,3,D-optimal,18,0.70535
+2,3,Box-Behnken,13,0.73784
+2,3,D-optimal,12,0.74683
+2,3,Orthogonal San Cristobal a=0.82,18,0.75731
+2,3,D-optimal,15,0.78156
+2,3,D-optimal,31,0.79624
+2,3,D-optimal,23,0.79933
+2,3,Augmented San Cristobal,13,0.85601
+2,3,Orthogonal central composite,15,0.89687
+2,3,A-optimal,12,0.94003
+2,3,A-optimal,15,1.09162
+2,3,A-optimal,18,1.09293
+2,3,Double cube,23,1.09418
+2,3,A-optimal,23,1.10828
+2,3,A-optimal,31,1.17365

@@ -71,7 +71,7 @@ bayes_model_weights <- function(fits, method = c("stacking", "pseudobma+", "pseu
   method <- match.arg(method)
   engines <- unique(vapply(fits, `[[`, character(1), "engine"))
   if (!identical(engines, "brms")) {
-    .baf_stop("Predictive model weights in version 1.0.0 require brms-backed bayes_fit objects so pointwise likelihoods are comparable through loo.")
+    .baf_stop("Predictive model weights in version 1.3.0 require brms-backed bayes_fit objects so pointwise likelihoods are comparable through loo.")
   }
   nobs <- vapply(fits, function(x) nrow(x$design$data), integer(1))
   if (length(unique(nobs)) != 1L) .baf_stop("Candidate models must describe the same number of observations.")
@@ -170,7 +170,7 @@ bayes_bma_from_fits <- function(fits, prior_weights = NULL,
   if (length(fits) < 2L) .baf_stop("Supply at least two models.")
   engines <- unique(vapply(fits, `[[`, character(1), "engine"))
   if (!identical(engines, "brms")) {
-    .baf_stop("Fit-level BMA in version 1.0.0 requires brms-backed bayes_fit objects.")
+    .baf_stop("Fit-level BMA in version 1.3.0 requires brms-backed bayes_fit objects.")
   }
   nobs <- vapply(fits, function(x) nrow(x$design$data), integer(1))
   if (length(unique(nobs)) != 1L) .baf_stop("Candidate models must describe the same number of observations.")
@@ -251,7 +251,7 @@ bayes_model_average <- function(fits, newdata = NULL, weights = NULL,
   pred <- lapply(fits, function(x) bayes_predict(x, newdata = newdata, type = type, ndraws = ndraws, seed = seed))
   mats <- lapply(pred, function(x) x$draws)
   if (!all(vapply(mats, function(x) length(dim(x)) == 2L, logical(1)))) {
-    .baf_stop("Version 1.0.0 model averaging currently requires two-dimensional prediction-draw matrices.")
+    .baf_stop("Version 1.1.0 model averaging currently requires two-dimensional prediction-draw matrices.")
   }
   nr <- vapply(mats, nrow, integer(1)); nc <- vapply(mats, ncol, integer(1))
   if (length(unique(nc)) != 1L) .baf_stop("All candidate models must predict the same number of rows.")

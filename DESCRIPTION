@@ -1,7 +1,7 @@
 Package: bayesAgriFlow
 Type: Package
 Title: Unified Bayesian Workflows for Agricultural Experimental Designs
-Version: 1.0.0
+Version: 1.3.0
 Authors@R: c(
     person("Walter Esfrain", "Pereira",
            role = c("aut", "cre", "cph"),
@@ -12,8 +12,12 @@ Authors@R: c(
            comment = c(ORCID = "0009-0009-5419-959X"))
     )
 Description: Provides a design-aware, teaching-oriented interface for Bayesian
-    analysis of agricultural and biological experiments. Version 1.0.0
-    consolidates the complete 0.1.0--0.6.0 development series into a unified
+    analysis of agricultural and biological experiments. Version 1.3.0 extends the validated 1.2.0 line with remote-sensing
+    Bayesian models for UAV, satellite, proximal-sensor, and field-phenotyping
+    workflows, while retaining the advanced experimental-design, response-
+    surface, and spatiotemporal workflows introduced in versions 1.1.0 and
+    1.2.0. Version 1.0.0
+    consolidated the complete 0.1.0--0.6.0 development series into a unified
     stable API spanning randomized experimental designs, factorial and
     split-plot structures, quantitative regression and ANCOVA, posterior
     biological and economic optima, mixed and repeated-measures models,
@@ -25,39 +29,28 @@ Description: Provides a design-aware, teaching-oriented interface for Bayesian
     averaging, MCMC diagnostics, prior and posterior predictive checking,
     CmdStan parallel computing, optional PyMC/PyMC-BART workflows, reporting
     guidance, and a pedagogical frequentist crosswalk are integrated through
-    common design and fit objects. Optional heavy backends are never installed
+    common design and fit objects. Version 1.1.0 adds central composite and
+    Box-Behnken design generation, A/D/I/G optimal candidate-set designs,
+    experimental-matrix efficiency diagnostics, pseudoquadratic fertilizer
+    response surfaces, Bayesian design-information criteria and assurance,
+    posterior canonical analysis, bounded response-surface optima, ridge and
+    steepest paths, sequential design augmentation, multiresponse
+    desirability, and optional rsmFlow interoperability.  Version 1.2.0 adds explicit space-time design objects, spatial Gaussian-process plus temporal AR(1) model compilation, separable covariance utilities, posterior process-parameter summaries, space-time prediction and forecasting, exceedance and change probabilities, and design-level monitoring diagnostics.  Version 1.3.0 adds optional terra/sf interoperability, vegetation-index calculation, sensor extraction and calibration, spatial and spatiotemporal remote-sensing model constructors, multi-sensor fusion, predictor measurement-error propagation, posterior phenotyping, uncertainty summaries, map-ready posterior products, and remote-sensing change analysis. Optional heavy backends are never installed
     or activated silently, and evidence, effect magnitude, prediction, and
     decision quantities remain conceptually distinct.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.2.0)
-Imports:
-    stats,
-    utils,
-    graphics,
-    parallel
-Suggests:
-    BayesFactor,
-    bayestestR,
-    posterior,
-    brms,
-    cmdstanr,
-    rstan,
-    BFpack,
-    bridgesampling,
-    loo,
-    projpred,
-    bayesplot,
-    emmeans,
-    lme4,
-    mgcv,
-    reticulate,
-    ggplot2,
-    knitr,
-    rmarkdown,
-    testthat (>= 3.0.0)
+Imports: stats, utils, graphics, parallel
+Suggests: BayesFactor, bayestestR, posterior, brms, cmdstanr, rstan,
+        BFpack, bridgesampling, loo, projpred, bayesplot, emmeans,
+        lme4, mgcv, rsm, rsmFlow, AlgDesign, terra, sf, reticulate, ggplot2, knitr, rmarkdown,
+        testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-URL: https://wep69.github.io/bayesAgriFlow/, https://github.com/wep69/bayesAgriFlow
+URL: https://wep69.github.io/bayesAgriFlow/,
+        https://github.com/wep69/bayesAgriFlow
 BugReports: https://github.com/wep69/bayesAgriFlow/issues
 Config/roxygen2/version: 8.1.0
+NeedsCompilation: no
+Maintainer: Walter Esfrain Pereira <wep69@cca.ufpb.br>

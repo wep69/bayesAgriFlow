@@ -70,6 +70,10 @@
     if (!is.null(z$block)) rhs <- if (hierarchical) paste0(rhs, " + (1|", z$block, ")") else paste(rhs, z$block, sep = " + ")
     return(stats::as.formula(paste(r, "~", rhs)))
   }
+  if (design$type %in% c("rsm", "rsm_pseudo")) {
+    rhs <- design$model_options$fixed_rhs %||% "1"
+    return(stats::as.formula(paste(r, "~", rhs)))
+  }
   if (design$type == "smooth") {
     x <- z$quantitative
     k <- design$model_options$smooth_k %||% 10L
@@ -104,6 +108,39 @@
       if (length(re)) gpterm <- paste(c(gpterm, re), collapse = " + ")
     }
     return(stats::as.formula(paste(r, "~", gpterm)))
+  }
+  if (design$type == "spatiotemporal") {
+    rhs <- design$model_options$fixed_rhs %||% "1"
+    z <- design$roles
+    xy <- paste(c(z$x_coord, z$y_coord), collapse = ", ")
+    extra <- paste0(", cov = \"", design$model_options$spatial_cov %||% "exp_quad", "\", scale = ", if (isTRUE(design$model_options$spatial_scale)) "TRUE" else "FALSE")
+    if (!is.null(design$model_options$spatial_k)) extra <- paste0(extra, ", k = ", as.integer(design$model_options$spatial_k))
+    rhs <- paste(rhs, paste0("gp(", xy, extra, ")"), sep = " + ")
+    temporal <- design$model_options$temporal %||% "ar1"
+    if (temporal == "ar1") rhs <- paste(rhs, paste0("ar(time = ", z$time_index %||% z$time, ", gr = ", z$subject, ", p = 1)"), sep = " + ")
+    if (temporal == "factor") rhs <- paste(rhs, paste0("factor(", z$time, ")"), sep = " + ")
+    if (temporal == "linear") rhs <- paste(rhs, z$time, sep = " + ")
+    if (hierarchical) rhs <- .baf_rhs_with_random(design, rhs)
+    return(stats::as.formula(paste(r, "~", rhs)))
+  }
+  if (design$type == "remote_sensing") {
+    rhs <- design$model_options$fixed_rhs %||% "1"
+    z <- design$roles
+    if (isTRUE(design$model_options$spatial)) {
+      xy <- paste(c(z$x_coord, z$y_coord), collapse = ", ")
+      extra <- paste0(", cov = \"", design$model_options$spatial_cov %||% "exp_quad", "\", scale = ", if (isTRUE(design$model_options$spatial_scale)) "TRUE" else "FALSE")
+      if (!is.null(design$model_options$spatial_k)) extra <- paste0(extra, ", k = ", as.integer(design$model_options$spatial_k))
+      rhs <- paste(rhs, paste0("gp(", xy, extra, ")"), sep = " + ")
+    }
+    temporal <- design$model_options$temporal %||% "none"
+    if (temporal == "ar1") rhs <- paste(rhs, paste0("ar(time = ", z$time_index %||% z$time, ", gr = ", z$subject, ", p = 1)"), sep = " + ")
+    if (temporal == "factor") rhs <- paste(rhs, paste0("factor(", z$time, ")"), sep = " + ")
+    if (temporal == "linear") rhs <- paste(rhs, z$time, sep = " + ")
+    if (hierarchical) {
+      re <- .baf_random_terms(design)
+      if (length(re)) rhs <- paste(c(rhs, re), collapse = " + ")
+    }
+    return(stats::as.formula(paste(r, "~", rhs)))
   }
   if (design$type == "spatial") {
     rhs <- design$model_options$fixed_rhs %||% "1"
@@ -155,7 +192,7 @@
     if (hierarchical) {
       re <- .baf_random_terms(design)
       if (length(re)) rhs <- paste(c(rhs, re), collapse = " + ")
-      if (design$type == "repeated" && identical(design$model_options$correlation, "ar1")) {
+      if (design$type %in% c("repeated", "spatiotemporal", "remote_sensing") && identical(design$model_options$correlation %||% design$model_options$temporal, "ar1")) {
         rhs <- paste0(rhs, " + ar(time = ", z$time, ", gr = ", z$subject,
                       ", p = ", design$model_options$ar_order, ")")
       }
@@ -253,6 +290,10 @@
   if (design$type == "multivariate") {
     return(lapply(design$model_options$families, function(f) .baf_single_brms_family(f)))
   }
+  if (design$type == "remote_sensing" && length(design$roles$measurement_predictors)) {
+    return(c(list(.baf_single_brms_family(design$family, design$link)),
+             replicate(length(design$roles$measurement_predictors), stats::gaussian(), simplify = FALSE)))
+  }
   if (design$type == "measurement_error") {
     return(list(.baf_single_brms_family(design$family, design$link), stats::gaussian()))
   }
@@ -310,6 +351,30 @@
                brms::set_prior(sprintf("normal(%.10g, %.10g)", ym_v, 5*sy_v), class="Intercept", resp=v_resp),
                brms::set_prior(sprintf("student_t(3, 0, %.10g)", sy_v), class="sigma", resp=v_resp))
     }
+    return(out)
+  }
+  if (design$type == "remote_sensing" && length(design$roles$measurement_predictors)) {
+    main <- design$response
+    main_resp <- gsub("[^a-zA-Z0-9]", "", as.character(main))
+    sy_m <- .baf_make_response_sd(design$data[[main]])
+    ym_m <- mean(design$data[[main]], na.rm = TRUE)
+    out <- c(
+      brms::set_prior(sprintf("normal(0, %.10g)", prior$coefficient_scale * sy_m), class = "b", resp = main_resp),
+      brms::set_prior(sprintf("normal(%.10g, %.10g)", ym_m, prior$intercept_scale * sy_m), class = "Intercept", resp = main_resp),
+      brms::set_prior(sprintf("student_t(3, 0, %.10g)", sy_m), class = "sigma", resp = main_resp)
+    )
+    for (v in design$roles$measurement_predictors) {
+      sy_v <- .baf_make_response_sd(design$data[[v]])
+      ym_v <- mean(design$data[[v]], na.rm = TRUE)
+      v_resp <- gsub("[^a-zA-Z0-9]", "", as.character(v))
+      out <- c(out,
+        brms::set_prior(sprintf("normal(%.10g, %.10g)", ym_v, 5 * sy_v), class = "Intercept", resp = v_resp),
+        brms::set_prior(sprintf("student_t(3, 0, %.10g)", sy_v), class = "sigma", resp = v_resp)
+      )
+    }
+    if (length(design$roles$group)) out <- c(out, brms::set_prior(sprintf("student_t(3, 0, %.10g)", sy_m), class = "sd", resp = main_resp))
+    if (isTRUE(design$model_options$spatial)) out <- c(out, brms::set_prior(sprintf("student_t(3, 0, %.10g)", sy_m), class = "sdgp", resp = main_resp))
+    if ((design$model_options$temporal %||% "none") == "ar1") out <- c(out, brms::set_prior("normal(0, 0.5)", class = "ar", resp = main_resp))
     return(out)
   }
   if (design$type == "ordinal") {
@@ -385,22 +450,22 @@
   }
 
   has_group <- design$type %in% c("rcbd", "split_plot", "mixed", "repeated",
-                                    "split_split", "strip_plot", "glmm", "spatial", "gxe",
+                                    "split_split", "strip_plot", "glmm", "spatial", "spatiotemporal", "remote_sensing", "gxe",
                                     "measurement_error", "missing", "censored", "ordinal",
                                     "mixture", "distributional") ||
     (design$type == "factorial" && !is.null(design$roles$block)) ||
     length(.baf_random_terms(design)) > 0L
-  if (has_group) {
+  if (has_group && length(.baf_random_terms(design)) > 0L) {
     sd_scale <- if (fam %in% c("gaussian", "student")) sy else 1.5
     out <- c(out, brms::set_prior(sprintf("student_t(3, 0, %.10g)", sd_scale), class = "sd"))
   }
-  if (design$type == "repeated" && identical(design$model_options$correlation, "ar1")) {
+  if (design$type %in% c("repeated", "spatiotemporal", "remote_sensing") && identical(design$model_options$correlation %||% design$model_options$temporal, "ar1")) {
     out <- c(out, brms::set_prior("normal(0, 0.5)", class = "ar"))
   }
   if (design$type == "smooth") {
     out <- c(out, brms::set_prior(sprintf("student_t(3, 0, %.10g)", if (fam %in% c("gaussian", "student")) sy else 1.5), class = "sds"))
   }
-  if (design$type %in% c("gp", "spatial")) {
+  if (identical(design$type, "gp") || (design$type %in% c("spatial", "spatiotemporal", "remote_sensing") && isTRUE(design$model_options$spatial))) {
     out <- c(out, brms::set_prior(sprintf("student_t(3, 0, %.10g)", if (fam %in% c("gaussian", "student")) sy else 1.5), class = "sdgp"))
   }
   out
@@ -414,6 +479,19 @@
     forms <- lapply(design$response, function(resp) brms::bf(stats::as.formula(paste(resp, "~", rhs))))
     ans <- Reduce(`+`, forms)
     return(ans + brms::set_rescor(isTRUE(design$model_options$rescor)))
+  }
+  if (design$type == "remote_sensing" && length(design$roles$measurement_predictors)) {
+    rhs <- .baf_formula_text(.baf_design_formula(design, hierarchical = TRUE))
+    rhs <- trimws(sub("^[^~]+~", "", rhs))
+    for (x in design$roles$measurement_predictors) rhs <- .baf_replace_variable_term(rhs, x, paste0("mi(", x, ")"))
+    forms <- list(brms::bf(stats::as.formula(paste(design$response, "~", rhs))))
+    for (x in design$roles$measurement_predictors) {
+      sdv <- unname(design$roles$measurement_sd[x])
+      aux <- design$model_options$measurement_aux_rhs[[x]] %||% "1"
+      forms[[length(forms) + 1L]] <- brms::bf(stats::as.formula(paste0(x, " | mi(sdy = ", sdv, ") ~ ", aux)))
+    }
+    ans <- Reduce(`+`, forms)
+    return(ans + brms::set_rescor(FALSE))
   }
   if (design$type == "measurement_error") {
     x <- design$roles$measured_predictor; sdv <- design$roles$measurement_sd
@@ -508,7 +586,7 @@
   .baf_require("BayesFactor", "for engine = 'bayesfactor'")
   allowed <- c("crd", "rcbd", "latin_square", "factorial")
   if (!design$type %in% allowed || design$family != "gaussian") {
-    .baf_stop("The BayesFactor adapter is limited to compatible Gaussian ANOVA-like designs in version 1.0.0.")
+    .baf_stop("The BayesFactor adapter is limited to compatible Gaussian ANOVA-like designs in version 1.3.0.")
   }
   f <- .baf_design_formula(design, hierarchical = FALSE)
   random <- character()
@@ -563,9 +641,9 @@ bayes_fit <- function(design, engine = c("auto", "native", "bayesfactor", "brms"
     .baf_stop("Missing response values require bayes_missing(..., impute_response = TRUE) or another explicit missing-data workflow.")
   }
   strict_designs <- c("split_plot", "repeated", "split_split", "strip_plot",
-                      "nonlinear", "smooth", "gp", "bart", "spatial", "gxe",
+                      "nonlinear", "smooth", "gp", "bart", "spatial", "spatiotemporal", "remote_sensing", "gxe",
                       "multivariate", "measurement_error", "missing", "censored",
-                      "ordinal", "mixture", "distributional")
+                      "ordinal", "mixture", "distributional", "rsm", "rsm_pseudo")
   if (design$type %in% strict_designs && length(plan$audit$failures)) {
     .baf_stop("Design audit flagged structural problems: ", paste(plan$audit$failures, collapse = ", "))
   }
@@ -587,7 +665,7 @@ bayes_fit <- function(design, engine = c("auto", "native", "bayesfactor", "brms"
     seed = if (engine == "native") seed else compute$seed,
     started = started,
     finished = Sys.time(),
-    package_version = "1.0.0"
+    package_version = "1.3.0"
   )
   class(out) <- "bayes_fit"
   out

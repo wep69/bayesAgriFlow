@@ -19,7 +19,8 @@ bayes_teaching_data <- function(name = c(
   "glmm_count", "glmm_binomial", "heterogeneous", "nonlinear", "smooth",
   "gp", "bart", "spatial", "gxe", "multivariate", "measurement_error",
   "missing", "censored", "ordinal", "mixture", "distributional",
-  "model_selection", "decision", "voi"
+  "model_selection", "decision", "voi", "ccd", "ccd_multiresponse", "pseudoquadratic",
+  "spatiotemporal", "st_monitoring", "uav", "satellite", "sensor_fusion", "rs_calibration"
 )) {
   name <- match.arg(name)
   file <- switch(name,
@@ -53,7 +54,16 @@ bayes_teaching_data <- function(name = c(
     distributional = "agri_distributional.csv",
     model_selection = "agri_model_selection.csv",
     decision = "agri_decision.csv",
-    voi = "agri_voi.csv"
+    voi = "agri_voi.csv",
+    ccd = "agri_ccd.csv",
+    ccd_multiresponse = "agri_ccd_multiresponse.csv",
+    pseudoquadratic = "agri_pseudoquadratic.csv",
+    spatiotemporal = "agri_spatiotemporal.csv",
+    st_monitoring = "agri_st_monitoring.csv",
+    uav = "agri_uav.csv",
+    satellite = "agri_satellite.csv",
+    sensor_fusion = "agri_sensor_fusion.csv",
+    rs_calibration = "agri_rs_calibration.csv"
   )
   p <- system.file("extdata", file, package = "bayesAgriFlow")
   if (!nzchar(p)) {

@@ -60,7 +60,7 @@ test_that("multivariate residual correlation is constrained to compatible famili
 test_that("spatial compiler uses coordinates rather than treatment columns as GP inputs", {
   d <- bayes_teaching_data("spatial")
   sp <- bayes_spatial_field(d, "yield", "x", "y", ~ treatment, block = "block")
-  f <- .baf_design_formula(sp, hierarchical = TRUE)
+  f <- bayesAgriFlow:::.baf_design_formula(sp, hierarchical = TRUE)
   txt <- paste(deparse(f, width.cutoff = 500L), collapse = "")
   expect_match(txt, "gp\\(x, y")
   expect_match(txt, "treatment")

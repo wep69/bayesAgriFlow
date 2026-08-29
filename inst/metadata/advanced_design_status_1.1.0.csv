@@ -1,0 +1,11 @@
+design_family,status,note
+Central Composite Design,implemented,native generator; rsmFlow interoperability optional
+Box-Behnken,implemented,native generator
+A-optimal,implemented,seeded base-R exchange search; specialist packages remain optional
+D-optimal,implemented,seeded base-R exchange search; specialist packages remain optional
+I-optimal,implemented,seeded base-R exchange search; specialist packages remain optional
+G-optimal,implemented,seeded base-R exchange search
+Double Square,reference_only,article benchmark retained; coordinates must be verified from primary design source before native generation
+Double Cube,reference_only,article benchmark retained; coordinates must be verified from primary design source before native generation
+San Cristobal,reference_only,article benchmark retained; coordinates must be verified from primary design source before native generation
+Plan Puebla,reference_only,article benchmark retained; coordinates must be verified from primary design source before native generation

@@ -42,7 +42,7 @@
 }
 
 .baf_fit_pymc <- function(design, prior, compute, ...) {
-  if (design$type != "bart") .baf_stop("The PyMC engine in version 1.0.0 is validated for BART designs; other PyMC adapters are reserved for later releases.")
+  if (design$type != "bart") .baf_stop("The PyMC engine in version 1.3.0 is validated for BART designs; other PyMC adapters are reserved for later releases.")
   if (compute$backend != "pymc") .baf_stop("PyMC fitting requires bayes_compute(backend = 'pymc').")
   mod <- .baf_pymc_module()
   X <- .baf_bart_matrix(design)

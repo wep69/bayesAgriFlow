@@ -80,7 +80,7 @@ bayes_nonlinear <- function(data, response, quantitative,
   d$model_options$nonlinear_model <- model
   d$model_options$nonlinear_parameter_priors <- parameter_priors
   d$design_label <- .baf_design_label("nonlinear")
-  d$version <- "1.0.0"
+  d$version <- "1.1.0"
   d
 }
 
@@ -118,7 +118,7 @@ bayes_smooth <- function(data, response, quantitative, by = NULL, k = 10L,
   d$model_options$smooth_by <- by
   d$model_options$smooth_k <- k
   d$model_options$smooth_basis <- as.character(basis)[1]
-  d$version <- "1.0.0"
+  d$version <- "1.1.0"
   d
 }
 
@@ -169,7 +169,7 @@ bayes_gp <- function(data, response, predictors, by = NULL,
   d$model_options$gp_k <- k
   d$model_options$gp_iso <- isTRUE(iso)
   d$model_options$gp_scale <- isTRUE(scale)
-  d$version <- "1.0.0"
+  d$version <- "1.1.0"
   d
 }
 
@@ -182,7 +182,7 @@ bayes_gp <- function(data, response, predictors, by = NULL,
 #' @param data A data frame.
 #' @param response Response column.
 #' @param predictors Character vector of predictor columns.
-#' @param family `"gaussian"` or `"bernoulli"` in version 1.0.0.
+#' @param family `"gaussian"` or `"bernoulli"` in version 1.3.0.
 #' @param trees Number of BART trees.
 #' @param alpha Tree-depth prior parameter.
 #' @param beta Tree-depth prior exponent.
@@ -213,7 +213,7 @@ bayes_bart <- function(data, response, predictors,
   d$model_options$bart_alpha <- alpha
   d$model_options$bart_beta <- beta
   d$model_options$bart_leaf_response <- leaf_response
-  d$version <- "1.0.0"
+  d$version <- "1.1.0"
   d
 }
 

@@ -188,6 +188,77 @@
       "response": "conditional expected utility",
       "generator": "Five hundred hypothetical future datasets summarized by action-specific conditional expected utilities under weather uncertainty",
       "n": 500
+    },
+    "agri_ccd.csv": {
+      "design": "two-factor circumscribed central composite design",
+      "response": "yield",
+      "generator": "Gaussian second-order nitrogen-by-phosphorus response surface",
+      "n": 13,
+      "seed": 20260826,
+      "truth_note": "Coded-factor surface used for parameter-recovery and optimum examples."
+    },
+    "agri_ccd_multiresponse.csv": {
+      "design": "two-factor circumscribed central composite design, multiple responses",
+      "response": [
+        "yield",
+        "protein",
+        "lodging"
+      ],
+      "generator": "Correlated Gaussian response surfaces for multiresponse desirability teaching",
+      "n": 13,
+      "seed": 20260827
+    },
+    "agri_pseudoquadratic.csv": {
+      "design": "replicated three-level fertilizer grid on [0,2]^2",
+      "response": "yield",
+      "generator": "Gaussian transformed-quadratic surface using square-root factor transforms",
+      "n": 20,
+      "seed": 20260828
+    },
+    "agri_spatiotemporal.csv": {
+      "design": "spatiotemporal agricultural monitoring",
+      "response": "yield",
+      "generator": "Gaussian treatment response plus simulated spatial field and temporal persistence",
+      "n": 150,
+      "seed": 20260826
+    },
+    "agri_st_monitoring.csv": {
+      "design": "spatiotemporal sensor monitoring",
+      "response": [
+        "soil_moisture",
+        "stress_index"
+      ],
+      "generator": "Simulated spatial sensor network followed over time",
+      "n": 144,
+      "seed": 20260826
+    },
+    "agri_uav.csv": {
+      "design": "UAV plot-level phenotyping",
+      "response": "biomass",
+      "generator": "Simulated reflectance bands, vegetation indices, canopy height, thermal data, and known feature uncertainty",
+      "n": 120,
+      "seed": 20260826
+    },
+    "agri_satellite.csv": {
+      "design": "repeated satellite-like phenotyping",
+      "response": "biomass",
+      "generator": "Simulated repeated vegetation indices and thermal observations over spatial field locations",
+      "n": 240,
+      "seed": 20260826
+    },
+    "agri_sensor_fusion.csv": {
+      "design": "multi-sensor remote-sensing fusion",
+      "response": "biomass",
+      "generator": "Simulated ground, UAV, satellite, thermal, height, and soil features with known sensor uncertainty columns",
+      "n": 100,
+      "seed": 20260826
+    },
+    "agri_rs_calibration.csv": {
+      "design": "sensor-reference calibration",
+      "response": "ground_biomass",
+      "generator": "Simulated ground-reference and UAV-proxy biomass calibration observations by platform",
+      "n": 120,
+      "seed": 20260826
     }
   }
 }

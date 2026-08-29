@@ -11,7 +11,9 @@ bayes_teaching_data(name = c(
   "glmm_count", "glmm_binomial", "heterogeneous", "nonlinear", "smooth",
   "gp", "bart", "spatial", "gxe", "multivariate", "measurement_error",
   "missing", "censored", "ordinal", "mixture", "distributional",
-  "model_selection", "decision", "voi"
+  "model_selection", "decision", "voi", "ccd", "ccd_multiresponse",
+  "pseudoquadratic", "spatiotemporal", "st_monitoring", "uav",
+  "satellite", "sensor_fusion", "rs_calibration"
 ))
 }
 \arguments{

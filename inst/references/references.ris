@@ -385,3 +385,89 @@ SP  - 207
 EP  - 227
 DO  - 10.1177/0272989X04263162
 ER  - 
+
+
+TY  - JOUR
+AU  - Briones-Encinia, Florencio
+AU  - Martínez-Garza, Ángel
+TI  - Eficiencia de algunos diseños experimentales en la estimación de una superficie de respuesta
+JO  - Agrociencia
+PY  - 2002
+VL  - 36
+IS  - 2
+SP  - 201
+EP  - 210
+ER  -
+
+TY  - JOUR
+AU  - Box, George E. P.
+AU  - Wilson, K. B.
+TI  - On the Experimental Attainment of Optimum Conditions
+JO  - Journal of the Royal Statistical Society: Series B (Methodological)
+PY  - 1951
+VL  - 13
+IS  - 1
+SP  - 1
+EP  - 38
+DO  - 10.1111/j.2517-6161.1951.tb00067.x
+ER  -
+
+TY  - JOUR
+AU  - Lenth, Russell V.
+TI  - Response-Surface Methods in R, Using rsm
+JO  - Journal of Statistical Software
+PY  - 2009
+VL  - 32
+IS  - 7
+SP  - 1
+EP  - 17
+DO  - 10.18637/jss.v032.i07
+ER  -
+
+TY  - BOOK
+ID  - cressie2011spatiotemporal
+AU  - Cressie, Noel
+AU  - Wikle, Christopher K.
+PY  - 2011
+TI  - Statistics for Spatio-Temporal Data
+PB  - Wiley
+SN  - 9780471692744
+ER  -
+
+TY  - JOUR
+ID  - lindgren2011spde
+AU  - Lindgren, Finn
+AU  - Rue, Håvard
+AU  - Lindström, Johan
+PY  - 2011
+TI  - An explicit link between Gaussian fields and Gaussian Markov random fields: the stochastic partial differential equation approach
+JO  - Journal of the Royal Statistical Society: Series B (Statistical Methodology)
+VL  - 73
+IS  - 4
+SP  - 423
+EP  - 498
+DO  - 10.1111/j.1467-9868.2011.00777.x
+ER  -
+TY  - JOUR
+AU  - Yang, Guijun
+AU  - Liu, Jiangang
+AU  - Zhao, Chunjiang
+TI  - Unmanned Aerial Vehicle Remote Sensing for Field-Based Crop Phenotyping: Current Status and Perspectives
+JO  - Frontiers in Plant Science
+VL  - 8
+SP  - 1111
+PY  - 2017
+DO  - 10.3389/fpls.2017.01111
+ER  -
+
+TY  - JOUR
+AU  - Xue, Jinru
+AU  - Su, Baofeng
+TI  - Significant Remote Sensing Vegetation Indices: A Review of Developments and Applications
+JO  - Journal of Sensors
+VL  - 2017
+SP  - 1
+EP  - 17
+PY  - 2017
+DO  - 10.1155/2017/1353691
+ER  -

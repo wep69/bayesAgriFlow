@@ -53,7 +53,7 @@ bayes_mixed <- function(data, response, fixed, group = NULL,
 #' @param residual_group Optional factor defining heterogeneous residual SDs.
 #' @param correlation `"none"` or `"ar1"`.
 #' @param family `"gaussian"` or `"student"`. AR(1) is restricted to Gaussian
-#'   models in version 1.0.0.
+#'   models in version 1.3.0.
 #' @return A `bayes_design`.
 #' @export
 #' @examples
@@ -224,18 +224,18 @@ bayes_glmm <- function(data, response, fixed, group,
 bayes_residual_structure <- function(design, variance_by = NULL) {
   if (!inherits(design, "bayes_design")) .baf_stop("'design' must be a bayes_design.")
   if (!design$family %in% c("gaussian", "student")) {
-    .baf_stop("Heterogeneous residual sigma requires a Gaussian or Student-t design in version 1.0.0.")
+    .baf_stop("Heterogeneous residual sigma requires a Gaussian or Student-t design in version 1.3.0.")
   }
   if (!is.null(variance_by)) {
     variance_by <- .baf_resolve_name(design$data, variance_by, "variance_by")
     if (!is.factor(design$data[[variance_by]])) design$data[[variance_by]] <- factor(design$data[[variance_by]])
   }
   design$roles$residual_group <- variance_by
-  design$version <- "1.0.0"
+  design$version <- "1.1.0"
   design
 }
 
-#' Describe response families available in version 1.0.0
+#' Describe response families available in version 1.3.0
 #'
 #' @param family Optional family name used to filter the table.
 #' @return A data frame describing response support and default links.
@@ -282,7 +282,7 @@ bayes_family_info <- function(family = NULL) {
 #' if (FALSE) bayes_variance_components(repeated_fit)
 bayes_variance_components <- function(fit, level = 0.95) {
   if (!inherits(fit, "bayes_fit")) .baf_stop("'fit' must be a bayes_fit.")
-  if (fit$engine != "brms") .baf_stop("Variance-component summaries in version 1.0.0 require a brms fit.")
+  if (fit$engine != "brms") .baf_stop("Variance-component summaries in version 1.3.0 require a brms fit.")
   dr <- .baf_parameter_draws(fit)
   keep <- grepl("^(sd_|cor_|ar|sigma$|b_sigma_|shape$|phi$|sdgp_|lscale_|rescor_)", colnames(dr))
   if (!any(keep)) .baf_stop("No variance or dependence parameters were found.")
@@ -351,7 +351,7 @@ bayes_loo <- function(fit, ...) {
     mod <- .baf_pymc_module()
     return(as.data.frame(mod$loo_summary(fit$backend_fit$python_fit)))
   }
-  .baf_stop("PSIS-LOO requires a brms- or PyMC-backed bayes_fit in version 1.0.0.")
+  .baf_stop("PSIS-LOO requires a brms- or PyMC-backed bayes_fit in version 1.3.0.")
 }
 
 #' Compare brms-backed models by PSIS-LOO

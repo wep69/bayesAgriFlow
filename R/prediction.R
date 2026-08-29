@@ -37,6 +37,9 @@ bayes_predict <- function(fit, newdata = NULL, type = c("mean", "predictive"),
   if (!is.finite(level) || level <= 0 || level >= 1) .baf_stop("'level' must lie between 0 and 1.")
   if (is.null(newdata)) newdata <- fit$design$data
   if (!is.data.frame(newdata)) .baf_stop("'newdata' must be a data frame.")
+  if (fit$design$type %in% c("rsm", "rsm_pseudo")) {
+    newdata <- .baf_rsm_prepare_newdata(fit$design, newdata)
+  }
 
   if (fit$engine == "native") {
     tt <- stats::delete.response(stats::terms(fit$backend_fit$formula))

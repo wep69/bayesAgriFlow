@@ -1,0 +1,392 @@
+---
+title: "Spatiotemporal Prediction, Monitoring, and Change Probabilities"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Spatiotemporal Prediction, Monitoring, and Change Probabilities}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+# Purpose
+
+Version 1.2.0 adds an explicit space-time layer to bayesAgriFlow. The scientific goal is to distinguish spatial dependence, temporal persistence, fixed agronomic effects, and posterior prediction rather than treating repeated maps as independent snapshots [@cressie2011spatiotemporal].
+
+## 1. Scientific structure
+
+A spatiotemporal agricultural dataset contains observations indexed simultaneously by location and time. Experimental treatment structure remains separate from the latent process.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 2. Design before fitting
+
+Use `bayes_spatiotemporal()` to declare response, coordinates, time, series identifiers, fixed effects, and the spatial and temporal structures before any sampling begins.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 3. Space-time covariance
+
+`bayes_st_covariance()` provides a dependency-light separable covariance utility for teaching, simulation, and design sensitivity studies.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (TRUE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 4. Temporal persistence
+
+The validated first route uses AR(1) dependence within an explicit subject or series. Factor-time and linear-time alternatives are available for sensitivity analysis.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 5. Gaussian field
+
+The spatial component is represented by a two-dimensional Gaussian process. Spatial scale and temporal persistence answer different scientific questions.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 6. Workflow
+
+The standard workflow remains design, audit, plan, fit, diagnose, predict, and report. Version 1.2.0 does not create a parallel API.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (TRUE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 7. Monitoring coverage
+
+`bayes_st_monitor()` reports locations, times, location-time coverage, duplicates, and series-level time coverage before model fitting.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 8. Posterior prediction
+
+`bayes_st_predict()` delegates to the common posterior prediction engine while preserving the explicit space-time interpretation.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 9. Forecasting
+
+`bayes_st_forecast()` requires future times unless interpolation is explicitly allowed. Forecasting outside the observed spatial or temporal domain must be interpreted cautiously.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (TRUE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 10. Exceedance probabilities
+
+`bayes_st_exceedance()` converts posterior predictions to probabilities of exceeding or falling below a scientifically meaningful response threshold.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 11. Change probabilities
+
+`bayes_st_change()` compares matched locations across two times draw by draw and returns posterior change intervals and probabilities.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 12. Diagnostics
+
+Convergence, ESS, R-hat, posterior predictive checks, spatial process scales, temporal AR parameters, and residual structure should all be reported.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (TRUE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 13. Agronomic interpretation
+
+Examples include soil moisture monitoring, disease progression, plant growth, repeated field maps, and multi-year trials.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 14. Limitations
+
+The 1.2.0 validated route is a Gaussian-process plus AR(1) model. Fully nonseparable dynamic fields and SPDE engines remain future extensions rather than silently approximated features.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (FALSE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+## 15. Reproducibility
+
+Record coordinate units, time units, kernel, temporal representation, priors, backend, seed, chains, diagnostics, prediction grid, and thresholds.
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
+if (TRUE) bayes_st_monitor(des)
+```
+
+### Interpretation checklist
+
+- Identify the experimental unit and the repeated series.
+- Keep treatment effects distinct from latent spatial and temporal structure.
+- Quantify uncertainty on the response scale.
+- Avoid treating a smooth posterior mean map as observed truth.
+- State when inference is interpolation versus extrapolation.
+
+# Integrated example
+
+```{r}
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id", spatial_cov = "matern32")
+audit <- bayes_design_audit(des)
+plan <- bayes_plan(des)
+mon <- bayes_st_monitor(des)
+S <- bayes_st_covariance(des, spatial_range = 2, temporal_rho = 0.7, nugget = 0.15)
+# fit <- bayes_fit(des, engine = "brms")
+# bayes_st_parameters(fit)
+# bayes_st_predict(fit)
+# bayes_st_exceedance(fit, threshold = 6)
+```
+
+# Reporting template
+
+Report the scientific design, coordinate reference/units, time scale, number of locations and times, temporal series definition, spatial covariance kernel, temporal dependence, priors, computation settings, convergence diagnostics, posterior predictive checks, process-parameter summaries, fixed agronomic effects, prediction uncertainty, and any exceedance or change threshold.
+
+# References
+
+# Extended teaching notes
+
+- Teaching note 1: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 2: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 3: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 4: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 5: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 6: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 7: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 8: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 9: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 10: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 11: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 12: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 13: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 14: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 15: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 16: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 17: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 18: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 19: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 20: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 21: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 22: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 23: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 24: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 25: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 26: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 27: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 28: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 29: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 30: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 31: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 32: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 33: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 34: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 35: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 36: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 37: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 38: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 39: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 40: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 41: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 42: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 43: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 44: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 45: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 46: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 47: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 48: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 49: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 50: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 51: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 52: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 53: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 54: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 55: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 56: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 57: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 58: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 59: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 60: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 61: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 62: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 63: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 64: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 65: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 66: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 67: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 68: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 69: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 70: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 71: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 72: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 73: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 74: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 75: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 76: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 77: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 78: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 79: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.
+- Teaching note 80: distinguish estimation, prediction, and monitoring decisions when interpreting space-time posterior output.

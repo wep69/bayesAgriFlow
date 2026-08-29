@@ -1,10 +1,10 @@
-# bayesAgriFlow 1.0.0
+# bayesAgriFlow 1.3.0
 
-`bayesAgriFlow` provides a unified, design-aware Bayesian workflow for agricultural and biological experiments. Version 1.0.0 is the consolidation release for the complete 0.1.0--0.6.0 development series. Version 0.6.0 is the final pre-1.0 development release. There is no intervening 0.7.0 development release: the functionality planned and implemented through 0.6.0 is now frozen as the initial stable 1.x API.
+`bayesAgriFlow` provides a unified, design-aware Bayesian workflow for agricultural and biological experiments. Version 1.3.0 preserves the frozen 1.2.0 line and adds **Remote-Sensing Bayesian Models** for analysis-ready UAV, satellite, proximal-sensor, and field-phenotyping workflows. The module reuses the established spatial, spatiotemporal, measurement-error, prediction, and decision layers rather than creating a separate image-analysis architecture.
 
 ## Installation
 
-Download and install with all dependencies and the 30 vignettes rebuilt:
+Download and install with all dependencies and the 40 vignettes rebuilt:
 
 ```r
 remotes::install_github(
@@ -18,20 +18,77 @@ remotes::install_github(
 
 Documentation: <https://wep69.github.io/bayesAgriFlow/>
 
-Cheatsheets (PDF, outside the package installation): <https://wep69.github.io/cheatsheet/bayesAgriFlow_cheatsheets.pdf>
+Cheatsheets (PDF, outside the package installation): <https://wep69.github.io/cheatsheet/bayesAgriFlow_cheatsheets_1.3.0.pdf>
 
-## Core principle
+## What 1.3.0 adds
 
-The package separates four questions that are often confused in applied Bayesian work:
+Version 1.3.0 starts after sensor-specific preprocessing. It accepts analysis-ready tabular features and optionally interoperates with `terra::SpatRaster` and `sf` for explicit extraction. It adds common vegetation indices, lightweight sensor-reference calibration, Bayesian phenotyping models, multi-sensor fusion, known predictor-error propagation, posterior uncertainty summaries, map-ready outputs, and posterior change between acquisition times. `terra`, `sf`, `brms`, and CmdStan remain optional capabilities and are never installed silently.
 
-1. **Estimation:** What effect sizes and predictions are plausible after observing the data?
-2. **Evidence:** How do specified models or hypotheses compare under stated priors?
-3. **Prediction:** How well do models predict new or held-out observations?
-4. **Decision:** Which action maximizes expected utility under the posterior uncertainty that actually matters for the decision?
+### Remote-sensing data and indices
 
-The frequentist ANOVA/model counterpart is available only as a pedagogical crosswalk. It is not used as a gate that validates or invalidates a Bayesian result.
+```r
+d <- bayes_teaching_data("uav")
+rs <- bayes_rs_data(d, "x", "y", id = "plot_id", source = "uav")
+z <- bayes_rs_indices(d, nir = "nir", red = "red", blue = "blue", red_edge = "red_edge")
+```
 
-## Stable 1.0 workflow
+### Design-aware phenotyping
+
+```r
+des_rs <- bayes_rs_phenotype(
+  d, trait = "biomass",
+  features = c("ndvi", "ndre", "canopy_height"),
+  x_coord = "x", y_coord = "y", block = "block"
+)
+bayes_plan(des_rs)
+```
+
+### Known sensor uncertainty
+
+```r
+des_me <- bayes_rs_model(
+  d, "biomass", "ndvi",
+  predictor_sd = c(ndvi = "ndvi_se"),
+  spatial = FALSE
+)
+```
+
+When the optional brms route is fitted, the error-prone predictor is represented through an explicit latent `mi()` submodel.
+
+### Multi-sensor fusion
+
+```r
+f <- bayes_teaching_data("sensor_fusion")
+des_fusion <- bayes_rs_fusion(
+  f, "biomass",
+  sources = list(
+    uav = c("uav_ndvi", "height"),
+    satellite = "sat_ndvi"
+  ),
+  x_coord = "x", y_coord = "y"
+)
+```
+
+### Posterior maps and change
+
+```r
+if (FALSE) {
+  fit_rs <- bayes_fit(des_rs, engine = "brms",
+                      compute = bayes_compute(backend = "cmdstanr"))
+  pred <- bayes_rs_predict(fit_rs, prediction_grid)
+  unc  <- bayes_rs_uncertainty(pred, threshold = 5, direction = "below")
+  map  <- bayes_rs_map(pred, quantity = "posterior_sd")
+  chg  <- bayes_rs_change(fit_rs, two_date_grid, 14, 28, threshold = 0.5)
+}
+```
+
+## Inherited from 1.2.0: Spatiotemporal Models
+
+The 1.2.0 layer remains available unchanged, including `bayes_spatiotemporal()`, separable space-time covariance utilities, AR(1) repeated-series structure, posterior forecasting, exceedance probabilities, matched-location change, and monitoring audits. Version 1.3.0 reuses this architecture when remote-sensing acquisitions are indexed by both location and time.
+
+## Stable workflow
+
+The package keeps the same public logic established in 1.0.0:
 
 ```r
 library(bayesAgriFlow)
@@ -43,88 +100,97 @@ design <- bayes_rcbd(
   block = "block"
 )
 
-fit <- bayes_fit(design, engine = "native", draws = 4000, seed = 20260825)
-
+fit <- bayes_fit(design, engine = "native", draws = 4000, seed = 20260826)
 bayes_summary(fit)
-bayes_contrasts(fit, factor = "cultivar")
-bayes_rope(fit, range = c(-0.20, 0.20), factor = "cultivar")
-bayes_pp_check(fit)
-bayes_report_check(fit)
+bayes_predict(fit)
 ```
 
-For complex hierarchical models, retain the same design-first logic while using the optional Stan path:
+The four inferential layers remain separate: **estimation**, **evidence**, **prediction**, and **decision**.
+
+## New in 1.1.0: Advanced Experimental Designs
+
+### Generate and audit response-surface designs
 
 ```r
-compute <- bayes_compute(
-  backend = "cmdstanr",
-  n_cpus = 8,
-  chains = 4,
-  parallel_chains = 4
+ccd <- bayes_ccd(
+  factors = c("N", "P", "K"),
+  center_points = 6,
+  type = "circumscribed",
+  alpha = "rotatable"
 )
 
-fit <- bayes_fit(design, engine = "brms", compute = compute)
+bayes_rsm_audit(ccd)
 ```
 
-## Consolidated scientific scope
+The module supports central composite and Box-Behnken generation, candidate-set A/D/I/G optimal search, matrix-efficiency diagnostics, region sensitivity, multi-criterion ranking, and cost-efficiency summaries.
 
-### Experimental designs
+### Compare matrices before field work
 
-- completely randomized designs (CRD/DIC);
-- randomized complete block designs (RCBD/DBC);
-- Latin squares (DQL);
-- factorial experiments;
-- split-plot, split-split-plot, and strip-plot structures;
-- mixed models, random intercepts and slopes, nested and crossed effects;
-- repeated measures and selected AR(1) residual structures;
-- heterogeneous residual variance for supported continuous models.
+```r
+cmp <- bayes_compare_designs(list(
+  CCD = bayes_ccd(c("x1", "x2")),
+  BBD = bayes_box_behnken(c("x1", "x2", "x3"))
+))
+```
 
-### Quantitative models and optima
+Criteria are kept explicit rather than collapsed into a single universal ranking. In particular, determinant-based and integrated-prediction criteria can favor different designs.
 
-- linear, quadratic, and cubic polynomial regression;
-- ANCOVA;
-- qualitative-by-quantitative models;
-- posterior biological and economic optima over explicit domains;
-- nonlinear Mitscherlich, Michaelis-Menten, four-parameter logistic, and Gompertz templates;
-- Bayesian splines and Gaussian processes;
-- Bayesian bootstrap and optional BART.
+### Bayesian pre-experimental evaluation
 
-### Generalized and complex systems
+```r
+info <- bayes_design_information(ccd, prior_sd = 2.5, sigma = 1)
+assurance <- bayes_rsm_assurance(ccd, target = "precision")
+```
 
-- Bernoulli, binomial, Poisson, negative-binomial, Gamma, lognormal, Beta, and selected ordinal families;
-- spatial field trials;
-- genotype-by-environment hierarchy;
-- multivariate responses;
-- predictor measurement error;
-- joint continuous missing-data models;
-- left, right, and interval censoring;
-- ordinal outcomes;
-- finite mixtures;
-- distributional regression.
+This extends geometry-only design selection toward prior-informed expected posterior precision and simulation-based assurance.
 
-### Evidence, prediction, selection, and decision
+### Fit and interpret Bayesian response surfaces
 
-- Bayes factors and inclusion evidence where mathematically supported;
-- posterior treatment contrasts, direction probabilities, ROPE, equivalence, and meaningful-effect probabilities;
-- posterior predictive checks and MCMC diagnostics;
-- PSIS-LOO model comparison;
-- stacking and pseudo-BMA predictive weights;
-- marginal-likelihood Bayesian model averaging;
-- projection predictive selection through optional `projpred`;
-- utility, expected regret, probability of optimal action, EVPI, and generic EVSI aggregation;
-- treatment-specific decision and economic sensitivity workflows.
+```r
+dat <- bayes_teaching_data("ccd")
+des <- bayes_rsm(dat, "yield", c("coded_N", "coded_P"))
+fit <- bayes_fit(des, engine = "native", draws = 4000)
+
+can <- bayes_rsm_canonical(fit)
+opt <- bayes_rsm_optimum(
+  fit,
+  bounds = list(coded_N = c(-1.5, 1.5), coded_P = c(-1.5, 1.5))
+)
+```
+
+Posterior geometry includes stationary-point uncertainty and probabilistic maximum/minimum/saddle classification. Bounded biological/economic optimization, ridge search, steepest paths, desirability, and sequential augmentation are also exposed.
+
+### Pseudoquadratic fertilizer-response models
+
+```r
+d <- bayes_teaching_data("pseudoquadratic")
+des <- bayes_pseudoquadratic(
+  d, "yield", c("N_code", "P_code"), powers = 0.5
+)
+```
+
+Fractional-power terms are created through an identifiable transformed basis and are never silently substituted for the ordinary quadratic model.
+
+## Scientific scope inherited from 1.0.0
+
+The stable baseline continues to cover randomized designs, Latin squares, factorial and split-plot families, mixed/repeated/GLMM models, quantitative regression and optima, nonlinear models, splines, Gaussian processes, Bayesian bootstrap, optional BART, spatial field trials, genotype-by-environment models, multivariate outcomes, measurement error, missing data, censoring, ordinal models, finite mixtures, distributional regression, model averaging, projection-predictive selection, utility/regret, EVPI and EVSI.
 
 ## Optional backends
 
-The base package does not silently install heavy software. `BayesFactor`, `brms`, `cmdstanr`, `rstan`, `bridgesampling`, `loo`, `projpred`, `BFpack`, `PyMC`, and `PyMC-BART` are optional capability providers. Use `bayes_capabilities()` and `bayes_compute_info()` to inspect the current environment.
+Heavy software is never silently installed. `brms`, `cmdstanr`, `rstan`, `rsm`, `AlgDesign`, `BayesFactor`, `loo`, `projpred`, `bridgesampling`, PyMC and PyMC-BART remain optional capability providers. Use `bayes_capabilities()` and `bayes_compute_info()` to inspect the environment.
 
-## Teaching and reporting
+## Documentation and consolidated public boundary
 
-Version 1.0.0 contains 30 extensive English vignettes covering foundations through advanced experimental systems and Bayesian decision analysis. The package follows the reporting logic emphasized by BARG and JASP-oriented Bayesian guidance: specify the scientific goal, model, likelihood, priors, diagnostics, posterior summaries, sensitivity analyses, evidence metrics when relevant, and reproducibility details.
+Version 1.3.0 contains **40 extensive English vignettes** spanning the stable 1.0.0 core and the three additive 1.x modules. The module-specific additions are:
 
-## Stability policy
+- 1.1.0: `v30`--`v32`, Advanced Experimental Designs and Bayesian response surfaces;
+- 1.2.0: `v33`--`v35`, Spatiotemporal Models;
+- 1.3.0: `v36`--`v39`, Remote-Sensing Bayesian Models.
 
-The exported function names, principal S3 classes, and main design -> fit -> summarize/diagnose/predict/report workflow form the initial stable 1.x API. During the 1.x series, incompatible changes should use a documented deprecation period whenever feasible. Optional backend behavior may evolve with upstream packages, but the package will continue to expose backend provenance and will not silently substitute a scientifically different model.
+The package ships **40 frozen simulated `agri_*.csv` teaching datasets** plus the separate `briones_martinez_2002_efficiency.csv` benchmark asset.
 
-## Release validation status
+The public `bayesAgriFlow` line is consolidated at **1.3.0** for this release cycle. Causal inference, mediation, path analysis, CFA, and SEM are intentionally outside this package boundary and are intended for a separate companion package rather than being appended to this release.
 
-The source snapshot can be statically validated and frozen in this environment. R, Rscript, CmdStan, brms sampling, vignette rendering, `R CMD build`, and `R CMD check --as-cran` require a local R environment and remain mandatory runtime release gates before claiming a CRAN-ready release. See `inst/dev/LOCAL_VALIDATION.md` and the validation bundle distributed with the frozen source candidate.
+## Stability and validation
+
+Version 1.3.0 is additive relative to 1.0.0--1.2.0. The consolidated source exposes 136 public functions and 26 registered S3 methods. Formal release validation requires local R execution, the complete historical unit/integration suite, representative optional-backend sampling, all 40 vignette renders, `R CMD build`, and `R CMD check --as-cran` on the exact R-built tarball. Static validation alone is not presented as CRAN validation. See `inst/dev/LOCAL_VALIDATION_1.3.0.md` and `inst/dev/PUBLIC_CONSOLIDATION_1.3.0.md`.

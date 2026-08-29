@@ -1,6 +1,6 @@
 #' Specify priors for bayesAgriFlow
 #'
-#' Version 1.0.0 provides transparent regularizing defaults for posterior
+#' Version 1.1.0 provides transparent regularizing defaults for posterior
 #' estimation. These defaults are not universal scientific priors. Users should
 #' inspect prior predictive behavior and replace them when domain knowledge is
 #' available. Bayes-factor backends may use their own proper default priors,
@@ -95,7 +95,7 @@ bayes_prior_predictive <- function(design, prior = bayes_prior(), draws = 200,
   if (!inherits(design, "bayes_design")) .baf_stop("'design' must be a bayes_design.")
   if (!inherits(prior, "bayes_prior")) .baf_stop("'prior' must be a bayes_prior.")
   native_supported <- c("crd", "rcbd", "latin_square", "factorial", "regression",
-                        "polynomial", "ancova", "qual_quant")
+                        "polynomial", "ancova", "qual_quant", "rsm", "rsm_pseudo")
   if (!design$type %in% native_supported || design$family != "gaussian" || !is.null(design$roles$residual_group)) {
     .baf_stop("Use the exact brms prior-predictive path for hierarchical, heterogeneous, or non-Gaussian models; the native simulator represents Gaussian fixed-design teaching models only.")
   }
@@ -166,7 +166,7 @@ bayes_prior_predictive <- function(design, prior = bayes_prior(), draws = 200,
 bayes_prior_sensitivity <- function(design, coefficient_scales = c(1, 2.5, 5),
                                     draws = 1000, seed = 20260824) {
   native_supported <- c("crd", "rcbd", "latin_square", "factorial", "regression",
-                        "polynomial", "ancova", "qual_quant")
+                        "polynomial", "ancova", "qual_quant", "rsm", "rsm_pseudo")
   if (!design$type %in% native_supported || design$family != "gaussian" || !is.null(design$roles$residual_group)) {
     .baf_stop("Native prior sensitivity is available only for Gaussian fixed-design teaching models.")
   }

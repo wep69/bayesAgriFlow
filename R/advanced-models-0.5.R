@@ -23,7 +23,7 @@
     model_options = model_options,
     future_roles = list(),
     design_label = .baf_design_label(type),
-    version = "1.0.0"
+    version = "1.3.0"
   )
   class(out) <- "bayes_design"
   out
@@ -213,13 +213,13 @@ bayes_multivariate <- function(data, responses, fixed = NULL, group = NULL,
   fx <- .baf_fixed_spec(data, fixed); group <- .baf_validate_columns(data, group, "group")
   families <- rep(as.character(families), length.out = length(responses))
   allowed <- c("gaussian", "student", "bernoulli", "poisson", "negbinomial", "gamma", "lognormal", "beta")
-  if (any(!families %in% allowed)) .baf_stop("Unsupported multivariate family in version 1.0.0.")
+  if (any(!families %in% allowed)) .baf_stop("Unsupported multivariate family in version 1.3.0.")
   # Compatibility gate first: otherwise the response-vs-family validator fires
   # first and the documented residual-correlation constraint becomes
   # unreachable for count families paired with continuous data.
   # Fixed during local runtime validation 2026-08-25 (test-complex-0.5.R).
   if (isTRUE(rescor) && any(!families %in% c("gaussian", "student"))) {
-    .baf_stop("Residual correlation is enabled only for Gaussian/Student multivariate responses in version 1.0.0.")
+    .baf_stop("Residual correlation is enabled only for Gaussian/Student multivariate responses in version 1.3.0.")
   }
   for (i in seq_along(responses)) .baf_validate_family_response(data, responses[i], families[i])
   data <- .baf_factorize(data, group)
@@ -330,12 +330,12 @@ bayes_missing <- function(data, response, fixed, impute,
   group <- .baf_validate_columns(data, group, "group")
   if (!all(impute %in% fx$variables)) .baf_stop("All imputed predictors must appear in the main 'fixed' formula.")
   for (v in impute) {
-    if (!is.numeric(data[[v]])) .baf_stop("Joint missing-data predictors must be continuous numeric variables in version 1.0.0.")
+    if (!is.numeric(data[[v]])) .baf_stop("Joint missing-data predictors must be continuous numeric variables in version 1.3.0.")
     if (!anyNA(data[[v]])) .baf_warn("Imputation variable '", v, "' contains no missing values.")
     if (all(is.na(data[[v]]))) .baf_stop("Imputation variable '", v, "' has no observed values.")
   }
   if (anyNA(data[[response]]) && !isTRUE(impute_response)) .baf_stop("The response contains missing values; set impute_response = TRUE to model them jointly.")
-  if (!is.numeric(data[[response]])) .baf_stop("Joint response imputation in version 1.0.0 requires a continuous response.")
+  if (!is.numeric(data[[response]])) .baf_stop("Joint response imputation in version 1.3.0 requires a continuous response.")
   if (is.null(imputation_models)) imputation_models <- stats::setNames(replicate(length(impute), ~1, simplify = FALSE), impute)
   if (!is.list(imputation_models) || is.null(names(imputation_models))) .baf_stop("'imputation_models' must be a named list of one-sided formulas.")
   rhs <- stats::setNames(character(length(impute)), impute)
@@ -447,7 +447,7 @@ bayes_ordinal <- function(data, response, fixed = NULL, group = NULL,
     if (nlevels(y) < 3L) .baf_stop("Ordinal responses require at least three categories.")
     if (!is.ordered(y)) data[[response]] <- ordered(y, levels = levels(y))
   } else .baf_stop("Ordinal responses must be ordered factors or integer-coded categories.")
-  if (anyNA(data[[response]])) .baf_stop("Missing ordinal responses require a dedicated discrete-data missingness strategy and are not imputed in version 1.0.0.")
+  if (anyNA(data[[response]])) .baf_stop("Missing ordinal responses require a dedicated discrete-data missingness strategy and are not imputed in version 1.3.0.")
   data <- .baf_factorize(data, group)
   .baf_new_design05(data, "ordinal", response, family,
     roles = list(fixed = fx$variables, group = group),
@@ -510,7 +510,7 @@ bayes_mixture <- function(data, response, fixed = NULL, group = NULL,
   response <- .baf_resolve_name(data, response, "response"); fx <- .baf_fixed_spec(data, fixed)
   group <- .baf_validate_columns(data, group, "group"); components <- as.character(components)
   allowed <- c("gaussian", "student", "lognormal")
-  if (length(components) < 2L || any(!components %in% allowed)) .baf_stop("Version 1.0.0 mixtures require at least two Gaussian, Student-t, or lognormal components.")
+  if (length(components) < 2L || any(!components %in% allowed)) .baf_stop("Version 1.1.0 mixtures require at least two Gaussian, Student-t, or lognormal components.")
   if (!is.numeric(data[[response]]) || anyNA(data[[response]])) .baf_stop("Mixture responses must be complete numeric values.")
   if (any(components == "lognormal") && any(data[[response]] <= 0)) .baf_stop("Lognormal mixture components require a strictly positive response.")
   if (!is.null(order) && !order %in% c("mu", "none")) .baf_stop("'order' must be NULL, 'mu', or 'none'.")

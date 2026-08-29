@@ -1,0 +1,11 @@
+library(testthat)
+test_dir("tests/testthat")
+d <- bayesAgriFlow::bayes_teaching_data("spatiotemporal")
+des <- bayesAgriFlow::bayes_spatiotemporal(d,"yield","x","y","day",~treatment,subject="plot_id")
+print(bayesAgriFlow::bayes_st_monitor(des))
+S <- bayesAgriFlow::bayes_st_covariance(des, spatial_range=2, temporal_rho=.7, nugget=.1)
+stopifnot(max(abs(S-t(S))) < 1e-10)
+# Heavy fit should be run after CmdStan is configured:
+# fit <- bayesAgriFlow::bayes_fit(des, engine="brms", compute=bayesAgriFlow::bayes_compute(backend="cmdstanr"))
+# print(bayesAgriFlow::bayes_diagnose(fit))
+# print(bayesAgriFlow::bayes_st_parameters(fit))

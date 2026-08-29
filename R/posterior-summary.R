@@ -168,7 +168,7 @@ bayes_effects <- function(fit, level = 0.95) {
 #' Pairwise posterior treatment contrasts
 #'
 #' Contrasts are computed from posterior draws of standardized population-level
-#' treatment means. In version 1.0.0 the population is the observed covariate
+#' treatment means. In version 1.1.0 the population is the observed covariate
 #' distribution. For multilevel `brms` fits, grouping effects are omitted from
 #' the marginal mean (`re_formula = NA`).
 #'
@@ -178,7 +178,7 @@ bayes_effects <- function(fit, level = 0.95) {
 #' @param meaningful Optional non-negative absolute meaningful-effect threshold.
 #' @param level Credible interval mass.
 #' @param population Currently `"observed"`; `"balanced"` and `"reference"` are
-#'   reserved and produce an explicit error in version 1.0.0.
+#'   reserved and produce an explicit error in version 1.3.0.
 #' @param keep_draws Store contrast draws as an attribute.
 #' @return A data frame of pairwise posterior contrasts.
 #' @export
@@ -201,7 +201,7 @@ bayes_contrasts <- function(fit, factor, rope = NULL, meaningful = NULL,
   if (!inherits(fit, "bayes_fit")) .baf_stop("'fit' must be a bayes_fit.")
   if (fit$engine == "bayesfactor") .baf_stop("Pairwise posterior contrasts require a posterior-estimation engine.")
   if (!identical(population, "observed")) {
-    .baf_stop("Version 1.0.0 implements population = 'observed'. Balanced/reference standardization is reserved for a later version.")
+    .baf_stop("Version 1.1.0 implements population = 'observed'. Balanced/reference standardization is reserved for a later version.")
   }
   if (!is.null(rope)) {
     if (length(rope) != 2L || !all(is.finite(rope)) || rope[1] >= rope[2]) {

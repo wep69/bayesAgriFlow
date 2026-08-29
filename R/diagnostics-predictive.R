@@ -146,7 +146,7 @@ print.bayes_diagnostics <- function(x, ...) {
 
 #' Posterior predictive check summaries
 #'
-#' Returns observed and replicated summaries. Version 1.0.0 keeps the returned
+#' Returns observed and replicated summaries. Version 1.1.0 keeps the returned
 #' replicated draws so users can construct design-specific checks rather than
 #' relying on a single generic graphic.
 #'

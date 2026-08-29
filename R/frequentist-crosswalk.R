@@ -27,7 +27,7 @@ bayes_compare_frequentist <- function(fit) {
     "It does not determine the Bayesian model, prior, evidence, or conclusion."
   )
 
-  if (des$type %in% c("spatial", "gxe", "multivariate", "measurement_error", "missing", "censored", "ordinal", "mixture", "distributional")) {
+  if (des$type %in% c("spatial", "spatiotemporal", "remote_sensing", "gxe", "multivariate", "measurement_error", "missing", "censored", "ordinal", "mixture", "distributional")) {
     return(list(model = NULL, anova = NULL,
                 role = "No single automatically matched frequentist comparator is supplied for this complex model.",
                 warning = paste(warning_text, "A comparator should reproduce the same likelihood, dependency, missingness/censoring, and distributional structure before numerical results are contrasted.")))

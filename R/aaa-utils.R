@@ -146,6 +146,8 @@
     gp = "Gaussian-process regression model",
     bart = "Bayesian additive regression trees",
     spatial = "Spatial field-trial model",
+    spatiotemporal = "Spatiotemporal agricultural model",
+    remote_sensing = "Bayesian remote-sensing model",
     gxe = "Hierarchical genotype-by-environment model",
     multivariate = "Multivariate Bayesian model",
     measurement_error = "Measurement-error model",
@@ -154,6 +156,8 @@
     ordinal = "Ordinal-response model",
     mixture = "Finite mixture model",
     distributional = "Distributional regression model",
+    rsm = "Bayesian response-surface model",
+    rsm_pseudo = "Bayesian pseudoquadratic response-surface model",
     type
   )
 }
@@ -208,7 +212,7 @@
     .baf_stop("Family '", family, "' requires strictly positive responses.")
   }
   if (family == "beta" && any(y <= 0 | y >= 1, na.rm = TRUE)) {
-    .baf_stop("Beta responses must lie strictly between 0 and 1 in version 1.0.0.")
+    .baf_stop("Beta responses must lie strictly between 0 and 1 in version 1.3.0.")
   }
   if (family == "binomial") {
     if (is.null(trials)) .baf_stop("A binomial model requires a 'trials' column.")

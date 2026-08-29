@@ -41,9 +41,9 @@
 #' @param time Time variable for repeated measures.
 #' @param residual_group Optional factor used to model heterogeneous residual
 #'   standard deviations in Gaussian or Student-t models.
-#' @param correlation Residual correlation structure. Version 1.0.0 supports
+#' @param correlation Residual correlation structure. Version 1.1.0 supports
 #'   `"none"` and `"ar1"` for repeated-measures models.
-#' @param ar_order Autoregressive order. Version 1.0.0 uses order 1 for the
+#' @param ar_order Autoregressive order. Version 1.1.0 uses order 1 for the
 #'   repeated-measures convenience API.
 #' @param trials Binomial trials column.
 #' @param exposure Optional positive exposure column used as a log offset for
@@ -56,7 +56,7 @@
 #' @param ancova_interaction Logical; include treatment-by-covariate interaction.
 #' @param type Design/model type.
 #' @param future_roles Optional named list of recognized future design roles.
-#'   They are stored but not silently used by version 1.0.0.
+#'   They are stored but not silently used by version 1.3.0.
 #' @return An object of class `bayes_design`.
 #' @export
 #' @examples
@@ -174,21 +174,21 @@ bayes_design <- function(data, response, treatment = NULL, block = NULL,
 
   degree <- as.integer(degree)
   if (type == "polynomial" && (!is.finite(degree) || degree < 1L || degree > 3L)) {
-    .baf_stop("Polynomial degree must be 1, 2, or 3 in version 1.0.0.")
+    .baf_stop("Polynomial degree must be 1, 2, or 3 in version 1.3.0.")
   }
   ar_order <- as.integer(ar_order)
   if (!is.finite(ar_order) || ar_order < 1L) .baf_stop("'ar_order' must be a positive integer.")
   if (correlation == "ar1" && ar_order != 1L) {
-    .baf_stop("The version 1.0.0 repeated-measures convenience API implements AR(1).")
+    .baf_stop("The version 1.1.0 repeated-measures convenience API implements AR(1).")
   }
   if (correlation != "none" && type != "repeated") {
-    .baf_stop("Residual autocorrelation is exposed through type = 'repeated' in version 1.0.0.")
+    .baf_stop("Residual autocorrelation is exposed through type = 'repeated' in version 1.3.0.")
   }
   if (!is.null(residual_group) && !family %in% c("gaussian", "student")) {
-    .baf_stop("Heterogeneous residual sigma is supported for Gaussian and Student-t models in version 1.0.0.")
+    .baf_stop("Heterogeneous residual sigma is supported for Gaussian and Student-t models in version 1.3.0.")
   }
   if (correlation == "ar1" && family != "gaussian") {
-    .baf_stop("The version 1.0.0 AR(1) convenience path is restricted to Gaussian repeated-measures models.")
+    .baf_stop("The version 1.1.0 AR(1) convenience path is restricted to Gaussian repeated-measures models.")
   }
   if (!is.null(exposure)) {
     if (!family %in% c("poisson", "negbinomial")) {
@@ -205,7 +205,7 @@ bayes_design <- function(data, response, treatment = NULL, block = NULL,
     if (!is.numeric(data[[nm]])) .baf_stop("Quantitative predictors and covariates must be numeric.")
   }
   if (!is.null(time) && correlation == "ar1" && !is.numeric(data[[time]])) {
-    .baf_stop("AR(1) repeated-measures time must be numeric in version 1.0.0.")
+    .baf_stop("AR(1) repeated-measures time must be numeric in version 1.3.0.")
   }
   if (type == "gp") {
     bad_gp <- fixed_spec$variables[!vapply(data[fixed_spec$variables], is.numeric, logical(1))]
@@ -264,7 +264,7 @@ bayes_design <- function(data, response, treatment = NULL, block = NULL,
     ),
     future_roles = future_roles,
     design_label = .baf_design_label(type),
-    version = "1.0.0"
+    version = "1.3.0"
   )
   class(out) <- "bayes_design"
   out
@@ -440,6 +440,35 @@ bayes_design_audit <- function(design) {
     checks$spatial_unique_locations <- nrow(unique(d[xy]))
     checks$enough_spatial_locations <- checks$spatial_unique_locations >= 10L
   }
+  if (design$type == "spatiotemporal") {
+    xy <- c(design$roles$x_coord, design$roles$y_coord); tm <- design$roles$time; sb <- design$roles$subject
+    checks$spatiotemporal_coordinates_numeric <- all(vapply(d[xy], is.numeric, logical(1)))
+    checks$spatiotemporal_time_numeric <- is.numeric(d[[tm]])
+    checks$spatiotemporal_unique_locations <- nrow(unique(d[xy]))
+    checks$spatiotemporal_unique_times <- length(unique(d[[tm]]))
+    checks$enough_spatiotemporal_locations <- checks$spatiotemporal_unique_locations >= 5L
+    checks$enough_spatiotemporal_times <- checks$spatiotemporal_unique_times >= 3L
+    if (!is.null(sb)) {
+      key <- paste(d[[sb]], d[[tm]], sep="\r")
+      checks$spatiotemporal_subject_time_unique <- !anyDuplicated(key)
+      checks$spatiotemporal_times_per_subject <- tapply(d[[tm]], d[[sb]], function(x) length(unique(x)))
+    }
+  }
+  if (design$type == "remote_sensing") {
+    px <- design$roles$predictors
+    checks$remote_sensing_predictors_numeric <- all(vapply(d[px],is.numeric,logical(1)))
+    checks$remote_sensing_predictor_count <- length(px)
+    if (isTRUE(design$model_options$spatial)) {
+      xy<-c(design$roles$x_coord,design$roles$y_coord); checks$remote_sensing_coordinates_numeric<-all(vapply(d[xy],is.numeric,logical(1)))
+      checks$remote_sensing_unique_locations<-nrow(unique(d[xy])); checks$enough_remote_sensing_locations<-checks$remote_sensing_unique_locations>=5L
+    }
+    if ((design$model_options$temporal %||% "none") != "none") {
+      tm<-design$roles$time; checks$remote_sensing_time_numeric<-is.numeric(d[[tm]]); checks$remote_sensing_unique_times<-length(unique(d[[tm]])); checks$enough_remote_sensing_times<-checks$remote_sensing_unique_times>=3L
+    }
+    if (length(design$roles$measurement_predictors)) {
+      sdc<-unname(design$roles$measurement_sd); checks$remote_sensing_measurement_sd_positive<-all(vapply(d[sdc],function(x) all(is.finite(x)&x>0),logical(1)))
+    }
+  }
   if (design$type == "gxe") {
     g <- design$roles$genotype; e <- design$roles$environment
     tab <- table(d[[g]], d[[e]])
@@ -486,6 +515,20 @@ bayes_design_audit <- function(design) {
   }
 
   failures <- character()
+  if (design$type %in% c("rsm", "rsm_pseudo")) {
+    model <- design$model_options$rsm_model %||% if (design$type == "rsm_pseudo") "pseudoquadratic" else "second_order"
+    factors <- design$model_options$rsm_factors %||% design$roles$factors
+    powers <- design$model_options$rsm_powers %||% 0.5
+    ra <- bayes_rsm_audit(design, model = model, powers = powers)
+    checks$rsm_estimable <- isTRUE(ra$estimable)
+    checks$rsm_rank <- ra$rank
+    checks$rsm_n_terms <- ra$n_terms
+    checks$rsm_condition_number_scaled <- ra$condition_number_scaled
+    checks$rsm_integrated_prediction_variance <- ra$integrated_prediction_variance
+    checks$rsm_max_prediction_variance <- ra$max_prediction_variance
+    checks$rsm_factor_count <- length(factors)
+  }
+
   logical_checks <- unlist(checks[vapply(checks, is.logical, logical(1))])
   if (length(logical_checks)) failures <- names(logical_checks)[!logical_checks]
   if (checks$missing_response > 0L && !(design$type == "missing" && isTRUE(design$model_options$impute_response))) {
@@ -543,7 +586,7 @@ bayes_plan <- function(design, engine = c("auto", "native", "bayesfactor", "brms
   chosen <- engine
   reason <- "Explicit engine requested."
   complex_types <- c("split_plot", "mixed", "repeated", "split_split", "strip_plot", "glmm",
-                     "nonlinear", "smooth", "gp", "spatial", "gxe", "multivariate",
+                     "nonlinear", "smooth", "gp", "spatial", "spatiotemporal", "remote_sensing", "gxe", "multivariate",
                      "measurement_error", "missing", "censored", "ordinal", "mixture", "distributional")
   needs_brms <- design$type %in% complex_types || design$family != "gaussian" ||
     !is.null(design$roles$residual_group) || length(design$random_structure$random_slopes) > 0L ||
@@ -554,13 +597,13 @@ bayes_plan <- function(design, engine = c("auto", "native", "bayesfactor", "brms
       chosen <- "pymc"
       reason <- paste(
         "Bayesian additive regression trees are implemented through the optional",
-        "PyMC/PyMC-BART backend in version 1.0.0."
+        "PyMC/PyMC-BART backend in version 1.3.0."
       )
     } else if (needs_brms) {
       chosen <- "brms"
       reason <- paste(
         "The requested response family, residual structure, or hierarchical design",
-        "requires the brms/Stan path in version 1.0.0."
+        "requires the brms/Stan path in version 1.3.0."
       )
     } else {
       chosen <- "native"
@@ -569,7 +612,7 @@ bayes_plan <- function(design, engine = c("auto", "native", "bayesfactor", "brms
   }
 
   compatible <- chosen %in% eligible$engine
-  if (!compatible) .baf_stop("Engine '", chosen, "' is not supported for design '", design$type, "' in version 1.0.0.")
+  if (!compatible) .baf_stop("Engine '", chosen, "' is not supported for design '", design$type, "' in version 1.3.0.")
 
   out <- list(
     design = design,

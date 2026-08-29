@@ -57,7 +57,7 @@ bayes_compute <- function(backend = c("cmdstanr", "rstan", "pymc"),
               requested_workers, " but n_cpus = ", n_cpus, ".")
   }
   if (backend == "pymc" && threads_per_chain != 1L) {
-    .baf_stop("PyMC computation in version 1.0.0 uses parallel chains plus a total BLAS CPU budget; set 'threads_per_chain = 1'.")
+    .baf_stop("PyMC computation in version 1.3.0 uses parallel chains plus a total BLAS CPU budget; set 'threads_per_chain = 1'.")
   }
   if (!is.finite(adapt_delta) || adapt_delta <= 0 || adapt_delta >= 1) {
     .baf_stop("'adapt_delta' must lie strictly between 0 and 1.")

@@ -1,3 +1,60 @@
+# bayesAgriFlow 1.3.0
+
+## Consolidated public release boundary
+
+- Consolidates the public package line at 1.3.0: stable 1.0.0 core + 1.1.0 Advanced Experimental Designs + 1.2.0 Spatiotemporal Models + 1.3.0 Remote-Sensing Bayesian Models.
+- Keeps causal inference, mediation, path analysis, CFA, and SEM outside this package release so those methods can be developed in a separate companion package.
+- Preserves the 136-function public API and 26 registered S3 methods of the frozen 1.3.0 line.
+- Adds a release-level consolidation record and expanded local-validation harness covering the complete 1.0.0--1.3.0 lineage.
+
+## Remote-Sensing Bayesian Models
+
+- Preserves the frozen 1.2.0 Spatiotemporal Models release and all earlier stable 1.x APIs.
+- Adds `bayes_rs_data()` for analysis-ready UAV, satellite, proximal-sensor, and field-phenotyping tables with explicit provenance and optional `terra::SpatRaster` conversion.
+- Adds optional `terra`/`sf` interoperability through `bayes_rs_extract()` without making geospatial packages mandatory dependencies.
+- Adds transparent NDVI, EVI, SAVI, and NDRE calculations through `bayes_rs_indices()`.
+- Adds `bayes_rs_calibrate()` for lightweight sensor-to-reference calibration with approximate coefficient uncertainty.
+- Adds `bayes_rs_model()` and `bayes_rs_phenotype()` for design-aware Bayesian sensor-feature models with optional spatial Gaussian processes, temporal structure, blocks/groups, and Student-t sensitivity.
+- Adds explicit known predictor measurement uncertainty through latent `brms::mi()` submodels rather than treating sensor features as error-free truth.
+- Adds `bayes_rs_fusion()` for auditable multi-sensor covariate fusion across UAV, satellite, proximal, and ground sources.
+- Adds `bayes_rs_predict()`, `bayes_rs_uncertainty()`, and `bayes_rs_map()` for posterior prediction, uncertainty products, threshold probabilities, and map-ready output.
+- Adds `bayes_rs_change()` for posterior matched-location change between acquisition times.
+- Adds four frozen simulated teaching datasets and four extensive English vignettes v36-v39.
+- Adds tests for provenance, vegetation indices, calibration, capability routing, spatial/temporal model construction, measurement uncertainty, and sensor fusion.
+- Image preprocessing, orthomosaic generation, atmospheric correction, segmentation, and georegistration remain deliberately outside the package; version 1.3.0 begins with analysis-ready scientific variables.
+- Runtime R/brms/CmdStan and optional terra/sf validation remain mandatory local gates; this development environment does not provide R or Rscript.
+
+# bayesAgriFlow 1.2.0
+
+## Spatiotemporal Models
+
+- Added `bayes_spatiotemporal()` for explicit two-dimensional spatial Gaussian-process plus temporal workflows.
+- Added a validated AR(1) temporal route, with factor-time, linear-time, and no-temporal sensitivity alternatives.
+- Added `bayes_st_covariance()` for separable space-time covariance construction independent of heavy backends.
+- Added `bayes_st_parameters()`, `bayes_st_predict()`, and `bayes_st_forecast()`.
+- Added posterior threshold mapping through `bayes_st_exceedance()` and matched-location temporal change through `bayes_st_change()`.
+- Added `bayes_st_monitor()` for pre-fit location-time coverage diagnostics.
+- Added two frozen simulated teaching datasets and vignettes v33-v35.
+- Version 1.1.0 remains the frozen Advanced Experimental Designs baseline.
+
+# bayesAgriFlow 1.1.0
+
+## Advanced experimental designs and Bayesian response surfaces
+
+- Preserves the locally validated 1.0.0 API as the stable baseline while adding an additive 1.x experimental-design layer.
+- Adds central composite designs (circumscribed, face-centered, and inscribed) and Box-Behnken designs with explicit coded and optional natural scales.
+- Adds candidate-set A-, D-, I-, and G-optimal design search with deterministic seeds and explicit information criteria.
+- Adds experimental-matrix auditing for rank, estimability, conditioning, coefficient covariance, trace, determinant, integrated prediction variance, and maximum prediction variance.
+- Adds relative design-efficiency comparisons, region-sensitivity analysis, multi-criterion ranking, and cost-efficiency summaries.
+- Adds pseudoquadratic fertilizer-response models with identifiable fractional-power transformations and explicit documentation of the model interpretation.
+- Adds prior-informed Bayesian A-, D-, and I-style design information plus simulation-based assurance for precision, curvature, and interior-optimum targets.
+- Adds native-Gaussian and optional brms/Stan response-surface fitting, posterior canonical analysis, bounded biological and economic optima, steepest ascent/descent, ridge search, and multiresponse desirability.
+- Adds sequential design augmentation driven by A/D/I/G or prior-informed predictive criteria.
+- Adds an optional `rsm` bridge for cross-checking compatible response-surface objects without making `rsm` a mandatory dependency.
+- Adds three frozen teaching datasets, a published efficiency benchmark asset, and three extensive English vignettes.
+- Adds unit tests for design geometry, information criteria, pseudoquadratic identifiability, posterior response-surface geometry, assurance, augmentation, prediction, and benchmark assets.
+- Runtime R/CmdStan validation remains a mandatory local gate; this development environment does not provide R or Rscript.
+
 # bayesAgriFlow 1.0.0
 
 ## First stable consolidated release
