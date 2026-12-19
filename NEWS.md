@@ -1,3 +1,15 @@
+# bayesAgriFlow 1.4.1
+
+* Fix `bayes_st_forecast()` (and `bayes_predict()` on new spatiotemporal
+  data): prediction data now regains the internal consecutive time index
+  used by the brms AR(1) term, with future times extending the index by
+  the fitted time spacing. Previously any forecast on user-supplied
+  `newdata` aborted inside brms with a missing `.baf_st_time_index`
+  column. Regression test added.
+* README gains five self-contained worked examples with figures and
+  result tables (one qualitative factor, two qualitative factors,
+  qualitative x quantitative regression, spatiotemporal, GP surface).
+
 # bayesAgriFlow 1.4.0
 
 Consolidated GitHub release of the 1.3.0.90xx development line (156 exports,

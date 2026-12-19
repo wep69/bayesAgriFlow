@@ -1,7 +1,7 @@
 Package: bayesAgriFlow
 Type: Package
 Title: Unified Bayesian Workflows for Agricultural Experimental Designs
-Version: 1.4.0
+Version: 1.4.1
 Authors@R: c(
     person("Walter Esfrain", "Pereira",
            role = c("aut", "cre", "cph"),

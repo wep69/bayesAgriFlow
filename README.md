@@ -1,4 +1,4 @@
-# bayesAgriFlow 1.4.0
+# bayesAgriFlow 1.4.1
 
 Release with 156 exports, 26 S3 registrations and 45 vignettes. Version 1.4.0
 consolidates the 1.3.0.90xx development line: guided entry points, predictive

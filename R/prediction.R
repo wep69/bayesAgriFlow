@@ -28,6 +28,35 @@
 #'
 #' # Example 3: response-scale predictions from a local GLMM fit
 #' if (FALSE) bayes_predict(glmm_fit, type = "mean")
+# Recreate internal spatiotemporal columns in prediction data. The design
+# stores a consecutive time index for the brms AR(1) term; user-supplied
+# newdata naturally lacks it, which used to abort bayes_st_forecast() and
+# any bayes_predict() call on new spatiotemporal data. Unseen (future)
+# times extend the index by the fitted time spacing.
+.baf_st_prepare_newdata <- function(design, newdata) {
+  if (!identical(design$type, "spatiotemporal")) return(newdata)
+  z <- design$roles
+  if (!is.null(z$time_index) && !z$time_index %in% names(newdata) &&
+      !is.null(z$time) && z$time %in% names(newdata)) {
+    fitted_times <- sort(unique(design$data[[z$time]]))
+    spacing <- if (length(fitted_times) > 1L) stats::median(diff(fitted_times)) else 1
+    if (!is.finite(spacing) || spacing <= 0) spacing <- 1
+    idx <- match(newdata[[z$time]], fitted_times)
+    unseen <- is.na(idx)
+    if (any(unseen)) {
+      idx[unseen] <- length(fitted_times) +
+        pmax(1L, as.integer(round((newdata[[z$time]][unseen] -
+                                     max(fitted_times)) / spacing)))
+    }
+    newdata[[z$time_index]] <- as.integer(idx)
+  }
+  if (!is.null(z$subject) && identical(z$subject, ".baf_st_series") &&
+      !z$subject %in% names(newdata)) {
+    newdata[[z$subject]] <- factor("series_1")
+  }
+  newdata
+}
+
 bayes_predict <- function(fit, newdata = NULL, type = c("mean", "predictive"),
                           level = 0.95, re_formula = NA, ndraws = NULL,
                           seed = 20260824, response = NULL) {
@@ -40,6 +69,7 @@ bayes_predict <- function(fit, newdata = NULL, type = c("mean", "predictive"),
   if (fit$design$type %in% c("rsm", "rsm_pseudo")) {
     newdata <- .baf_rsm_prepare_newdata(fit$design, newdata)
   }
+  newdata <- .baf_st_prepare_newdata(fit$design, newdata)
 
   if (fit$engine == "native") {
     tt <- stats::delete.response(stats::terms(fit$backend_fit$formula))
