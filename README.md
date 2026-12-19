@@ -114,20 +114,27 @@ contrast is practically decided when pd is near 1 **and** ROPE % is near
 
 | Contrast | Mean | 95% CI | pd | ROPE % | P(|diff|>0.25) |
 |---|---|---|---|---|---|
-| C1 - C2 | -0.39 | [-0.80, 0.01] | 0.971 | 0.2 | 0.764 |
-| C1 - C3 | -0.81 | [-1.21, -0.41] | 1.000 | 0.0 | 0.996 |
-| C1 - C4 | -0.79 | [-1.21, -0.38] | 1.000 | 0.0 | 0.995 |
-| C1 - C5 | -0.40 | [-0.81, 0.02] | 0.970 | 0.2 | 0.771 |
-| C2 - C3 | -0.42 | [-0.86, 0.02] | 0.968 | 0.2 | 0.783 |
-| C2 - C4 | -0.39 | [-0.82, 0.04] | 0.965 | 0.3 | 0.749 |
-| C2 - C5 | -0.00 | [-0.42, 0.42] | 0.507 | 0.8 | 0.249 |
-| C3 - C4 | 0.03 | [-0.39, 0.45] | 0.547 | 0.8 | 0.236 |
-| C3 - C5 | 0.42 | [-0.01, 0.85] | 0.972 | 0.2 | 0.793 |
-| C4 - C5 | 0.39 | [-0.03, 0.80] | 0.965 | 0.2 | 0.751 |
+| C1 - C2 | -0.39 | [-0.80, 0.01] | 0.971 | 23.6 | 0.764 |
+| C1 - C3 | -0.81 | [-1.21, -0.41] | 1.000 | 0.5 | 0.996 |
+| C1 - C4 | -0.79 | [-1.21, -0.38] | 1.000 | 0.6 | 0.995 |
+| C1 - C5 | -0.40 | [-0.81, 0.02] | 0.970 | 22.9 | 0.771 |
+| C2 - C3 | -0.42 | [-0.86, 0.02] | 0.968 | 21.7 | 0.783 |
+| C2 - C4 | -0.39 | [-0.82, 0.04] | 0.965 | 25.1 | 0.749 |
+| C2 - C5 | -0.00 | [-0.42, 0.42] | 0.507 | 75.1 | 0.249 |
+| C3 - C4 | 0.03 | [-0.39, 0.45] | 0.547 | 76.4 | 0.236 |
+| C3 - C5 | 0.42 | [-0.01, 0.85] | 0.972 | 20.7 | 0.793 |
+| C4 - C5 | 0.39 | [-0.03, 0.80] | 0.965 | 24.9 | 0.751 |
 
-C3 and C4 form the top group (about 8.0 t/ha), clearly above C1; C2 and
-C5 are indistinguishable from each other (pd = 0.51, the only contrast
-with appreciable ROPE mass) and sit in between.
+C3 and C4 form the top group (about 8.0 t/ha), clearly above C1
+(ROPE mass under 1%). C2 and C5 are indistinguishable from each other
+(pd = 0.51, ROPE 75.1%), as are C3 and C4 (pd = 0.55, ROPE 76.4%). The
+intermediate contrasts are the instructive ones: pd near 0.97 says the
+sign is almost certain, yet 21-25% of the posterior still lies inside
+the ROPE, so practical relevance at the 0.25 t/ha threshold is probable
+(`P(|diff|>0.25)` about 0.75-0.79) but not decided. That gap between pd
+and ROPE is exactly why both indices are reported. (Note:
+`bayes_contrasts()` returns `rope_pct` on the 0-1 proportion scale; the
+table above shows percentages.)
 
 Bayes-factor evidence (fitted separately with `BayesFactor` priors, as
 `bayes_evidence()` records; BF is relative evidence, not an effect size
