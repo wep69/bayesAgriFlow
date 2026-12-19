@@ -77,14 +77,16 @@ stability indices B-WAAS/B-WAASY/SM with selection probabilities;
 many-facet rater models and pre-registered sequential monitoring.
 Vignettes v43-v48. Meta-analysis is deliberately out of scope.
 
-## Five worked examples
+## Twelve worked examples
 
 Each example below is self-contained: it uses a frozen teaching dataset
 shipped with the package, fits the model, and reports executed results
-(posterior summaries, contrasts, figures). The Bayesian analogues of the
-classical ANOVA table are the parameter summary with credible intervals and
-`P(>0)`, the pairwise contrasts with direction probabilities and ROPE, and
-the residual scale `sigma`.
+(posterior summaries, contrasts, figures). Examples 1-5 cover the
+classical design core; Examples 6-12 cover the 1.5.0 named-estimand
+modules. The Bayesian analogues of the classical ANOVA table are the
+parameter summary with credible intervals and `P(>0)`, the pairwise
+contrasts with direction probabilities and ROPE, and the residual scale
+`sigma`.
 
 ### Example 1 - One qualitative factor (RCBD, the Bayesian ANOVA)
 
@@ -410,6 +412,428 @@ The surface rises toward high nitrogen and high water, with the top
 combinations statistically tied (posterior SD about 1.15 t/ha) - the GP
 quantifies that plateau instead of naming a single spurious optimum, and
 the grid weights concentrate on the intermediate length-scale.
+
+### Example 6 - Two-part counts and composition (zeros are information)
+
+Pest counts under three treatments, where an effective treatment creates
+zeros. A hurdle model separates incidence from intensity; the estimands
+are `P(zero)`, the mean conditional on pests being present, and their
+product, the marginal mean - never logit coefficients alone.
+
+```r
+d <- bayes_teaching_data("two_part")
+fit <- bayes_fit_two_part(d, "pests", ~treatment,
+                          zero_fixed = ~treatment,
+                          family = "hurdle_negbinomial",
+                          draws = 2000, seed = 42)   # explicit brms backend
+bayes_estimand_two_part(fit, newdata = data.frame(
+  treatment = c("control", "bio", "chemical")))
+```
+
+![Example 6: hurdle probability and marginal mean](man/figures/ex6-two-part.svg)
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| control: P(zero) | 0.053 | [0.007, 0.135] |
+| control: positive mean | 15.394 | [9.977, 23.912] |
+| control: marginal mean | 14.573 | [9.447, 22.438] |
+| bio: P(zero) | 0.157 | [0.069, 0.277] |
+| bio: positive mean | 9.148 | [6.051, 14.113] |
+| bio: marginal mean | 7.709 | [5.004, 11.805] |
+| chemical: P(zero) | 0.383 | [0.248, 0.527] |
+| chemical: positive mean | 3.521 | [2.431, 5.358] |
+| chemical: marginal mean | 2.171 | [1.363, 3.390] |
+
+The chemical treatment works on both parts: `P(zero)` rises from 0.05
+(control) to 0.38, and where pests remain their mean falls from 15.4 to
+3.5, so the marginal mean drops from 14.6 to 2.2 pests. The biological
+treatment is intermediate on both parts. Reporting only the marginal
+mean would hide *how* each treatment works, which is the agronomic
+question.
+
+Composition is the fixed-total analogue: weed species counts out of 60
+plants per plot. `bayes_estimand_composition()` returns posterior
+composition shares with overdispersion inflation; the negative
+correlation between categories is an artefact of the fixed total, not
+biological antagonism.
+
+```r
+dc <- bayes_teaching_data("composition")
+bayes_estimand_composition(bayes_design_composition(
+  dc, c("grass", "broadleaf", "sedge"), "treatment"))
+```
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| A: grass | 0.498 | [0.422, 0.573] |
+| A: broadleaf | 0.335 | [0.266, 0.410] |
+| A: sedge | 0.167 | [0.115, 0.226] |
+| B: grass | 0.229 | [0.179, 0.283] |
+| B: broadleaf | 0.481 | [0.419, 0.541] |
+| B: sedge | 0.290 | [0.236, 0.347] |
+| C: grass | 0.185 | [0.139, 0.235] |
+| C: broadleaf | 0.203 | [0.156, 0.255] |
+| C: sedge | 0.612 | [0.553, 0.671] |
+
+Treatment A is grass-dominated (0.50), B broadleaf-dominated (0.48) and
+C sedge-dominated (0.61) - a composition shift, not just a density shift.
+Declared limitation: this is a per-group Dirichlet summary with Pearson
+overdispersion inflation, not Dirichlet-multinomial regression; the brms
+route is named in the function documentation.
+
+**Unofficial frequentist equivalence** (reference on the same data, not
+a conversion - see Example 1). A negative-binomial GLM has one mean
+parameter per treatment and cannot separate incidence from intensity:
+
+| Term | Estimate | Std. error | z | p |
+|---|---|---|---|---|
+| (Intercept) | 2.005 | 0.190 | 10.55 | 5.06e-26 |
+| treatmentchemical | -1.263 | 0.284 | -4.44 | 8.83e-06 |
+| treatmentcontrol | 0.629 | 0.266 | 2.37 | 0.018 |
+
+### Example 7 - Yield risk as a predictive quantile estimand
+
+Risk questions ("what yield do I exceed in 9 years out of 10?", "what is
+the chance of falling below break-even?") are quantiles of the
+*predictive* distribution of a validated model, not a separate
+asymmetric-Laplace quantile fit, whose naive intervals can undercover.
+Reusing the Example 1 RCBD fit:
+
+```r
+nd <- expand.grid(cultivar = factor(c("C1", "C3"), levels = paste0("C", 1:5)),
+                  block = factor(paste0("B", 1:4), levels = paste0("B", 1:4)))
+pred <- bayes_predict(fit, newdata = nd, type = "predictive", seed = 42)
+bayes_estimand_yield_quantile(pred$draws[, 1:2], threshold = 6.5)
+```
+
+![Example 7: predictive yield distributions and break-even](man/figures/ex7-risk.svg)
+
+| Cultivar | Estimand | Value |
+|---|---|---|
+| C1 | q0.1 | 6.792 |
+| C1 | q0.25 | 7.016 |
+| C1 | q0.5 | 7.249 |
+| C1 | q0.75 | 7.481 |
+| C1 | q0.9 | 7.692 |
+| C1 | P(yield < 6.5) | 0.020 |
+| C3 | q0.1 | 7.602 |
+| C3 | q0.25 | 7.822 |
+| C3 | q0.5 | 8.053 |
+| C3 | q0.75 | 8.297 |
+| C3 | q0.9 | 8.518 |
+| C3 | P(yield < 6.5) | 0.000 |
+
+C3 dominates C1 at every quantile shown, and the downside risk differs
+by two orders of magnitude: `P(yield < 6.5 t/ha)` is 0.020 for C1 versus
+0.0003 for C3. A mean comparison alone (7.25 vs 8.06 t/ha, Example 1)
+would not state that insurance-like difference.
+
+**Unofficial frequentist equivalence:** there is no direct classical
+analogue to report here - a frequentist prediction interval is the
+closest object, but it does not yield `P(yield < threshold)` for a named
+cultivar without distributional assumptions equivalent to the predictive
+distribution itself. Declaring the absence is more honest than forcing a
+table.
+
+### Example 8 - Prior elicitation, conflict screening and targeted PPC
+
+Priors are part of the model, so 1.5.0 treats them as workflow:
+elicit from expert quantiles, pool disagreeing experts without hiding
+the disagreement, screen prior-data conflict, and check the model
+against statistics tied to the estimand.
+
+```r
+a <- bayes_prior_elicit(c("0.25" = 0.2, "0.75" = 0.8), "normal")
+b <- bayes_prior_elicit(c("0.25" = 0.0, "0.75" = 0.5), "normal")
+bayes_prior_pool(list(a, b), seed = 42)
+bayes_check_prior_conflict(prior_draws, posterior_draws)
+bayes_check_ppc_targeted(y, yrep)   # zero_prop, mean, sd, q10, q90, max
+```
+
+![Example 8: elicited prior vs compatible and conflicting posteriors](man/figures/ex8-priors.svg)
+
+Two quantiles identify the normal exactly (elicited 0.2/0.8 reproduced
+to machine precision); that exactness does not validate the tail shape,
+which is why prior predictive checking is part of the workflow. The
+linear pool of the two experts has median 0.37 t/ha and 90% interval
+[-0.32, 1.10] - wider than either expert, preserving disagreement as
+width. Conflict screening separates the cases cleanly: a compatible
+posterior has standardised shift -0.10, overlap 0.52 and 0% of its mass
+outside the prior 95% interval; a conflicting one has shift 2.33,
+overlap 0.06 and 93% outside. Targeted PPC on zero-heavy counts checked
+against a plain Poisson replication flags exactly the estimand-relevant
+failure: observed zero proportion 0.40 vs replicated median 0.14
+(predictive p = 0.000), while the mean looks fine (p = 0.94) - the
+diagnostic that motivates Example 6.
+
+**Unofficial frequentist equivalence:** none exists, by construction -
+elicitation, conflict and predictive checking are statements about
+priors and posterior predictive distributions. The honest classical
+neighbour is sensitivity analysis, which this workflow makes mandatory
+rather than optional: report conclusions under sceptical, weak and
+informative priors.
+
+### Example 9 - Time-to-event with a cure fraction
+
+Emergence observed daily (interval-censored) with a fraction that never
+emerges. The cure fraction is an estimand, not missing data: `t50` is
+the day by which half of *all* sown units have emerged, and it only
+exists if the final fraction exceeds 50%.
+
+```r
+d <- bayes_teaching_data("event")
+fit <- bayes_fit_time_to_event(
+  bayes_design_event(d, "day_lower", "day_upper", "event", "treatment"),
+  draws = 4000, seed = 42)
+bayes_estimand_event_time(fit)                    # t10/t50/t90, final fraction
+bayes_predict_event_by(fit, horizon = 7, threshold = 0.5)
+```
+
+![Example 9: cumulative emergence](man/figures/ex9-event.svg)
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| control: final fraction | 0.625 | [0.500, 0.779] |
+| control: t10 | 4.375 | [3.565, 5.283] |
+| control: t50 | 11.001 | [8.976, 14.082] |
+| control: t90 | 25.683 | [22.070, 30.464] |
+| primed: final fraction | 0.914 | [0.842, 0.967] |
+| primed: t10 | 3.070 | [2.485, 3.669] |
+| primed: t50 | 6.710 | [6.007, 7.460] |
+| primed: t90 | 12.614 | [10.611, 15.951] |
+
+Priming raises the final fraction from 0.63 to 0.91 and halves the
+median emergence time (t50 11.0 to 6.7 days); `P(emerged by day 7)` is
+0.54 [0.45, 0.62] primed vs 0.27 [0.19, 0.35] control, so the decision
+statement "at least half emerged by day 7" has probability 0.79 under
+priming and 0.00 under control. Note the honest edge: control t90
+(25.7 days) exists in only 0.2% of posterior draws, because the final
+fraction rarely reaches 90% - the function reports that instead of
+extrapolating a number. Germination-specific workflows remain in the
+companion package germinaFlow; this module is the generic
+emergence/disease-onset/phenology version.
+
+**Unofficial frequentist equivalence** (reference only). Empirical
+cumulative emergence on the same data:
+
+| Treatment | Emerged by day 7 | Final emerged |
+|---|---|---|
+| control | 0.250 | 0.588 |
+| primed | 0.562 | 0.912 |
+
+The empirical fractions match the model at the observed horizon, but
+they carry no uncertainty, no interval-censoring handling and no cure
+fraction - the plateau at 0.59 is visible, its interpretation as a
+never-emerging fraction is the model's contribution.
+
+### Example 10 - Dose-response, hormesis and posterior ED
+
+Herbicide biomass over a dose gradient with low-dose stimulation
+(hormesis). `EDp` is the dose on the descending limb producing p% of
+the fitted response range; hormesis is reported as peak stimulation in
+response units with its dose, not as a bare parameter sign.
+
+```r
+d <- bayes_teaching_data("dose_response")
+fit <- bayes_fit_dose_response(bayes_design_dose(d, "dose", "biomass"),
+                               model = "brain_cousens",
+                               draws = 4000, seed = 42)
+bayes_estimand_ed(fit)
+bayes_estimand_hormesis(fit)
+bayes_decide_dose(fit, candidates = c(1, 3, 10, 30, 60, 100),
+                  target_response = 5)
+```
+
+![Example 10: dose-response with low-dose stimulation](man/figures/ex10-dose.svg)
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| ED10 | 7.60 | [5.71, 9.57] |
+| ED50 | 24.85 | [14.31, 46.82] |
+| ED90 | 215.35 | [48.96, 523.88] |
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| peak stimulation | 0.989 | [0.344, 1.750] |
+| peak dose | 2.034 | [1.305, 2.933] |
+
+Peak stimulation is 0.99 biomass units at dose 2.0 - real but modest.
+ED50 is 24.9 [14.3, 46.8]; ED90 exists in only 65% of draws and its
+interval [49, 524] extends far beyond the tested doses, which the table
+declares rather than hides: the data do not bracket 90% control. The
+decision layer, under the declared loss, puts `P(response <= 5)` at
+0.10 for dose 30 and 1.00 for dose 60 - the recommendation is only as
+defensible as that loss, and the output says so.
+
+**Unofficial frequentist equivalence:** classical ED estimation (e.g.
+the `drc` package, delta/Fieller intervals) is the reference analogue;
+it is not reproduced here because `drc` is not a dependency of this
+package and importing it silently would break the Suggests discipline.
+The qualitative reading would agree on ED50; the Bayesian table adds
+the existence probability of ED90, which a point-and-interval summary
+cannot express.
+
+### Example 11 - AMMI stability: B-WAAS, B-WAASY and selection probability
+
+Eight genotypes in six environments. B-WAAS is posterior instability
+(lower is more stable), SM a Mahalanobis stability measure, and B-WAASY
+the breeder-weighted performance-stability index (weight is a decision,
+reported with the result, not estimated).
+
+```r
+d <- bayes_teaching_data("met")
+fit <- bayes_fit_ammi(bayes_design_met(d, "genotype", "environment", "yield"),
+                      draws = 2000, seed = 42)
+bayes_estimand_stability(fit)
+bayes_decide_select(fit, top_q = 3)
+```
+
+![Example 11: mean performance vs instability](man/figures/ex11-stability.svg)
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| G1: B-WAAS | 1.319 | [0.958, 1.681] |
+| G1: SM | 0.588 | [0.436, 0.741] |
+| G1: B-WAASY | 39.091 | [29.025, 49.048] |
+| G1: mean yield | 5.839 | [5.678, 5.998] |
+| G2: B-WAAS | 0.827 | [0.467, 1.205] |
+| G2: SM | 0.394 | [0.249, 0.551] |
+| G2: B-WAASY | 89.676 | [82.448, 98.077] |
+| G2: mean yield | 7.293 | [7.133, 7.448] |
+| G3: B-WAAS | 0.802 | [0.427, 1.180] |
+| G3: SM | 0.380 | [0.232, 0.535] |
+| G3: B-WAASY | 68.272 | [59.554, 78.451] |
+| G3: mean yield | 6.535 | [6.382, 6.701] |
+| G4: B-WAAS | 1.332 | [0.969, 1.722] |
+| G4: SM | 0.599 | [0.448, 0.757] |
+| G4: B-WAASY | 51.959 | [42.731, 61.640] |
+| G4: mean yield | 6.289 | [6.127, 6.441] |
+| G5: B-WAAS | 1.808 | [1.448, 2.196] |
+| G5: SM | 0.790 | [0.647, 0.945] |
+| G5: B-WAASY | 52.790 | [43.453, 61.810] |
+| G5: mean yield | 6.603 | [6.437, 6.757] |
+| G6: B-WAAS | 3.120 | [2.751, 3.492] |
+| G6: SM | 1.336 | [1.190, 1.484] |
+| G6: B-WAASY | 0.011 | [-0.000, 0.000] |
+| G6: mean yield | 5.558 | [5.395, 5.720] |
+| G7: B-WAAS | 0.510 | [0.150, 0.852] |
+| G7: SM | 0.307 | [0.167, 0.447] |
+| G7: B-WAASY | 58.973 | [49.707, 67.691] |
+| G7: mean yield | 6.042 | [5.879, 6.204] |
+| G8: B-WAAS | 0.239 | [0.028, 0.569] |
+| G8: SM | 0.240 | [0.118, 0.378] |
+| G8: B-WAASY | 70.609 | [64.457, 76.396] |
+| G8: mean yield | 6.282 | [6.123, 6.436] |
+
+| Genotype | P(top 3) | Expected rank |
+|---|---|---|
+| G2 | 1.000 | 1.00 |
+| G8 | 0.992 | 2.33 |
+| G3 | 0.959 | 2.73 |
+| G7 | 0.045 | 4.16 |
+| G5 | 0.003 | 5.31 |
+| G4 | 0.002 | 5.48 |
+| G1 | 0.000 | 6.98 |
+| G6 | 0.000 | 8.00 |
+
+G2 is the clear selection: highest mean yield (7.29 t/ha), moderate
+instability and `P(top 3)` = 1.00. G8 and G3 follow (0.99, 0.96). G6 is
+the cautionary case - lowest yield and by far the most unstable
+(B-WAAS 3.12), B-WAASY essentially zero. Selection probability inherits
+the B-WAASY weight choice and summarises the tested environments only;
+it is not a probability of superiority in a new environment.
+
+**Unofficial frequentist equivalence** (reference only). Classical WAAS
+from the SVD of the interaction matrix of cell means, same data:
+
+| Genotype | Mean yield | Classical WAAS (2 axes) |
+|---|---|---|
+| G1 | 5.84 | 0.306 |
+| G2 | 7.29 | 0.173 |
+| G3 | 6.54 | 0.179 |
+| G4 | 6.29 | 0.314 |
+| G5 | 6.60 | 0.416 |
+| G6 | 5.56 | 0.676 |
+| G7 | 6.04 | 0.162 |
+| G8 | 6.28 | 0.115 |
+
+The ranking agrees (G8 most stable, G6 least), but the classical index
+is a point value: no interval, no selection probability, and no way to
+state that G7 vs G3 stability is uncertain while G6's instability is
+not.
+
+### Example 12 - Raters, latent severity and pre-registered sequential monitoring
+
+Visual disease scores from three raters. The hurdle-ordinal model maps
+scores to incidence and latent severity percent, and estimates each
+rater's severity effect relative to the panel average.
+
+```r
+d <- bayes_teaching_data("scoring")
+fit <- bayes_fit_rater(bayes_design_scoring(d, "score", "treatment", "rater"),
+                       draws = 4000, seed = 42)
+bayes_estimand_severity(fit)
+bayes_estimand_rater(fit)
+```
+
+![Example 12: score distribution by rater](man/figures/ex12-raters.svg)
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| control: incidence P(score>0) | 0.948 | [0.931, 0.962] |
+| control: latent severity % | 71.406 | [64.658, 77.420] |
+| treated: incidence P(score>0) | 0.764 | [0.702, 0.816] |
+| treated: latent severity % | 30.711 | [24.148, 37.458] |
+
+| Estimand | Mean | 95% CI |
+|---|---|---|
+| R1: severity effect | 0.102 | [-0.445, 0.528] |
+| R2: severity effect | 0.443 | [-0.000, 0.972] |
+| R3: severity effect | -0.479 | [-0.874, -0.061] |
+
+Treatment cuts latent severity from 71% to 31% and incidence from 0.95
+to 0.76. Raters are not interchangeable: R2 scores systematically high
+(+0.44) and R3 low (-0.48), so unadjusted score means confound treatment
+with panel composition. Latent severity percent is a model-based mapping
+of the ordinal scale, calibrated only by the declared scale maximum -
+validate against image-based severity before regulatory use.
+
+Sequential monitoring is the decision-layer companion: looks and the
+declaration threshold are pre-registered, and the design is calibrated
+by simulation before any data arrive.
+
+```r
+des <- bayes_design_sequential(c(20, 40, 60), threshold = 0.975)
+bayes_simulate_sequential(des, truth = c(0, 0.5), reps = 4000, seed = 42)
+bayes_monitor_interim(des, y)   # refuses looks that were not pre-registered
+```
+
+| Truth | P(declare) | Expected N |
+|---|---|---|
+| 0.0 | 0.054 | 58.7 |
+| 0.5 | 0.975 | 30.2 |
+
+Under no effect the declaration probability is 0.055 - the price of
+three looks, stated before the trial - while power at effect 0.5 is
+0.975 with expected sample size 30 instead of the fixed 60. This is a
+conjugate-normal teaching model; real designs must simulate their own
+outcome model, and adaptive field reallocation remains future work.
+
+**Unofficial frequentist equivalence** (reference only). ANOVA on raw
+scores, same data:
+
+| Source | df | Mean Sq | F | p |
+|---|---|---|---|---|
+| treatment |   1 | 23.408 | 61.62 | 2.29e-12 |
+| rater |   2 | 2.925 | 7.70 | 0.000725 |
+| Residuals | 116 | 0.380 | - | - |
+
+It detects treatment and rater effects but treats ordinal scores as
+interval measurements and cannot state severity in percent or incidence
+separately. For the sequential design, the classical analogue is a
+fixed-sample test at N = 60: no early stopping, no expected-N saving,
+and - if interim looks happen anyway without a rule - an inflated error
+rate that the pre-registered simulation makes explicit.
 
 ## What 1.3.0 adds
 
