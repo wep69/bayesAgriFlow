@@ -64,6 +64,208 @@ Documentation: <https://wep69.github.io/bayesAgriFlow/>
 
 Cheatsheet 1.4.0 (PDF, 10 pages, complete 156-function map): <https://github.com/wep69/bayesAgriFlow/blob/main/cheatsheet/bayesAgriFlow_cheatsheets_1.4.0.pdf> (also installed under `inst/cheatsheets/`)
 
+## Five worked examples
+
+Each example below is self-contained: it uses a frozen teaching dataset
+shipped with the package, fits the model, and reports executed results
+(posterior summaries, contrasts, figures). The Bayesian analogues of the
+classical ANOVA table are the parameter summary with credible intervals and
+`P(>0)`, the pairwise contrasts with direction probabilities and ROPE, and
+the residual scale `sigma`.
+
+### Example 1 - One qualitative factor (RCBD, the Bayesian ANOVA)
+
+Five cultivars in four randomized complete blocks.
+
+```r
+library(bayesAgriFlow)
+d <- bayes_teaching_data("rcbd")
+fit <- bayes_fit(bayes_rcbd(d, "yield", "cultivar", "block"),
+                 engine = "native", draws = 4000, seed = 42)
+bayes_summary(fit)
+bayes_contrasts(fit, "cultivar", rope = c(-0.25, 0.25))
+bayes_diagnose(fit)
+```
+
+![Example 1: yield by cultivar with posterior means](man/figures/ex1-rcbd.svg)
+
+Posterior cultivar means (t/ha):
+
+| Cultivar | Posterior mean |
+|---|---|
+| C1 | 7.25 |
+| C2 | 7.64 |
+| C3 | 8.06 |
+| C4 | 8.03 |
+| C5 | 7.64 |
+
+Pairwise contrasts (difference A - B, ROPE = +/-0.25 t/ha):
+
+| Contrast | Mean | 95% CI | P(A>B) | ROPE % |
+|---|---|---|---|---|
+| C1 - C2 | -0.39 | [-0.80, 0.01] | 0.029 | 0.2 |
+| C1 - C3 | -0.81 | [-1.21, -0.41] | 0.000 | 0.0 |
+| C1 - C4 | -0.79 | [-1.21, -0.38] | 0.000 | 0.0 |
+| C1 - C5 | -0.40 | [-0.81, 0.02] | 0.030 | 0.2 |
+| C2 - C3 | -0.42 | [-0.86, 0.02] | 0.032 | 0.2 |
+| C2 - C4 | -0.39 | [-0.82, 0.04] | 0.035 | 0.3 |
+| C2 - C5 | -0.00 | [-0.42, 0.42] | 0.507 | 0.8 |
+| C3 - C4 | 0.03 | [-0.39, 0.45] | 0.547 | 0.8 |
+| C3 - C5 | 0.42 | [-0.01, 0.85] | 0.972 | 0.2 |
+| C4 - C5 | 0.39 | [-0.03, 0.80] | 0.965 | 0.2 |
+
+C3 and C4 form the top group (about 8.0 t/ha), clearly above C1
+(`P(C1 > C3)` near zero); C2 and C5 are indistinguishable from each other
+and sit in between. Almost no posterior mass falls inside the ROPE for the
+large contrasts, so the differences are not only directional but larger
+than the 0.25 t/ha relevance threshold.
+
+### Example 2 - Two qualitative factors (factorial with interaction)
+
+Two cultivars x three fertilizer levels in blocks; the interaction terms
+answer whether the fertilizer response depends on the cultivar.
+
+```r
+d <- bayes_teaching_data("factorial")
+fit <- bayes_fit(bayes_factorial(d, "yield", c("cultivar", "fertilizer"),
+                                 block = "block"),
+                 engine = "native", draws = 4000, seed = 42)
+bayes_summary(fit)
+```
+
+![Example 2: cultivar by fertilizer interaction](man/figures/ex2-factorial.svg)
+
+| Parameter | Mean | 95% CI | P(>0) |
+|---|---|---|---|
+| (Intercept) | 6.78 | [6.43, 7.14] | 1.000 |
+| cultivarB | 0.45 | [0.05, 0.85] | 0.988 |
+| fertilizerF1 | 0.51 | [0.10, 0.92] | 0.992 |
+| fertilizerF2 | 0.70 | [0.29, 1.10] | 0.999 |
+| cultivarB:fertilizerF1 | 0.13 | [-0.43, 0.68] | 0.682 |
+| cultivarB:fertilizerF2 | 0.65 | [0.11, 1.24] | 0.989 |
+| sigma | 0.31 | [0.24, 0.41] | 1.000 |
+
+Both main effects are positive with high probability, and the
+`cultivarB:fertilizerF2` interaction (0.65, 95% CI [0.11, 1.24],
+`P(>0)` = 0.989) shows cultivar B responds extra to the highest fertilizer
+level, while the F1 interaction is inconclusive. Reporting the cell means
+without the interaction would hide exactly this.
+
+### Example 3 - Qualitative x quantitative (cultivar-specific regression)
+
+Three cultivars over a nitrogen gradient; each cultivar gets its own
+intercept and slope.
+
+```r
+d <- bayes_teaching_data("qual_quant")
+fit <- bayes_fit(bayes_qual_quant(d, "yield", "cultivar", "nitrogen"),
+                 engine = "native", draws = 4000, seed = 42)
+bayes_summary(fit)
+grid <- expand.grid(cultivar = c("C1", "C2", "C3"),
+                    nitrogen = seq(0, 240, by = 10))
+pred <- bayes_predict(fit, newdata = grid)$summary
+```
+
+![Example 3: cultivar-specific nitrogen response](man/figures/ex3-qual-quant.svg)
+
+| Parameter | Mean | 95% CI | P(>0) |
+|---|---|---|---|
+| (Intercept) | 5.9221 | [5.2530, 6.5869] | 1.000 |
+| cultivarC2 | 0.5430 | [-0.3955, 1.5075] | 0.867 |
+| cultivarC3 | -0.2277 | [-1.1782, 0.7318] | 0.312 |
+| nitrogen | 0.0223 | [0.0166, 0.0279] | 1.000 |
+| cultivarC2:nitrogen | 0.0006 | [-0.0073, 0.0083] | 0.554 |
+| cultivarC3:nitrogen | 0.0009 | [-0.0070, 0.0089] | 0.588 |
+| sigma | 0.9630 | [0.8233, 1.1370] | 1.000 |
+
+The common nitrogen slope is firmly positive (0.022 t/ha per kg/ha), but
+the slope differences between cultivars are small and uncertain
+(`P(>0)` near 0.55-0.59): the data support parallel response lines with a
+possible intercept advantage for C2, not cultivar-specific nitrogen
+recommendations. That negative result is itself the decision-relevant
+output.
+
+### Example 4 - Spatiotemporal model (spatial GP + AR(1) time)
+
+Repeated yield measurements on a plot grid over 28 days, two treatments.
+This design fits through the optional brms/CmdStan backend.
+
+```r
+d <- bayes_teaching_data("spatiotemporal")
+des <- bayes_spatiotemporal(d, "yield", x_coord = "x", y_coord = "y",
+                            time = "day", subject = "plot_id",
+                            fixed = ~ treatment)
+comp <- bayes_compute(backend = "cmdstanr", n_cpus = 2, chains = 2,
+                      parallel_chains = 2, iter_warmup = 500,
+                      iter_sampling = 1000, seed = 42)
+fit <- bayes_fit(des, engine = "brms", compute = comp)
+bayes_st_parameters(fit)
+bayes_st_exceedance(fit, threshold = 6)
+```
+
+![Example 4: trajectories and day-28 yield map](man/figures/ex4-spatiotemporal.svg)
+
+Estimated space-time parameters:
+
+| Parameter | Mean | 95% CI |
+|---|---|---|
+| ar[1] | 1.314 | [1.252, 1.380] |
+| sdgp_gpxy | 0.376 | [0.085, 1.064] |
+| lscale_gpxy | 0.444 | [0.205, 0.945] |
+
+| Treatment | Mean P(yield > 6) at day 28 |
+|---|---|
+| A | 0.798 |
+| B | 0.934 |
+
+The spatial GP component is present but modest relative to the temporal
+structure, and by day 28 treatment B plots have a higher posterior
+probability of exceeding 6 t/ha than treatment A. Exceedance maps, not
+only mean maps, are the decision product of this layer.
+
+### Example 5 - Advanced: Gaussian-process response surface
+
+Yield over a nitrogen x water grid, predicted with the conditional GP
+engine; the hyperparameter grid weights show which length-scale the data
+support.
+
+```r
+d <- bayes_teaching_data("gp")
+grid <- expand.grid(nitrogen = seq(0, 180, by = 30),
+                    water = c(40, 55, 70, 85, 100))
+hyp <- data.frame(ell = c(30, 60, 120), amplitude = 1)
+g <- bayes_gp_draws(d, grid, "yield", coords = c("nitrogen", "water"),
+                    grid = hyp, draws = 4000, seed = 42)
+pred <- data.frame(grid, mean = colMeans(g$draws),
+                   sd = apply(g$draws, 2, sd))
+head(pred[order(-pred$mean), ])
+```
+
+![Example 5: GP predicted yield surface](man/figures/ex5-gp.svg)
+
+Length-scale support:
+
+| Length-scale | Weight |
+|---|---|
+|  30 | 0.000 |
+|  60 | 1.000 |
+| 120 | 0.000 |
+
+Highest predicted combinations:
+
+| Nitrogen | Water | Predicted yield | Posterior SD |
+|---|---|---|---|
+| 180 | 100 | 15.09 | 1.15 |
+| 150 | 100 | 15.08 | 1.15 |
+| 120 | 100 | 14.63 | 1.12 |
+| 180 |  85 | 14.02 | 1.14 |
+| 150 |  85 | 13.99 | 1.14 |
+
+The surface rises toward high nitrogen and high water, with the top
+combinations statistically tied (posterior SD about 1.15 t/ha) - the GP
+quantifies that plateau instead of naming a single spurious optimum, and
+the grid weights concentrate on the intermediate length-scale.
+
 ## What 1.3.0 adds
 
 Version 1.3.0 starts after sensor-specific preprocessing. It accepts analysis-ready tabular features and optionally interoperates with `terra::SpatRaster` and `sf` for explicit extraction. It adds common vegetation indices, lightweight sensor-reference calibration, Bayesian phenotyping models, multi-sensor fusion, known predictor-error propagation, posterior uncertainty summaries, map-ready outputs, and posterior change between acquisition times. `terra`, `sf`, `brms`, and CmdStan remain optional capabilities and are never installed silently.
