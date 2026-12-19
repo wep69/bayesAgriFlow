@@ -82,8 +82,11 @@ library(bayesAgriFlow)
 d <- bayes_teaching_data("rcbd")
 fit <- bayes_fit(bayes_rcbd(d, "yield", "cultivar", "block"),
                  engine = "native", draws = 4000, seed = 42)
-bayes_summary(fit)
-bayes_contrasts(fit, "cultivar", rope = c(-0.25, 0.25))
+bayes_summary(fit)                                   # estimation
+bayes_contrasts(fit, "cultivar", rope = c(-0.25, 0.25),
+                meaningful = 0.25)                   # comparisons
+bayes_evidence(fit)                                  # Bayes factor
+bayes_inclusion_bf(fit)                              # term evidence
 bayes_diagnose(fit)
 ```
 
@@ -99,26 +102,79 @@ Posterior cultivar means (t/ha):
 | C4 | 8.03 |
 | C5 | 7.64 |
 
-Pairwise contrasts (difference A - B, ROPE = +/-0.25 t/ha):
+Comparison indices. `pd` is the probability of direction (posterior mass
+on the dominant side of zero); `ROPE %` is the posterior mass inside the
+region of practical equivalence, here +/-0.25 t/ha, i.e. differences too
+small to matter agronomically; `P(|diff|>0.25)` is the probability the
+difference exceeds that relevance threshold in either direction. A
+contrast is practically decided when pd is near 1 **and** ROPE % is near
+0; pd alone only says the sign is certain, not that the effect matters.
 
-| Contrast | Mean | 95% CI | P(A>B) | ROPE % |
-|---|---|---|---|---|
-| C1 - C2 | -0.39 | [-0.80, 0.01] | 0.029 | 0.2 |
-| C1 - C3 | -0.81 | [-1.21, -0.41] | 0.000 | 0.0 |
-| C1 - C4 | -0.79 | [-1.21, -0.38] | 0.000 | 0.0 |
-| C1 - C5 | -0.40 | [-0.81, 0.02] | 0.030 | 0.2 |
-| C2 - C3 | -0.42 | [-0.86, 0.02] | 0.032 | 0.2 |
-| C2 - C4 | -0.39 | [-0.82, 0.04] | 0.035 | 0.3 |
-| C2 - C5 | -0.00 | [-0.42, 0.42] | 0.507 | 0.8 |
-| C3 - C4 | 0.03 | [-0.39, 0.45] | 0.547 | 0.8 |
-| C3 - C5 | 0.42 | [-0.01, 0.85] | 0.972 | 0.2 |
-| C4 - C5 | 0.39 | [-0.03, 0.80] | 0.965 | 0.2 |
+![Example 1: pairwise contrasts against the ROPE](man/figures/ex1-contrasts.svg)
 
-C3 and C4 form the top group (about 8.0 t/ha), clearly above C1
-(`P(C1 > C3)` near zero); C2 and C5 are indistinguishable from each other
-and sit in between. Almost no posterior mass falls inside the ROPE for the
-large contrasts, so the differences are not only directional but larger
-than the 0.25 t/ha relevance threshold.
+| Contrast | Mean | 95% CI | pd | ROPE % | P(|diff|>0.25) |
+|---|---|---|---|---|---|
+| C1 - C2 | -0.39 | [-0.80, 0.01] | 0.971 | 0.2 | 0.764 |
+| C1 - C3 | -0.81 | [-1.21, -0.41] | 1.000 | 0.0 | 0.996 |
+| C1 - C4 | -0.79 | [-1.21, -0.38] | 1.000 | 0.0 | 0.995 |
+| C1 - C5 | -0.40 | [-0.81, 0.02] | 0.970 | 0.2 | 0.771 |
+| C2 - C3 | -0.42 | [-0.86, 0.02] | 0.968 | 0.2 | 0.783 |
+| C2 - C4 | -0.39 | [-0.82, 0.04] | 0.965 | 0.3 | 0.749 |
+| C2 - C5 | -0.00 | [-0.42, 0.42] | 0.507 | 0.8 | 0.249 |
+| C3 - C4 | 0.03 | [-0.39, 0.45] | 0.547 | 0.8 | 0.236 |
+| C3 - C5 | 0.42 | [-0.01, 0.85] | 0.972 | 0.2 | 0.793 |
+| C4 - C5 | 0.39 | [-0.03, 0.80] | 0.965 | 0.2 | 0.751 |
+
+C3 and C4 form the top group (about 8.0 t/ha), clearly above C1; C2 and
+C5 are indistinguishable from each other (pd = 0.51, the only contrast
+with appreciable ROPE mass) and sit in between.
+
+Bayes-factor evidence (fitted separately with `BayesFactor` priors, as
+`bayes_evidence()` records; BF is relative evidence, not an effect size
+and not a posterior probability): the cultivar + block model has
+**BF = 12.2** against the block-only denominator (log BF = 2.50,
+posterior probability vs denominator 0.92 at prior odds 1), and the
+inclusion BF for `cultivar` is **12.3**. On the usual Jeffreys wording
+that is strong evidence that cultivar matters, before looking at which
+cultivars differ - the contrasts above answer that second question.
+
+**Unofficial frequentist equivalence.** There is no official conversion
+between the Bayesian indices above and classical ANOVA/Tukey outputs:
+they answer different questions (posterior probabilities about effects
+versus error rates under a null), use different conditioning, and the BF
+additionally depends on its priors. The table below is only a familiar
+reference point computed on the same data, not a translation of the
+Bayesian results and not a significance verdict on them.
+
+Classical RCBD ANOVA on the same data:
+
+| Source | df | Sum Sq | Mean Sq | F | p |
+|---|---|---|---|---|---|
+| block |  3 | 0.47 | 0.16 | 1.46 | 0.276 |
+| cultivar |  4 | 2.38 | 0.59 | 5.48 | 0.00955 |
+| Residuals | 12 | 1.30 | 0.11 | - | - |
+
+Tukey HSD pairwise comparisons (same data, for reference only):
+
+| Contrast | Diff | 95% CI | p adj |
+|---|---|---|---|
+| C2-C1 | 0.50 | [-0.24, 1.25] | 0.255 |
+| C3-C1 | 0.95 | [0.20, 1.69] | 0.0112 |
+| C4-C1 | 0.92 | [0.18, 1.66] | 0.0137 |
+| C5-C1 | 0.51 | [-0.23, 1.25] | 0.248 |
+| C3-C2 | 0.44 | [-0.30, 1.18] | 0.371 |
+| C4-C2 | 0.41 | [-0.33, 1.15] | 0.43 |
+| C5-C2 | 0.00 | [-0.74, 0.75] |    1 |
+| C4-C3 | -0.03 | [-0.77, 0.71] |    1 |
+| C5-C3 | -0.44 | [-1.18, 0.31] | 0.38 |
+| C5-C4 | -0.41 | [-1.15, 0.33] | 0.44 |
+
+The qualitative reading agrees here (cultivar effect present, C3/C4 on
+top), but note what each framework cannot say: the p-value does not give
+`P(C3 > C1)`, Tukey does not give the probability a difference exceeds
+0.25 t/ha, and neither frequentist table can express the ROPE statement
+that C2 and C5 are practically equivalent - absence of significance is
+not evidence of equivalence, whereas ROPE mass is.
 
 ### Example 2 - Two qualitative factors (factorial with interaction)
 
@@ -131,25 +187,59 @@ fit <- bayes_fit(bayes_factorial(d, "yield", c("cultivar", "fertilizer"),
                                  block = "block"),
                  engine = "native", draws = 4000, seed = 42)
 bayes_summary(fit)
+bayes_contrasts(fit, "fertilizer", rope = c(-0.25, 0.25),
+                meaningful = 0.25)
+bayes_evidence(fit)
+bayes_inclusion_bf(fit)
 ```
 
 ![Example 2: cultivar by fertilizer interaction](man/figures/ex2-factorial.svg)
 
-| Parameter | Mean | 95% CI | P(>0) |
-|---|---|---|---|
-| (Intercept) | 6.78 | [6.43, 7.14] | 1.000 |
-| cultivarB | 0.45 | [0.05, 0.85] | 0.988 |
-| fertilizerF1 | 0.51 | [0.10, 0.92] | 0.992 |
-| fertilizerF2 | 0.70 | [0.29, 1.10] | 0.999 |
-| cultivarB:fertilizerF1 | 0.13 | [-0.43, 0.68] | 0.682 |
-| cultivarB:fertilizerF2 | 0.65 | [0.11, 1.24] | 0.989 |
-| sigma | 0.31 | [0.24, 0.41] | 1.000 |
+Term indices (ROPE = +/-0.25 t/ha):
 
-Both main effects are positive with high probability, and the
+| Term | Mean | 95% CI | pd | ROPE % |
+|---|---|---|---|---|
+| cultivarB | 0.45 | [0.05, 0.85] | 0.988 | 15.8 |
+| fertilizerF1 | 0.51 | [0.10, 0.92] | 0.992 | 9.9 |
+| fertilizerF2 | 0.70 | [0.29, 1.10] | 0.999 | 1.5 |
+| cultivarB:fertilizerF1 | 0.13 | [-0.43, 0.68] | 0.682 | 57.9 |
+| cultivarB:fertilizerF2 | 0.65 | [0.11, 1.24] | 0.989 | 7.2 |
+
+![Example 2: fertilizer contrasts against the ROPE](man/figures/ex2-contrasts.svg)
+
+Both main effects are positive with high probability. The
 `cultivarB:fertilizerF2` interaction (0.65, 95% CI [0.11, 1.24],
-`P(>0)` = 0.989) shows cultivar B responds extra to the highest fertilizer
-level, while the F1 interaction is inconclusive. Reporting the cell means
-without the interaction would hide exactly this.
+pd = 0.989, ROPE 7.2%) shows cultivar B responds extra to the highest
+fertilizer level, while the F1 interaction is practically undecided
+(pd = 0.68, ROPE 57.9% - most of its posterior mass is inside the
+equivalence region).
+
+Bayes-factor evidence over the model space (vs block-only denominator):
+cultivar + block BF = 10.5; fertilizer + block BF = 29.3; additive
+cultivar + fertilizer + block BF = 17,732; full interaction model
+BF = 20,301. Inclusion BFs: cultivar 841, fertilizer 2,211, interaction
+4.9. The interaction model is only about 1.14 times as supported as the
+additive model (20,301/17,732), so term-level evidence for the
+interaction is positive but modest - consistent with one strong and one
+undecided interaction contrast above, and a reminder to read inclusion
+BFs together with the contrast table, not instead of it.
+
+**Unofficial frequentist equivalence** (same caveat as Example 1: a
+reference point on the same data, not a conversion). Classical factorial
+ANOVA:
+
+| Source | df | Sum Sq | Mean Sq | F | p |
+|---|---|---|---|---|---|
+| block |  3 | 0.11 | 0.04 | 0.36 | 0.781 |
+| cultivar |  1 | 3.10 | 3.10 | 31.89 | 4.64e-05 |
+| fertilizer |  2 | 4.56 | 2.28 | 23.50 | 2.39e-05 |
+| cultivar:fertilizer |  2 | 0.49 | 0.24 | 2.51 | 0.114 |
+| Residuals | 15 | 1.46 | 0.10 | - | - |
+
+The classical interaction test pools both interaction degrees of freedom
+into one F test; the Bayesian table separates F1 (undecided, mostly
+inside the ROPE) from F2 (decided), which is the agronomically useful
+distinction the pooled test cannot make.
 
 ### Example 3 - Qualitative x quantitative (cultivar-specific regression)
 
@@ -168,22 +258,57 @@ pred <- bayes_predict(fit, newdata = grid)$summary
 
 ![Example 3: cultivar-specific nitrogen response](man/figures/ex3-qual-quant.svg)
 
-| Parameter | Mean | 95% CI | P(>0) |
+Parameter indices (pd = probability of direction):
+
+| Parameter | Mean | 95% CI | pd |
 |---|---|---|---|
 | (Intercept) | 5.9221 | [5.2530, 6.5869] | 1.000 |
 | cultivarC2 | 0.5430 | [-0.3955, 1.5075] | 0.867 |
-| cultivarC3 | -0.2277 | [-1.1782, 0.7318] | 0.312 |
+| cultivarC3 | -0.2277 | [-1.1782, 0.7318] | 0.688 |
 | nitrogen | 0.0223 | [0.0166, 0.0279] | 1.000 |
 | cultivarC2:nitrogen | 0.0006 | [-0.0073, 0.0083] | 0.554 |
 | cultivarC3:nitrogen | 0.0009 | [-0.0070, 0.0089] | 0.588 |
-| sigma | 0.9630 | [0.8233, 1.1370] | 1.000 |
 
-The common nitrogen slope is firmly positive (0.022 t/ha per kg/ha), but
-the slope differences between cultivars are small and uncertain
-(`P(>0)` near 0.55-0.59): the data support parallel response lines with a
-possible intercept advantage for C2, not cultivar-specific nitrogen
-recommendations. That negative result is itself the decision-relevant
-output.
+The common nitrogen slope is firmly positive (0.022 t/ha per kg/ha,
+pd = 1.000), but the slope differences between cultivars are small and
+uncertain (pd near 0.55-0.59): the data support parallel response lines
+with a possible intercept advantage for C2, not cultivar-specific
+nitrogen recommendations. That negative result is itself the
+decision-relevant output. Automatic Bayes-factor evidence in this
+package covers ANOVA-like designs (Examples 1-2); for regression models
+like this one, model comparison should use an explicit route (for
+example bridge-sampled brms fits via `bayes_bf()`, or LOO stacking),
+because a BF without stated priors on slopes would be a number without
+a meaning.
+
+**Unofficial frequentist equivalence** (reference only, not a
+conversion). Classical ANCOVA-style ANOVA and coefficient table on the
+same data:
+
+| Source | df | Sum Sq | Mean Sq | F | p |
+|---|---|---|---|---|---|
+| cultivar |  2 | 7.78 | 3.89 | 4.16 | 0.0198 |
+| nitrogen |  1 | 173.46 | 173.46 | 185.64 | 7.47e-21 |
+| cultivar:nitrogen |  2 | 0.03 | 0.02 | 0.02 | 0.983 |
+| Residuals | 66 | 61.67 | 0.93 | - | - |
+
+| Parameter | Estimate | Std. error | t | p |
+|---|---|---|---|---|
+| (Intercept) | 5.9093 | 0.3498 | 16.89 | 1.17e-25 |
+| cultivarC2 | 0.5707 | 0.4947 | 1.15 | 0.253 |
+| cultivarC3 | -0.2206 | 0.4947 | -0.45 | 0.657 |
+| nitrogen | 0.0223 | 0.0029 | 7.73 | 8.06e-11 |
+| cultivarC2:nitrogen | 0.0004 | 0.0041 | 0.10 | 0.917 |
+| cultivarC3:nitrogen | 0.0008 | 0.0041 | 0.19 | 0.854 |
+
+Here the readings coincide closely because the design is balanced and
+the priors are weak: estimates match posterior means to the decimals
+shown, and the interaction is negligible in both frameworks (classical
+p = 0.98; Bayesian slope-difference pd near 0.55). The equivalence is
+numerical coincidence of this well-behaved case, not a general identity:
+with small samples, unbalanced designs or informative priors the two
+frameworks legitimately diverge, and only the Bayesian table states
+probabilities about the effects themselves.
 
 ### Example 4 - Spatiotemporal model (spatial GP + AR(1) time)
 
