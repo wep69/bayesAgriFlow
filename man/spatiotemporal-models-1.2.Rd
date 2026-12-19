@@ -23,10 +23,13 @@ bayes_st_covariance(data, x_coord = NULL, y_coord = NULL, time = NULL,
   kernel = c("exponential", "exp_quad", "matern32"), time_scale = 1)
 
 bayes_st_parameters(fit, level = 0.95)
-bayes_st_predict(fit, newdata = NULL, type = c("mean", "predictive"), level = 0.95, ndraws = NULL)
+bayes_st_predict(fit, newdata = NULL, type = c("mean", "predictive"),
+  level = 0.95, ndraws = NULL)
 bayes_st_forecast(fit, newdata, allow_interpolation = FALSE, level = 0.95, ndraws = NULL)
-bayes_st_exceedance(fit, threshold, newdata = NULL, direction = c("above", "below"), ndraws = NULL)
-bayes_st_change(fit, newdata, baseline_time, comparison_time, pair_by = NULL, threshold = 0, ndraws = NULL)
+bayes_st_exceedance(fit, threshold, newdata = NULL,
+  direction = c("above", "below"), ndraws = NULL)
+bayes_st_change(fit, newdata, baseline_time, comparison_time,
+  pair_by = NULL, threshold = 0, ndraws = NULL)
 bayes_st_monitor(design, x_coord = NULL, y_coord = NULL, time = NULL, subject = NULL)
 }
 \details{The validated 1.2.0 estimation route uses brms/Stan. The default model combines a two-dimensional Gaussian process with AR(1) temporal dependence. The covariance utility is dependency-light and implements a separable space-time correlation for design studies and simulation.}

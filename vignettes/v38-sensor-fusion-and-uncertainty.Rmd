@@ -10,7 +10,8 @@ bibliography: references.bib
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = TRUE)
+library(bayesAgriFlow)
 ```
 
 # Purpose
@@ -55,7 +56,7 @@ Sensors may behave differently by platform, campaign, or calibration panel. A gr
 
 ```{r}
 cal_g <- bayes_rs_calibrate(
-  d, "ground_biomass", "uav_biomass", group = "campaign", draws = 500
+  d, "ground_biomass", "uav_biomass", group = "platform", draws = 500
 )
 cal_g$diagnostics
 ```
@@ -102,8 +103,8 @@ More than one remote-sensing predictor can carry known uncertainty. Each error-p
 
 ```{r}
 des_me2 <- bayes_rs_model(
-  u, "biomass", predictors = c("ndvi", "ndre"),
-  predictor_sd = c(ndvi = "ndvi_se", ndre = "ndre_se"),
+  u, "biomass", predictors = c("ndvi", "canopy_height"),
+  predictor_sd = c(ndvi = "ndvi_se", canopy_height = "height_se"),
   spatial = FALSE
 )
 ```
@@ -125,7 +126,7 @@ des_f <- bayes_rs_fusion(
   sources = list(
     uav = c("uav_ndvi", "height"),
     satellite = "sat_ndvi",
-    proximal = "proximal_index"
+    proximal = "soil_moisture"
   ),
   x_coord = "x", y_coord = "y"
 )

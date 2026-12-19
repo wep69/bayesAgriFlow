@@ -7,13 +7,13 @@
   if ("Chain" %in% names(en)) {
     vals <- tapply(seq_len(nrow(en)), en$Chain, function(ii) {
       x <- en$Value[ii]
-      if (length(x) < 3 || stats::var(x) <= 0) return(NA_real_)
+      if (any(!is.finite(x)) || length(x) < 3 || stats::var(x) <= 0) return(NA_real_)
       mean(diff(x)^2) / stats::var(x)
     })
-    return(min(unlist(vals), na.rm = TRUE))
+    return(min(unlist(vals)))
   }
   x <- en$Value
-  if (length(x) < 3 || stats::var(x) <= 0) return(NA_real_)
+  if (any(!is.finite(x)) || length(x) < 3 || stats::var(x) <= 0) return(NA_real_)
   mean(diff(x)^2) / stats::var(x)
 }
 
@@ -49,7 +49,7 @@ bayes_diagnose <- function(fit, rhat_limit = 1.01, ess_limit = 400) {
     dr <- .baf_parameter_draws(fit)
     mcse <- vapply(seq_len(ncol(dr)), function(j) .baf_mcse_independent(dr[, j]), numeric(1))
     out <- list(
-      status = "PASS",
+      status = if (all(is.finite(mcse))) "PASS" else "WARNING",
       engine = "native",
       mcmc = FALSE,
       summary = data.frame(parameter = colnames(dr), mcse_independent = mcse),
@@ -61,7 +61,7 @@ bayes_diagnose <- function(fit, rhat_limit = 1.01, ess_limit = 400) {
   } else if (fit$engine == "bayesfactor") {
     ev <- bayes_evidence(fit)
     out <- list(
-      status = if (any(is.finite(ev$table$error_pct) & ev$table$error_pct > 5)) "WARNING" else "PASS",
+      status = if (any(!is.finite(ev$table$error_pct) | ev$table$error_pct > 5)) "WARNING" else "PASS",
       engine = "bayesfactor",
       mcmc = FALSE,
       summary = ev$table[c("model", "BF", "error_pct")],
@@ -77,7 +77,7 @@ bayes_diagnose <- function(fit, rhat_limit = 1.01, ess_limit = 400) {
     bad_rhat <- is.finite(max_rhat) && max_rhat > rhat_limit
     bad_ess <- (is.finite(min_bulk) && min_bulk < ess_limit) || (is.finite(min_tail) && min_tail < ess_limit)
     bad_div <- is.finite(div) && div > 0
-    status <- if (bad_rhat || bad_div) "FAIL" else if (bad_ess) "WARNING" else "PASS"
+    status <- if (bad_rhat || bad_div) "FAIL" else if (bad_ess || any(!is.finite(c(max_rhat, min_bulk, min_tail, div)))) "WARNING" else "PASS"
     out <- list(
       status = status, engine = "pymc", backend = "pymc", mcmc = TRUE,
       summary = data.frame(max_rhat = max_rhat, min_ess_bulk = min_bulk,
@@ -109,7 +109,7 @@ bayes_diagnose <- function(fit, rhat_limit = 1.01, ess_limit = 400) {
     bad_tree <- is.finite(treedepth_hits) && treedepth_hits > 0
     bad_bfmi <- is.finite(min_bfmi) && min_bfmi < 0.3
     status <- if (bad_div || bad_rhat) "FAIL" else
-      if (bad_ess || bad_tree || bad_bfmi) "WARNING" else "PASS"
+      if (bad_ess || bad_tree || bad_bfmi || any(!is.finite(c(sm$rhat, sm$ess_bulk, sm$ess_tail, sm$mcse_mean, divergences, treedepth_hits, min_bfmi)))) "WARNING" else "PASS"
 
     out <- list(
       status = status,

@@ -1,0 +1,23 @@
+test_that("conformal order statistic and bounds follow finite sample rule", {
+  d <- matrix(0,3,4)
+  a <- bayes_conformal_calibrate(d,c(1,2,3,4),level=.6,scale="constant")
+  expect_equal(a$rank,3)
+  expect_equal(a$threshold,3)
+  p <- bayes_conformal_predict(a,matrix(0,3,2))
+  expect_equal(p$lower,c(-3,-3))
+  expect_equal(p$upper,c(3,3))
+  b <- bayes_conformal_calibrate(d,1:4,level=.95)
+  expect_true(is.infinite(b$threshold))
+  expect_true(all(is.infinite(bayes_conformal_predict(b,d)$upper)))
+})
+test_that("group calibration uses maxima and validates inputs", {
+  d <- matrix(0,4,6)
+  a <- bayes_conformal_calibrate(d,1:6,.5,group=rep(letters[1:3],each=2),
+                                 scale="constant")
+  expect_equal(unname(a$scores),c(2,4,6))
+  expect_equal(a$n,3)
+  expect_equal(a$threshold,4)
+  expect_error(bayes_conformal_calibrate(d,1:6,group=1:2))
+  expect_error(bayes_conformal_calibrate(d,1:6,level=1))
+  expect_error(bayes_conformal_predict(list(),d))
+})

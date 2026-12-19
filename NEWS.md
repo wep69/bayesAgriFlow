@@ -1,3 +1,112 @@
+# bayesAgriFlow 1.4.0
+
+Consolidated GitHub release of the 1.3.0.90xx development line (156 exports,
+26 S3 registrations, 45 vignettes). Highlights relative to 1.3.0:
+
+* Guided entry points (`bayes_start()`, `bayes_find()`, `bayes_glossary()`)
+  with bilingual start vignettes.
+* Predictive calibration, simulation-based calibration (native and
+  sequential), conformal and online calibration, and batch/strata
+  calibration workflows.
+* Publication-ready tables, visual exploration and export helpers.
+* Optional engines executed end to end (brms with CmdStan and RStan,
+  approximate GP under both backends, LOO/stacking, PyMC-BART), with the
+  PyMC LOO path fixed for arviz >= 1.0; PyMC-BART remains below the
+  diagnostic gates at the kit configuration and Windows validation remains
+  manual (see `inst/validation/`).
+* Labelled triple examples for all 156 exported functions, expanded
+  calibration/SBC vignettes (v40--v42), executable remote-sensing vignettes
+  (v36--v39), a 10-page cheatsheet with a complete function map, and shipped
+  local-validation and quality-gate records.
+
+Development entries 1.3.0.9011--1.3.0.9013 below record how this release was
+built and validated.
+
+# bayesAgriFlow 1.3.0.9013
+
+* Execute the optional engines end to end: brms with CmdStan and RStan
+  (including the approximate GP, which now completes under both backends),
+  LOO/stacking under both, and PyMC-BART. The hierarchical kit model is
+  marginal against the R-hat < 1.01 gate at the kit draw count and passes
+  with twice the draws; PyMC-BART remains below the diagnostic gates at the
+  kit configuration. Windows validation remains manual.
+* Fix the PyMC LOO path for arviz >= 1.0 (`elpd_loo`/`p_loo` renamed to
+  `elpd`/`p`) and replace the deprecated `idata_kwargs` log-likelihood
+  request with an explicit `pm.compute_log_likelihood()` call.
+* Add labelled triple examples to the remaining 39 exported functions
+  (156/156 now carry Example 1/2/3) and expand vignettes v40--v42.
+* Report optional-engine versions in `bayes_compute_info()` without loading
+  their namespaces (about 5 s to about 2 s with all engines installed).
+* Ship a 10-page cheatsheet for the current API with a function map,
+  LOCAL_VALIDATION.md, a quality-gates register and the Windows guide
+  under `inst/`. A vignette execution audit is recorded: most advanced
+  vignette chunks still do not run at build time (see
+  `inst/validation/auditoria-eval-false.md`). Vignettes v36--v39 now execute
+  at build time; converting them exposed and fixed vignette code that
+  referenced columns absent from the teaching data.
+
+# bayesAgriFlow 1.3.0.9012
+
+* Check LOO observation alignment in `bayes_model_weights()` before requiring
+  the optional `loo` package, matching `bayes_compare_models()`; misaligned
+  fits now fail with the alignment error whether or not `loo` is installed.
+* Synchronize README and CITATION with the package version; CITATION now reads
+  the version from the package metadata.
+* Wrap over-wide usage/example lines in the grouped Rd pages and shorten the
+  response-surface optimum example so it runs within CRAN example timing.
+
+# bayesAgriFlow 1.3.0.9011
+
+* Report effective fixed native priors and correct publication exports.
+* Support named palettes and offline density and map exploration.
+* Resolve package functions in parallel workers and check LOO target alignment.
+* Prevent Python status checks from provisioning managed environments.
+* Add scientific review and a local validation kit. See the accompanying distribution for eight worked examples.
+
+# bayesAgriFlow 1.3.0.9010
+
+* Add stratified calibration summaries with cluster bootstrap intervals.
+
+# bayesAgriFlow 1.3.0.9009
+
+* Add fixed native priors and simulation-based calibration of the native engine.
+
+# bayesAgriFlow 1.3.0.9008
+
+* Add chronological rolling conformal backtests with adaptive miscoverage updates.
+
+# bayesAgriFlow 1.3.0.9007
+
+* Add discrete SBC rank diagnostics with Monte Carlo reference bands.
+
+# bayesAgriFlow 1.3.0.9006
+
+* Add split conformal predictive intervals with optional group maxima.
+
+# bayesAgriFlow 1.3.0.9005
+
+* Add held-out calibration diagnostics with randomized ranks, coverage and CRPS.
+
+# bayesAgriFlow 1.3.0.9004
+
+* Add dense spatial and separable space-time Gaussian prediction on a discrete grid.
+* Add paired hierarchical resampling of held-out CRPS.
+
+# bayesAgriFlow 1.3.0.9003
+
+* Add grouped and forward predictive validation, held-out scores and failure reporting.
+
+# bayesAgriFlow 1.3.0.9002
+
+* Specify scale priors for directly compiled block and split-plot group terms.
+* Add tests for direct group priors.
+
+# bayesAgriFlow 1.3.0.9001
+
+* Add guided entry, interpretation, export, static and offline interactive graphics.
+* Add scalar calibration and independent response batches. Check common LOO data and expose moment matching in weighting.
+* Flag incomplete diagnostics. Exclude development history from installation.
+
 # bayesAgriFlow 1.3.0
 
 ## Consolidated public release boundary

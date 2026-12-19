@@ -9,3 +9,4 @@
 ^VALIDATION_.*$
 ^.*\.log$
 ^\.Rcheck$
+^_pkgdown\.yml$

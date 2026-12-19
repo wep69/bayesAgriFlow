@@ -71,5 +71,5 @@ d <- bayes_teaching_data("ccd")
 des <- bayes_rsm(d, "yield", c("coded_N", "coded_P"))
 fit <- bayes_fit(des, engine = "native", draws = 200)
 bayes_rsm_canonical(fit)
-bayes_rsm_optimum(fit, list(coded_N=c(-1.5,1.5), coded_P=c(-1.5,1.5)), max_draws=50)
+bayes_rsm_optimum(fit, list(coded_N=c(-1.5,1.5), coded_P=c(-1.5,1.5)), max_draws=20)
 }

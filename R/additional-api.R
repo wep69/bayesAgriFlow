@@ -90,7 +90,11 @@ bayes_rope_sensitivity <- function(fit, ranges, factor = NULL, parameter = NULL)
 #' # Example 3: pass an explicit version or installation option
 #' if (FALSE) bayes_setup_cmdstan(install = TRUE, cores = 8, overwrite = FALSE)
 bayes_setup_cmdstan <- function(install = FALSE, cores = 2, ...) {
-  .baf_require("cmdstanr", "to inspect or install CmdStan")
+  if (!requireNamespace("cmdstanr", quietly = TRUE))
+    .baf_stop("Instale cmdstanr para verificar o CmdStan. / Install cmdstanr to check CmdStan. https://mc-stan.org/cmdstanr/")
+  if (!is.numeric(cores) || length(cores) != 1L || !is.finite(cores) ||
+      cores < 1 || cores > .Machine$integer.max || cores != floor(cores))
+    .baf_stop("Use cores inteiro positivo. / Specify a positive integer for cores.")
   cores <- as.integer(cores)
   if (!is.finite(cores) || cores < 1) .baf_stop("'cores' must be a positive integer.")
   current <- tryCatch(
@@ -99,8 +103,8 @@ bayes_setup_cmdstan <- function(install = FALSE, cores = 2, ...) {
     error = function(e) list(version = NA_character_, path = NA_character_)
   )
   if (!isTRUE(install)) {
-    if (is.na(current$version)) {
-      message("CmdStan is not currently configured. Re-run with install = TRUE for an explicit local installation.")
+    if (!length(current$version) || anyNA(current$version)) {
+      message("Configure CmdStan ou use install = TRUE para instalar. / CmdStan is not currently configured. Re-run with install = TRUE for an explicit local installation.")
     }
     return(invisible(current))
   }

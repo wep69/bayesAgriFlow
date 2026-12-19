@@ -3,7 +3,7 @@ title: "Value of Information and Research Decisions"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Value of information and research decisions}
+  %\VignetteIndexEntry{Value of Information and Research Decisions}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

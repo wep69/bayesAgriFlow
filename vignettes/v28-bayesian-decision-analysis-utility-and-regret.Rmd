@@ -1,9 +1,9 @@
 ---
-title: "Bayesian Decision Analysis: Utility and Regret"
+title: "Bayesian Decision Analysis | Utility and Regret"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Bayesian decision analysis utility and regret}
+  %\VignetteIndexEntry{Bayesian Decision Analysis | Utility and Regret}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

@@ -5,7 +5,7 @@ date: "`r format(Sys.Date())`"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{ROPE, Effect Indices, Equivalence, and Treatment Comparisons}
+  %\VignetteIndexEntry{ROPE, Effect Indices, Equivalence, and Bayesian Treatment Comparisons}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

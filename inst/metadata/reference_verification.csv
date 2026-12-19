@@ -1,37 +1,40 @@
 key,doi,status,source_1,source_2,verified_on,note
-Tendeiro2025,10.1111/test.12380,verified,Wiley Online Library,Uploaded publisher PDF: Introduction to the Bayes factor A Shiny R app.pdf,2026-08-24,"Issue citation is 2025, 47(1):5-16; first online publication was 2024-07-27."
-vanDoorn2021,10.3758/s13423-020-01798-5,verified,Springer Nature article record,Uploaded publisher PDF: The JASP guidelines for conducting and reporting a Bayesian analysis.pdf,2026-08-24,"Published online 2020-10-09; issue citation is 2021, 28:813-826."
-Kruschke2021,10.1038/s41562-021-01177-7,verified,Nature Human Behaviour article record,Uploaded publisher PDF: Bayesian Analysis Reporting Guidelines.pdf,2026-08-24,"Volume 5, pages 1282-1291."
-Makowski2019,10.3389/fpsyg.2019.02767,verified,Frontiers in Psychology publisher record,Frontiers publisher PDF metadata,2026-08-24,"Volume 10, article 2767."
-HeldOtt2018,10.1146/annurev-statistics-031017-100307,verified,Annual Reviews publisher record,Uploaded publisher PDF: On p-Values and Bayes Factors.pdf,2026-08-24,"Volume 5, pages 393-419."
-Annis2017,10.3758/s13428-016-0746-9,verified,Springer Nature article metadata,Uploaded publisher PDF: Bayesian inference with Stan_A tutorial on adding custom distributions.pdf,2026-08-24,Behavior Research Methods 49:863-886.
-Buerkner2017,10.18637/jss.v080.i01,verified,Journal of Statistical Software article record,Official brms Authors and Citation page,2026-08-24,"Volume 80, issue 1, pages 1-28."
-Gronau2020,10.18637/jss.v092.i10,verified,Journal of Statistical Software article record,bridgesampling package metadata via R-universe,2026-08-24,"Volume 92, issue 10, pages 1-29."
-PinheiroBates2000,10.1007/b98882,verified,Springer Nature book record,Google Books bibliographic record,2026-08-24,"First edition, Springer New York; hardcover ISBN 978-0-387-98957-0."
-GelmanHill2007,10.1017/CBO9780511790942,verified,Cambridge University Press book record,Google Books bibliographic record,2026-08-24,Book commonly cited as 2007; Cambridge records original hardback/paperback publication in December 2006 and first publication in 2007.
-Bolker2009,10.1016/j.tree.2008.10.008,verified,Elsevier ScienceDirect article record,PubMed PMID 19185386,2026-08-24,"Trends in Ecology & Evolution 24(3):127-135, March 2009."
-Pedersen2019,10.7717/peerj.6876,verified,PeerJ publisher record,PubMed PMID 31179172 / PMC6542350,2026-08-24,"PeerJ 7:e6876, published 2019-05-27."
-Rubin1981,10.1214/aos/1176345338,verified,Institute of Mathematical Statistics / publisher metadata,JSTOR bibliographic record reproduced in Berkeley-hosted article copy,2026-08-24,The Annals of Statistics 9(1):130-134.
-Chipman2010,10.1214/09-AOAS285,verified,Annals of Applied Statistics article PDF / Project Euclid metadata,arXiv 0806.3286 published-version metadata,2026-08-24,The Annals of Applied Statistics 4(1):266-298.
-AbrilPla2023,10.7717/peerj-cs.1516,verified,PeerJ Computer Science publisher article,PyMC official documentation/citation record,2026-08-24,PeerJ Computer Science 9:e1516.
-Quiroga2022,10.48550/arXiv.2206.03619,verified,arXiv 2206.03619 record,PyMC-BART official citation page,2026-08-24,Software-method preprint cited by PyMC-BART.
-Diggle1998,10.1111/1467-9876.00113,verified,Wiley Online Library article record,Oxford Academic JRSS Series C article record,2026-08-24,Journal of the Royal Statistical Society Series C 47(3):299-350.
-Malosetti2013,10.3389/fphys.2013.00044,verified,Frontiers in Physiology publisher record,PubMed Central PMC3594989,2026-08-24,"Frontiers in Physiology 4:44, published 2013-03-12."
-Buerkner2018,10.32614/RJ-2018-017,verified,The R Journal article record,Official brms Authors and Citation page,2026-08-24,The R Journal 10(1):395-411.
-LittleRubin2019,10.1002/9781119482260,verified,Wiley Online Library book record,Wiley book/product bibliographic record,2026-08-24,"Statistical Analysis with Missing Data, Third Edition; first published 2019-04-12."
-Carroll2006,,verified,Routledge/Chapman & Hall book record,US EPA HERO bibliographic record 759136,2026-08-24,"Measurement Error in Nonlinear Models: A Modern Perspective, 2nd ed.; ISBN 9781584886334."
-Agresti2010,10.1002/9780470594001,verified,Wiley Online Library book record,Wiley-VCH bibliographic record,2026-08-24,"Analysis of Ordinal Categorical Data, Second Edition."
-McLachlanPeel2000,10.1002/0471721182,verified,Wiley Online Library book record,Wiley-VCH bibliographic record,2026-08-24,"Finite Mixture Models, first published 2000-09-18."
-Hoeting1999,10.1214/ss/1009212519,verified,Project Euclid / Institute of Mathematical Statistics article record,JSTOR bibliographic record / University of Washington publication record,2026-08-24,Statistical Science 14(4):382-417; Bayesian model averaging tutorial.
-Yao2018,10.1214/17-BA1091,verified,Bayesian Analysis / Project Euclid article record,Official loo package citation / Monash University publication record,2026-08-24,Bayesian Analysis 13(3):917-1007; stacking of predictive distributions.
-PiironenVehtari2017,10.1007/s11222-016-9649-y,verified,Springer Statistics and Computing article record,Aalto University research portal record,2026-08-24,Statistics and Computing 27(3):711-735; comparison of Bayesian predictive model-selection methods.
-Pavone2023,10.1007/s00180-022-01231-6,verified,Springer Computational Statistics article record,Aalto University research portal record,2026-08-24,Computational Statistics 38(1):349-371; reference-model variable selection.
-FrazierPowell2010,10.1287/deca.1100.0190,verified,INFORMS Decision Analysis article record,Princeton University publication record,2026-08-24,Decision Analysis 7(4):378-403; marginal value of information.
-Ades2004,10.1177/0272989X04263162,verified,SAGE Medical Decision Making article record,PubMed bibliographic record,2026-08-24,Medical Decision Making 24(2):207-227; expected value of sample information.
-BrionesEncinia2002,,verified,Agrociencia official issue/article record,Uploaded article PDF Eficiencia de algunas matrices experimentales.pdf,2026-08-26,"Agrociencia 36(2):201-210; article page and uploaded journal PDF agree; no DOI is stated in the article."
-BoxWilson1951,10.1111/j.2517-6161.1951.tb00067.x,verified,Oxford Academic article record,Oxford Academic volume 13 issue 1 record,2026-08-26,"Volume 13 issue 1 pages 1-38; DOI and authors agree across official article and issue pages."
-Lenth2009,10.18637/jss.v032.i07,verified,Journal of Statistical Software article record,Journal of Statistical Software citation metadata,2026-08-26,"Volume 32 issue 7 pages 1-17; DOI verified from official JSS records."
-cressie2011spatiotemporal,Cressie; Wikle,2011,Statistics for Spatio-Temporal Data,book,,9780471692744,Google Books; library catalog,Google Books; Open Library,verified,Metadata double-checked against independent book/catalog records.
-lindgren2011spde,Lindgren; Rue; Lindstrom,2011,An explicit link between Gaussian fields and Gaussian Markov random fields: the stochastic partial differential equation approach,Journal of the Royal Statistical Society Series B,10.1111/j.1467-9868.2011.00777.x,,Lund University research portal; OUP/CiNii record,Lund University; OUP record,verified,DOI authors volume issue pages cross-checked.
-Yang2017UAV,10.3389/fpls.2017.01111,verified,Frontiers in Plant Science publisher record,PubMed PMID 28713402,2026-08-26,"Volume 8 article 1111; authors, date, DOI and publication metadata agree."
-XueSu2017VI,10.1155/2017/1353691,verified,Wiley Online Library Journal of Sensors record,CiNii/Crossref bibliographic record,2026-08-26,"Journal of Sensors 2017 article 1353691, pages 1-17; authors and DOI agree."
+Tendeiro2025,10.1111/test.12380,matched,https://research.rug.nl/files/1266214405/Teaching_Statistics_-_2024_-_Tendeiro_-_Introduction_to_the_Bayes_factor_A_Shiny_R_app.pdf#page=1,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+vanDoorn2021,10.3758/s13423-020-01798-5,matched,https://pubmed.ncbi.nlm.nih.gov/33037582/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Kruschke2021,10.1038/s41562-021-01177-7,matched,https://www.nature.com/articles/s41562-021-01177-7.pdf#page=1,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Makowski2019,10.3389/fpsyg.2019.02767,matched,https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2019.02767/full,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+HeldOtt2018,10.1146/annurev-statistics-031017-100307,matched,https://www.annualreviews.org/content/journals/statistics/5/1,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Annis2017,10.3758/s13428-016-0746-9,matched,https://pubmed.ncbi.nlm.nih.gov/27287444/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Buerkner2017,10.18637/jss.v080.i01,matched,https://www.jstatsoft.org/article/view/v080i01,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Gronau2020,10.18637/jss.v092.i10,matched,https://www.jstatsoft.org/article/view/v092i10,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+PinheiroBates2000,10.1007/b98882,matched,https://link.springer.com/book/10.1007/b98882,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+GelmanHill2007,10.1017/CBO9780511790942,matched,https://doi.org/10.1017/CBO9780511790942,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Bolker2009,10.1016/j.tree.2008.10.008,matched,https://pubmed.ncbi.nlm.nih.gov/19185386/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Pedersen2019,10.7717/peerj.6876,matched,https://pubmed.ncbi.nlm.nih.gov/31179172/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Rubin1981,10.1214/aos/1176345338,matched,https://cran.csail.mit.edu/web/packages/lmboot/lmboot.pdf#page=6,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Chipman2010,10.1214/09-AOAS285,matched,https://projecteuclid.org/journals/annals-of-applied-statistics/volume-4/issue-1/BART-Bayesian-additive-regression-trees/10.1214/09-AOAS285.pdf#page=1,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+AbrilPla2023,10.7717/peerj-cs.1516,matched,https://pubmed.ncbi.nlm.nih.gov/37705656/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Quiroga2022,10.48550/arXiv.2206.03619,matched,https://arxiv.org/abs/2206.03619,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Diggle1998,10.1111/1467-9876.00113,matched,https://academic.oup.com/jrsssc/article-abstract/47/3/299/6990603,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Malosetti2013,10.3389/fphys.2013.00044,matched,https://pubmed.ncbi.nlm.nih.gov/23487515/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Buerkner2018,10.32614/RJ-2018-017,matched,https://journal.r-project.org/articles/RJ-2018-017/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+LittleRubin2019,10.1002/9781119482260,matched,https://onlinelibrary.wiley.com/book/10.1002/9781119482260,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Carroll2006,,matched,https://www.harvard.com/book/9781584886334,,2026-12-17,title and ISBN 9781584886334 matched to indexed record. No full text or licensing review.
+Agresti2010,10.1002/9780470594001,matched,https://onlinelibrary.wiley.com/doi/book/10.1002/9780470594001,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+McLachlanPeel2000,10.1002/0471721182,matched,https://onlinelibrary.wiley.com/doi/book/10.1002/0471721182,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Hoeting1999,10.1214/ss/1009212519,matched,https://cir.nii.ac.jp/crid/1364233269085530624,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Yao2018,10.1214/17-BA1091,matched,https://research.monash.edu/en/publications/using-stacking-to-average-bayesian-predictive-distributions-with-/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+PiironenVehtari2017,10.1007/s11222-016-9649-y,matched,https://link.springer.com/content/pdf/10.1007%2Fs11222-016-9649-y.pdf#page=1,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Pavone2023,10.1007/s00180-022-01231-6,matched,https://research.aalto.fi/en/publications/using-reference-models-in-variable-selection/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+FrazierPowell2010,10.1287/deca.1100.0190,matched,https://collaborate.princeton.edu/en/publications/paradoxes-in-learning-and-the-marginal-value-of-information/,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Ades2004,10.1177/0272989X04263162,matched,https://journals.sagepub.com/doi/10.1177/0272989X04263162,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+BrionesEncinia2002,,matched,https://agrociencia-colpos.org/index.php/agrociencia/article/view/174,,2026-12-17,title and authors and date matched to indexed record. No full text or licensing review.
+BoxWilson1951,10.1111/j.2517-6161.1951.tb00067.x,matched,https://academic.oup.com/jrsssb/article/13/1/1/7026650,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Lenth2009,10.18637/jss.v032.i07,matched,https://www.jstatsoft.org/article/view/v032i07,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+cressie2011spatiotemporal,,matched,https://epicea.cea.fr/Default/doc/SYRACUSE/41620/statistics-for-spatio-temporal-data-noel-cressie-christopher-k-wikle,,2026-12-17,title and ISBN 9780471692744 matched to indexed record. No full text or licensing review.
+lindgren2011spde,10.1111/j.1467-9868.2011.00777.x,matched,https://academic.oup.com/jrsssb/article-abstract/73/4/423/7034732,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Yang2017UAV,10.3389/fpls.2017.01111,matched,https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2017.01111/full,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+XueSu2017VI,10.1155/2017/1353691,matched,https://onlinelibrary.wiley.com/doi/10.1155/2017/1353691,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+Gelman2020Workflow,,matched,https://arxiv.org/abs/2011.01808,,2026-12-17,title and authors and date matched to indexed record. No full text or licensing review.
+Vehtari2021Rank,10.1214/20-BA1221,matched,https://doi.org/10.1214/20-BA1221,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.
+RiutortMayol2023,10.1007/s11222-022-10167-2,matched,https://link.springer.com/article/10.1007/s11222-022-10167-2,,2026-12-17,title and DOI matched to indexed record. No full text or licensing review.

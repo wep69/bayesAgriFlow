@@ -37,11 +37,21 @@
 #' @param na.rm For raster conversion, remove cells that are missing in every layer.
 #' @return A `bayes_rs_data` object containing a data frame and provenance.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: analysis-ready UAV table with plot identity
 #' d <- bayes_teaching_data("uav")
 #' rs <- bayes_rs_data(d, "x", "y", id = "plot_id", source = "uav")
-#' print(rs)
-#' bayes_rs_data(bayes_teaching_data("satellite"), "x", "y", time = "day", source = "satellite")$roles
+#' rs
+#' # Example 2: satellite table with an acquisition-time role
+#' sat <- bayes_rs_data(bayes_teaching_data("satellite"), "x", "y",
+#'                      time = "day", source = "satellite")
+#' sat$roles
+#' # Example 3: provenance metadata travel with the object
+#' rs2 <- bayes_rs_data(d, "x", "y", id = "plot_id", source = "uav",
+#'                      metadata = list(platform = "simulated UAV",
+#'                                      unit = "plot"))
+#' rs2$metadata
 bayes_rs_data <- function(x, x_coord = NULL, y_coord = NULL, time = NULL,
                           id = NULL, source = "unknown", metadata = list(),
                           na.rm = FALSE) {
@@ -98,12 +108,21 @@ print.bayes_rs_data <- function(x, ...) {
 #' @param na.rm Remove missing raster values inside polygon summaries.
 #' @return A data frame of extracted remote-sensing features.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: locations are prepared before any raster work
 #' d <- bayes_teaching_data("uav")
-#' # The raster route is optional and therefore not run here.
-#' if (FALSE) bayes_rs_extract(r, d, "x", "y", id = "plot_id")
-#' if (FALSE) bayes_rs_extract(r, polygons, fun = "mean", exact = TRUE)
-#' if (FALSE) bayes_rs_extract(r, points, method = "bilinear")
+#' head(d[c("plot_id", "x", "y")])
+#' # Example 2: guarded point extraction from a terra raster
+#' if (requireNamespace("terra", quietly = TRUE)) {
+#'   r <- terra::rast(system.file("ex/elev.tif", package = "terra"))
+#'   pts <- data.frame(x = c(6.0, 6.2), y = c(49.7, 49.9))
+#'   bayes_rs_extract(r, pts, "x", "y")
+#' }
+#' # Example 3: bilinear support is an explicit choice, never a default
+#' if (requireNamespace("terra", quietly = TRUE)) {
+#'   bayes_rs_extract(r, pts, "x", "y", method = "bilinear")
+#' }
 bayes_rs_extract <- function(raster, locations, x_coord = NULL, y_coord = NULL,
                              id = NULL, fun = c("mean","median","min","max","sum"),
                              method = c("simple","bilinear"), exact = FALSE,
@@ -145,11 +164,18 @@ bayes_rs_extract <- function(raster, locations, x_coord = NULL, y_coord = NULL,
 #' @return The input data with requested indices for tabular inputs; a
 #'   multi-layer SpatRaster containing the requested indices for raster input.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: all four indices from the UAV bands
 #' d <- bayes_teaching_data("uav")
-#' z <- bayes_rs_indices(d, nir="nir", red="red", blue="blue", red_edge="red_edge")
-#' head(z[c("rs_ndvi","rs_evi","rs_savi","rs_ndre")])
-#' bayes_rs_indices(d, nir="nir", red="red", indices="NDVI")$rs_ndvi[1:3]
+#' z <- bayes_rs_indices(d, nir = "nir", red = "red", blue = "blue",
+#'                       red_edge = "red_edge")
+#' head(z[c("rs_ndvi", "rs_evi", "rs_savi", "rs_ndre")])
+#' # Example 2: NDVI alone, the usual first check
+#' bayes_rs_indices(d, nir = "nir", red = "red", indices = "NDVI")$rs_ndvi[1:3]
+#' # Example 3: SAVI soil adjustment is a stated constant, not a tuning knob
+#' bayes_rs_indices(d, nir = "nir", red = "red", indices = "SAVI",
+#'                  L = 0.5)$rs_savi[1:3]
 bayes_rs_indices <- function(data, nir, red, blue = NULL, green = NULL,
                              red_edge = NULL,
                              indices = c("NDVI","EVI","SAVI","NDRE"),
@@ -205,11 +231,17 @@ bayes_rs_indices <- function(data, nir, red, blue = NULL, green = NULL,
 #' @param seed Reproducibility seed.
 #' @return A `bayes_rs_calibration` object with fits, diagnostics, and draws.
 #' @export
+#' @noRd
 #' @examples
-#' d <- bayes_teaching_data("rs_calibration")
-#' cal <- bayes_rs_calibrate(d, "ground_biomass", "uav_biomass", draws=200)
-#' print(cal)
-#' head(predict(cal, d))
+#' # Example 1: sensor against ground reference, few draws for speed
+#' c <- bayes_teaching_data("rs_calibration")
+#' bayes_rs_calibrate(c, "ground_biomass", "uav_biomass", draws = 200)
+#' # Example 2: one calibration per platform
+#' bayes_rs_calibrate(c, "ground_biomass", "uav_biomass",
+#'                    group = "platform", draws = 200)
+#' # Example 3: reproducibility is controlled by the seed
+#' bayes_rs_calibrate(c, "ground_biomass", "uav_biomass", draws = 100,
+#'                    seed = 1)
 bayes_rs_calibrate <- function(data, reference, sensor, group = NULL,
                                draws = 2000L, seed = 20260826) {
   d <- .baf_rs_unwrap(data)
@@ -301,11 +333,23 @@ predict.bayes_rs_calibration <- function(object, newdata = NULL, level = 0.95, .
 #' @param scale Scale spatial coordinates inside the GP term.
 #' @return A `bayes_design` of type `remote_sensing`.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: non-spatial phenotyping model from NDVI
 #' d <- bayes_teaching_data("uav")
-#' des <- bayes_rs_model(d,"biomass",c("ndvi","canopy_height"),x_coord="x",y_coord="y",block="block")
-#' bayes_plan(des)
-#' bayes_rs_model(d,"biomass","ndvi",predictor_sd=c(ndvi="ndvi_se"),spatial=FALSE)
+#' des <- bayes_rs_model(d, "biomass", "ndvi", spatial = FALSE)
+#' des
+#' # Example 2: realistic spatial model with block and two predictors
+#' z <- bayes_rs_indices(d, nir = "nir", red = "red", blue = "blue",
+#'                       red_edge = "red_edge")
+#' des2 <- bayes_rs_model(z, "biomass", c("rs_ndvi", "canopy_height"),
+#'                        x_coord = "x", y_coord = "y", block = "block")
+#' bayes_plan(des2)
+#' # Example 3: known predictor measurement error is declared, not ignored
+#' des3 <- bayes_rs_model(d, "biomass", "ndvi",
+#'                        predictor_sd = c(ndvi = "ndvi_se"),
+#'                        spatial = FALSE)
+#' des3$model_options
 bayes_rs_model <- function(data, response, predictors, fixed = NULL,
                            x_coord = NULL, y_coord = NULL, time = NULL,
                            subject = NULL, block = NULL, group = NULL,
@@ -361,11 +405,28 @@ bayes_rs_model <- function(data, response, predictors, fixed = NULL,
 #' @param ... Additional arguments passed to `bayes_rs_model()`.
 #' @return A remote-sensing `bayes_design` with source provenance.
 #' @export
+#' @noRd
 #' @examples
-#' d <- bayes_teaching_data("sensor_fusion")
-#' des <- bayes_rs_fusion(d,"biomass",list(uav=c("uav_ndvi","height"),satellite="sat_ndvi"),x_coord="x",y_coord="y")
-#' des$model_options$fusion_sources
-#' bayes_plan(des)
+#' # Example 1: UAV and satellite features in one design
+#' f <- bayes_teaching_data("sensor_fusion")
+#' fus <- bayes_rs_fusion(f, "biomass",
+#'                        list(uav = c("uav_ndvi", "height"),
+#'                             satellite = "sat_ndvi"),
+#'                        x_coord = "x", y_coord = "y")
+#' fus
+#' # Example 2: non-spatial fusion with a proximal sensor
+#' fus2 <- bayes_rs_fusion(f, "biomass",
+#'                         list(uav = "uav_ndvi",
+#'                              proximal = "soil_moisture"),
+#'                         spatial = FALSE)
+#' bayes_plan(fus2)
+#' # Example 3: per-source measurement error from the supplied SE columns
+#' fus3 <- bayes_rs_fusion(f, "biomass",
+#'                         list(uav = "uav_ndvi", satellite = "sat_ndvi"),
+#'                         predictor_sd = c(uav_ndvi = "uav_ndvi_se",
+#'                                          sat_ndvi = "sat_ndvi_se"),
+#'                         spatial = FALSE)
+#' fus3$model_options
 bayes_rs_fusion <- function(data, response, sources, predictor_sd = NULL, ...) {
   if(!is.list(sources)||is.null(names(sources))||any(!nzchar(names(sources)))) .baf_stop("'sources' must be a named list of predictor columns.")
   predictors<-unique(unlist(sources,use.names=FALSE)); if(!length(predictors)) .baf_stop("At least one source predictor is required.")
@@ -385,11 +446,18 @@ bayes_rs_fusion <- function(data, response, sources, predictor_sd = NULL, ...) {
 #' @param ... Additional arguments passed to `bayes_rs_model()`.
 #' @return A remote-sensing design with phenotype metadata.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: biomass phenotyping from two UAV features
 #' d <- bayes_teaching_data("uav")
-#' bayes_rs_phenotype(d,"biomass",c("ndvi","canopy_height"),x_coord="x",y_coord="y")
-#' bayes_rs_phenotype(d,"biomass","ndvi",spatial=FALSE)
-#' bayes_plan(bayes_rs_phenotype(d,"biomass","ndre",block="block",spatial=FALSE))
+#' ph <- bayes_rs_phenotype(d, "biomass", c("ndvi", "canopy_height"),
+#'                         x_coord = "x", y_coord = "y")
+#' ph
+#' # Example 2: single-index, non-spatial screening model
+#' bayes_rs_phenotype(d, "biomass", "ndvi", spatial = FALSE)
+#' # Example 3: red-edge index with the experimental block respected
+#' bayes_plan(bayes_rs_phenotype(d, "biomass", "ndre", block = "block",
+#'                               spatial = FALSE))
 bayes_rs_phenotype <- function(data, trait, features, ...) {
   des<-bayes_rs_model(data,trait,features,...); des$model_options$phenotype_trait<-as.character(trait)[1L]; des$design_label<-"Bayesian remote-sensing phenotyping model"; des
 }
@@ -427,10 +495,21 @@ bayes_rs_phenotype <- function(data, trait, features, ...) {
 #' @param ndraws Optional number of retained posterior draws.
 #' @return The standard `bayes_predict()` result with remote-sensing provenance.
 #' @export
+#' @noRd
 #' @examples
-#' if (FALSE) bayes_rs_predict(rs_fit)
-#' if (FALSE) bayes_rs_predict(rs_fit,newdata=future_pixels)
-#' d <- bayes_teaching_data("uav"); bayes_plan(bayes_rs_model(d,"biomass","ndvi",spatial=FALSE))
+#' # Example 1: design first; prediction needs a fitted remote-sensing model
+#' d <- bayes_teaching_data("uav")
+#' des <- bayes_rs_model(d, "biomass", "ndvi", spatial = FALSE)
+#' bayes_plan(des)
+#' # Example 2: guarded posterior mean prediction
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   fit <- bayes_fit(des, engine = "brms")
+#'   head(bayes_rs_predict(fit)$summary)
+#' }
+#' # Example 3: predictive draws add observation noise to the mean draws
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   head(bayes_rs_predict(fit, type = "predictive")$summary)
+#' }
 bayes_rs_predict <- function(fit,newdata=NULL,type=c("mean","predictive"),level=.95,re_formula=NA,ndraws=NULL) {
   if(!inherits(fit,"bayes_fit")||fit$design$type!="remote_sensing") .baf_stop("'fit' must be a remote-sensing bayes_fit.")
   type<-match.arg(type); if(!is.null(newdata)) newdata<-.baf_rs_prepare_newdata(fit,newdata)
@@ -449,10 +528,18 @@ bayes_rs_predict <- function(fit,newdata=NULL,type=c("mean","predictive"),level=
 #' @param direction Probability above or below the threshold.
 #' @return Row-wise posterior SD, interval width, relative uncertainty, and optional exceedance probability.
 #' @export
+#' @noRd
 #' @examples
-#' if (FALSE) bayes_rs_uncertainty(bayes_rs_predict(rs_fit),threshold=5)
-#' if (FALSE) bayes_rs_uncertainty(pred,direction="below",threshold=.3)
-#' d <- bayes_teaching_data("uav"); summary(d$ndvi)
+#' # Example 1: uncertainty of a native prediction object with draws
+#' d <- bayes_teaching_data("spatial")
+#' fit <- bayes_fit(bayes_regression(d, "yield", "x"),
+#'                  engine = "native", draws = 500, seed = 1)
+#' pred <- bayes_predict(fit, newdata = d)
+#' head(bayes_rs_uncertainty(pred))
+#' # Example 2: probability of exceeding an agronomic threshold
+#' head(bayes_rs_uncertainty(pred, threshold = 6, direction = "above"))
+#' # Example 3: the complementary stress direction
+#' head(bayes_rs_uncertainty(pred, threshold = 4, direction = "below"))
 bayes_rs_uncertainty <- function(prediction, threshold = NULL,
                                  direction = c("above","below")) {
   direction<-match.arg(direction)
@@ -476,10 +563,18 @@ bayes_rs_uncertainty <- function(prediction, threshold = NULL,
 #' @param crs Optional CRS passed to `terra::rast()` when rasterizing a regular grid.
 #' @return A `bayes_rs_map` data frame or optional SpatRaster.
 #' @export
+#' @noRd
 #' @examples
-#' if (FALSE) bayes_rs_map(bayes_rs_predict(rs_fit),quantity="posterior_sd")
-#' if (FALSE) bayes_rs_map(pred,quantity="mean",as_raster=TRUE,crs="EPSG:31985")
-#' d <- bayes_teaching_data("uav"); head(d[c("x","y","ndvi")])
+#' # Example 1: map-ready posterior mean at the observed locations
+#' d <- bayes_teaching_data("spatial")
+#' fit <- bayes_fit(bayes_regression(d, "yield", "x"),
+#'                  engine = "native", draws = 500, seed = 1)
+#' pred <- bayes_predict(fit, newdata = d)
+#' head(bayes_rs_map(pred, "x", "y", quantity = "mean"))
+#' # Example 2: map the uncertainty, not only the mean
+#' head(bayes_rs_map(pred, "x", "y", quantity = "posterior_sd"))
+#' # Example 3: interval width shows where more sampling would help most
+#' head(bayes_rs_map(pred, "x", "y", quantity = "interval_width"))
 bayes_rs_map <- function(prediction,x_coord=NULL,y_coord=NULL,
                          quantity=c("mean","median","lower","upper","posterior_sd","interval_width"),
                          as_raster=FALSE,crs=NULL) {
@@ -518,10 +613,22 @@ print.bayes_rs_map <- function(x, ...) {
 #' @param level Credible interval mass.
 #' @return A data frame with posterior change and probability of exceeding the threshold.
 #' @export
+#' @noRd
 #' @examples
-#' if (FALSE) bayes_rs_change(rs_fit,grid,0,28,threshold=.5)
-#' if (FALSE) bayes_rs_change(rs_fit,grid,14,28)
-#' d <- bayes_teaching_data("satellite"); range(d$day)
+#' # Example 1: satellite visits define the change contrast
+#' d <- bayes_teaching_data("satellite")
+#' des <- bayes_rs_model(d, "biomass", "ndvi", x_coord = "x", y_coord = "y",
+#'                       time = "day", spatial = FALSE)
+#' sort(unique(d$day))
+#' # Example 2: guarded posterior change between first and last visits
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   fit <- bayes_fit(des, engine = "brms")
+#'   head(bayes_rs_change(fit, d, min(d$day), max(d$day)))
+#' }
+#' # Example 3: require a practically relevant gain
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   head(bayes_rs_change(fit, d, min(d$day), max(d$day), threshold = 0.5))
+#' }
 bayes_rs_change <- function(fit,newdata,baseline_time,comparison_time,threshold=0,level=.95) {
   if(!inherits(fit,"bayes_fit")||fit$design$type!="remote_sensing") .baf_stop("'fit' must be a remote-sensing bayes_fit.")
   tm<-fit$design$roles$time; if(is.null(tm)) .baf_stop("The remote-sensing model has no time role.")

@@ -10,7 +10,8 @@ bibliography: references.bib
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = TRUE)
+library(bayesAgriFlow)
 ```
 
 # Purpose
@@ -36,7 +37,7 @@ d <- bayes_teaching_data("uav")
 des <- bayes_rs_model(
   d, response = "biomass",
   predictors = c("ndvi", "ndre", "canopy_height"),
-  fixed = ~ cultivar,
+  fixed = ~ treatment,
   x_coord = "x", y_coord = "y", block = "block"
 )
 bayes_plan(des)
@@ -112,7 +113,7 @@ sat <- bayes_teaching_data("satellite")
 des_t <- bayes_rs_model(
   sat, "biomass", c("ndvi", "evi"),
   x_coord = "x", y_coord = "y", time = "day",
-  subject = "location_id", temporal = "ar1"
+  subject = "plot_id", temporal = "ar1"
 )
 bayes_plan(des_t)
 ```

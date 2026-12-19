@@ -97,6 +97,7 @@
 #' @param seed Random seed used only when randomizing.
 #' @return A `bayes_rsm_design`.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: two-factor rotatable CCD
 #' bayes_ccd(c("N", "P"), center_points = 5)
@@ -163,6 +164,7 @@ bayes_ccd <- function(factors, center_points = 5L,
 #' @param seed Random seed.
 #' @return A `bayes_rsm_design`.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: standard three-factor Box-Behnken design
 #' bayes_box_behnken(c("N", "P", "K"))
@@ -355,6 +357,7 @@ bayes_box_behnken <- function(factors, center_points = 3L, bounds = NULL,
 #' @param seed Random seed.
 #' @return A `bayes_rsm_design`.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: D-optimal two-factor quadratic design
 #' bayes_optimal_design(c("N", "P"), n_runs = 9, criterion = "D")
@@ -420,6 +423,7 @@ bayes_optimal_design <- function(factors, n_runs, criterion = c("D","A","I","G")
 #' @param design_name Descriptive design family name.
 #' @return A `bayes_rsm_design`.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: custom factorial matrix
 #' bayes_rsm_import(expand.grid(x1=c(-1,0,1), x2=c(-1,0,1)))
@@ -460,6 +464,7 @@ bayes_rsm_import <- function(x, factors = NULL, design_name = "custom") {
 #' @param grid_n Grid resolution per factor.
 #' @return A `bayes_rsm_audit` object.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: audit a CCD
 #' bayes_rsm_audit(bayes_ccd(c("x1","x2")))
@@ -529,6 +534,7 @@ bayes_rsm_audit <- function(design, model = c("second_order","first_order","pseu
 #'   used by Briones-Encinia and Martinez-Garza (2002).
 #' @return A one-row data frame of design criteria and optional relative values.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: CCD information criteria
 #' bayes_design_efficiency(bayes_ccd(c("x1","x2")))
@@ -576,6 +582,7 @@ bayes_design_efficiency <- function(design, reference = NULL,
 #' @param ... Passed to `bayes_design_efficiency`.
 #' @return A data frame, one row per candidate design.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: compare CCD and three-level factorial
 #' bayes_compare_designs(list(CCD=bayes_ccd(c("x1","x2")), F3=expand.grid(x1=c(-1,0,1),x2=c(-1,0,1))))
@@ -603,6 +610,7 @@ bayes_compare_designs <- function(designs, reference = NULL, ...) {
 #' @param grid_n Integration resolution.
 #' @return A data frame of region-specific criteria.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: full and inner CCD regions
 #' bayes_design_region_sensitivity(bayes_ccd(c("x1","x2")), list(full=list(x1=c(-1,1),x2=c(-1,1)), inner=list(x1=c(-.5,.5),x2=c(-.5,.5))))
@@ -641,6 +649,7 @@ bayes_design_region_sensitivity <- function(design, regions, criterion=c("I","G"
 #' @param family Gaussian or Student-t.
 #' @return A `bayes_design` compatible with `bayes_fit`.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: fit-ready CCD teaching data
 #' d <- bayes_teaching_data("ccd"); bayes_rsm(d,"yield",c("coded_N","coded_P"))
@@ -685,6 +694,7 @@ bayes_rsm <- function(data, response, factors = NULL, order = 2L,
 #' @param family Gaussian or Student-t.
 #' @return A `bayes_design`.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: square-root pseudoquadratic fertilizer model
 #' d <- bayes_teaching_data("pseudoquadratic"); bayes_pseudoquadratic(d,"yield",c("N_code","P_code"),.5)
@@ -754,6 +764,7 @@ bayes_pseudoquadratic <- function(data, response, factors, powers=0.5,
 #' @param max_draws Maximum posterior draws used for geometry.
 #' @return A `bayes_rsm_canonical` object containing draw-level stationary points and classifications.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: native teaching fit
 #' f <- bayes_fit(bayes_rsm(bayes_teaching_data("ccd"),"yield",c("coded_N","coded_P")),draws=300); bayes_rsm_canonical(f)
@@ -809,13 +820,14 @@ bayes_rsm_canonical <- function(fit, level=.95, tolerance=1e-8, max_draws=1000L)
 #' @param start Optional starting point; defaults to the bound midpoints.
 #' @return A `bayes_rsm_optimum` object.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: posterior biological maximum
 #' f <- bayes_fit(bayes_rsm(bayes_teaching_data("ccd"),"yield",c("coded_N","coded_P")),draws=250); bayes_rsm_optimum(f,list(coded_N=c(-1.5,1.5),coded_P=c(-1.5,1.5)),max_draws=100)
 #' # Example 2: minimum instead of maximum
-#' bayes_rsm_optimum(f,list(coded_N=c(-1,1),coded_P=c(-1,1)),goal="min",max_draws=50)
+#' bayes_rsm_optimum(f,list(coded_N=c(-1,1),coded_P=c(-1,1)),goal="min",max_draws=20)
 #' # Example 3: 90 percent intervals
-#' bayes_rsm_optimum(f,list(coded_N=c(-1,1),coded_P=c(-1,1)),level=.90,max_draws=50)
+#' bayes_rsm_optimum(f,list(coded_N=c(-1,1),coded_P=c(-1,1)),level=.90,max_draws=20)
 bayes_rsm_optimum <- function(fit, bounds, goal=c("max","min"), max_draws=500L, level=.95, start=NULL) {
   goal <- match.arg(goal)
   if (!is.finite(level) || level <= 0 || level >= 1) .baf_stop("'level' must lie between 0 and 1.")
@@ -849,9 +861,10 @@ bayes_rsm_optimum <- function(fit, bounds, goal=c("max","min"), max_draws=500L, 
 #' @param level Credible interval mass.
 #' @return A `bayes_rsm_optimum` with profit draws.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: simple economic optimum
-#' f <- bayes_fit(bayes_rsm(bayes_teaching_data("ccd"),"yield",c("N","P")),draws=200); bayes_rsm_economic_optimum(f,list(N=c(40,200),P=c(20,100)),1200,c(N=5,P=4),max_draws=50)
+#' f <- bayes_fit(bayes_rsm(bayes_teaching_data("ccd"),"yield",c("N","P")),draws=200); bayes_rsm_economic_optimum(f,list(N=c(40,200),P=c(20,100)),1200,c(N=5,P=4),max_draws=20)
 #' # Example 2: include fixed cost
 #' bayes_rsm_economic_optimum(f,list(N=c(40,200),P=c(20,100)),1200,c(N=5,P=4),fixed_cost=300,max_draws=30)
 #' # Example 3: custom interval mass
@@ -883,6 +896,7 @@ bayes_rsm_economic_optimum <- function(fit,bounds,output_price,input_costs,fixed
 #' @param level Credible interval mass.
 #' @return A data frame containing the median-gradient path and posterior response intervals.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: ascent path
 #' f <- bayes_fit(bayes_rsm(bayes_teaching_data("ccd"),"yield",c("coded_N","coded_P")),draws=200); bayes_rsm_steepest(f)
@@ -909,6 +923,7 @@ bayes_rsm_steepest <- function(fit,direction=c("ascent","descent"),start=NULL,st
 #' @param level Credible interval mass.
 #' @return A data frame containing ridge points and posterior response intervals.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: ridge maximum path
 #' f <- bayes_fit(bayes_rsm(bayes_teaching_data("ccd"),"yield",c("coded_N","coded_P")),draws=150); bayes_rsm_ridge(f,radii=seq(0,.8,.2),directions=200)
@@ -932,6 +947,7 @@ bayes_rsm_ridge <- function(fit,radii=seq(0,1.5,length.out=8),goal=c("max","min"
 #' @param grid_n Region integration resolution.
 #' @return A data frame with posterior-covariance A/D/I/G criteria.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: Bayesian information for a CCD
 #' bayes_design_information(bayes_ccd(c("x1","x2")))
@@ -962,6 +978,7 @@ bayes_design_information <- function(design,model=c("second_order","first_order"
 #' @param seed Seed.
 #' @return A list with assurance probability and simulation records.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: precision assurance
 #' bayes_rsm_assurance(bayes_ccd(c("x1","x2")),n_sim=20,target="precision")
@@ -1028,6 +1045,7 @@ bayes_rsm_assurance <- function(design,model=c("second_order","first_order","pse
 #' @param seed Seed.
 #' @return A new `bayes_rsm_design` with augmentation metadata.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: add two D-efficient runs
 #' bayes_rsm_augment(bayes_ccd(c("x1","x2")),n_add=2,criterion="D")
@@ -1062,6 +1080,7 @@ bayes_rsm_augment <- function(design,n_add=1L,criterion=c("D","A","I","G","Bayes
 #' @param grid_n Integration grid resolution.
 #' @return A data frame containing criteria and criterion-specific ranks.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: rank a CCD and a three-level factorial
 #' bayes_design_rank(list(CCD=bayes_ccd(c("x1","x2")), F3=expand.grid(x1=c(-1,0,1),x2=c(-1,0,1))))
@@ -1099,6 +1118,7 @@ bayes_design_rank <- function(designs,
 #' @param ... Passed to `bayes_design_efficiency`.
 #' @return A one-row data frame.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: D-information per field run
 #' bayes_design_cost_efficiency(bayes_ccd(c("x1","x2")), "D", cost_per_run=100)
@@ -1156,9 +1176,10 @@ bayes_design_cost_efficiency <- function(design, criterion=c("A","D","I","G"),
 #' @param level Credible interval mass.
 #' @return A `bayes_rsm_optimum` for overall desirability.
 #' @export
+#' @noRd
 #' @examples
 #' # Example 1: yield/protein teaching optimization
-#' d <- bayes_teaching_data("ccd_multiresponse"); fy<-bayes_fit(bayes_rsm(d,"yield",c("coded_N","coded_P")),draws=120); fp<-bayes_fit(bayes_rsm(d,"protein",c("coded_N","coded_P")),draws=120); bayes_rsm_desirability(list(yield=fy,protein=fp),list(yield=list(type="maximize"),protein=list(type="target",target=12)),list(coded_N=c(-1.5,1.5),coded_P=c(-1.5,1.5)),grid_n=8,max_draws=50)
+#' d <- bayes_teaching_data("ccd_multiresponse"); fy<-bayes_fit(bayes_rsm(d,"yield",c("coded_N","coded_P")),draws=120); fp<-bayes_fit(bayes_rsm(d,"protein",c("coded_N","coded_P")),draws=120); bayes_rsm_desirability(list(yield=fy,protein=fp),list(yield=list(type="maximize"),protein=list(type="target",target=12)),list(coded_N=c(-1.5,1.5),coded_P=c(-1.5,1.5)),grid_n=8,max_draws=20)
 #' # Example 2: give yield twice the weight
 #' bayes_rsm_desirability(list(yield=fy,protein=fp),list(yield=list(type="maximize"),protein=list(type="target",target=12)),list(coded_N=c(-1,1),coded_P=c(-1,1)),weights=c(yield=2,protein=1),grid_n=6,max_draws=30)
 #' # Example 3: minimize one response

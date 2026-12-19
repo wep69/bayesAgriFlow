@@ -3,7 +3,7 @@ title: "Bayesian CCD and Response-Surface Inference"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Bayesian CCD and response-surface inference}
+  %\VignetteIndexEntry{Bayesian CCD and Response-Surface Inference}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

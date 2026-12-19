@@ -1,0 +1,35 @@
+---
+title: "Primeira análise em blocos"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Primeira análise em blocos}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Como as cultivares foram distribuídas? Se cada bloco recebeu uma parcela sorteada para cada cultivar, use o DBC. Se houve duas etapas de sorteio, veja v05 antes de definir o modelo. Uma coluna chamada bloco, por si só, não comprova o delineamento.
+
+```{r}
+library(bayesAgriFlow)
+bayes_find("cultivar", "pt")
+d <- bayes_teaching_data("rcbd")
+with(d, table(block, cultivar))
+x <- bayes_rcbd(d, "yield", "cultivar", "block")
+g <- bayes_start(x, lang = "pt", quick = TRUE)
+g$guidance
+g$prior_summary
+g$pilot$seconds
+```
+
+Observe os extremos simulados. Se valores negativos forem impossíveis ou o limite superior for irreal, investigue a escala do prior e a família da resposta. A média e a dispersão observadas entram na calibração nativa. O piloto serve para medir o custo do código, sem sustentar conclusões. O tempo extrapolado pode superestimar o custo por incluir a preparação do ajuste.
+
+```{r}
+fit <- bayes_fit(x, engine = "native", prior = g$prior, draws = 4000, seed = 57)
+bayes_diagnose(fit)$summary
+check <- bayes_pp_check(fit)
+check$observed
+head(check$replicated)
+bayes_glossary("ROPE", "pt")
+```
+
+Após justificar o prior, examine os erros de Monte Carlo e compare as réplicas com a média e a dispersão observadas. Se o modelo reproduzir mal essas medidas, revise a estrutura antes dos contrastes de v04. Defina a ROPE em unidades de produção antes de interpretar as diferenças.

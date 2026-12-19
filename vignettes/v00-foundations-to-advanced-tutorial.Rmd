@@ -1,11 +1,11 @@
 ---
-title: "bayesAgriFlow: From Experimental Design Foundations to Unified Bayesian Analysis"
+title: "bayesAgriFlow | From Experimental Design Foundations to Unified Bayesian Analysis"
 author: "bayesAgriFlow Development Team"
 date: "`r format(Sys.Date())`"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{bayesAgriFlow: Foundations to Advanced Unified Bayesian Analysis}
+  %\VignetteIndexEntry{bayesAgriFlow | From Experimental Design Foundations to Unified Bayesian Analysis}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

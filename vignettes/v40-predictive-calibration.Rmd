@@ -1,0 +1,309 @@
+---
+title: "Predictive calibration and split conformal intervals"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Predictive calibration and split conformal intervals}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+# Purpose
+
+A posterior predictive interval can be internally coherent and still miss
+future observations more often than its nominal level promises. That gap
+between nominal and realized coverage is **predictive miscalibration**, and
+it is a property of the whole forecasting procedure — model, priors,
+approximation, and the population the new observations come from — not of
+the posterior alone. This vignette shows how to audit calibration with
+held-out data using `bayes_calibration()`, how to repair interval width
+with split conformal calibration using `bayes_conformal_calibrate()` and
+`bayes_conformal_predict()`, and how grouped (clustered) field data change
+both the audit and the guarantee.
+
+Everything below runs with the native engine or with simulated predictive
+draws. No optional backend is required, and every simulation has a known
+truth so the reader can check the diagnostics against reality rather than
+against another model.
+
+## 1. What calibration means, precisely
+
+For observation $i$ with predictive draws $y_i^{(1)}, \dots, y_i^{(S)}$ and
+realized value $y_i$, the **randomized rank** is
+
+$$
+r_i = \frac{1}{S + 1}
+\left(1 + \sum_{s=1}^{S} \mathbf{1}\{y_i^{(s)} < y_i\}
+      + U_i \sum_{s=1}^{S} \mathbf{1}\{y_i^{(s)} = y_i\}\right),
+\qquad U_i \sim \mathrm{Uniform}(0, 1).
+$$
+
+If the observation is exchangeable with the predictive draws — that is, if
+the predictive distribution is the distribution the observation actually
+came from — then $r_i$ is uniform on $(0, 1)$. Departures have shapes:
+
+- a **U shape** (too many ranks near 0 and 1) means the predictive
+  distribution is too narrow: overconfident forecasts;
+- a **hump in the middle** means it is too wide: underconfident forecasts;
+- a **slope** means systematic bias: observations fall mostly on one side.
+
+Interval coverage is the same statement at a chosen level: a central
+$100(1-\alpha)\%$ interval should contain about $100(1-\alpha)\%$ of new
+observations. Coverage without width is meaningless — infinitely wide
+intervals always cover — so the audit reports both.
+
+### Interpretation checklist
+
+- Calibration is about the *procedure on new data*, not about fit to the
+  training data.
+- Read the rank histogram shape before quoting any single coverage number.
+- Always report interval width next to coverage.
+
+## 2. A known-truth simulation
+
+We simulate grouped observations resembling plots within sites. Each group
+has a random effect; the forecaster below ignores the group effect and is
+therefore overconfident for a new group. Because the truth is known, the
+expected failure is known too.
+
+```{r}
+library(bayesAgriFlow)
+set.seed(14)
+n_cal <- 120L
+n_test <- 60L
+group <- rep(seq_len(n_cal + n_test), each = 3L)
+effect <- stats::rnorm(n_cal + n_test, sd = 0.5)
+y <- effect[group] + stats::rnorm(length(group), sd = sqrt(0.75))
+# Forecaster: correct marginal mean, but predictive sd 0.45 instead of 1.
+draws <- matrix(stats::rnorm(400 * length(y), sd = 0.45), nrow = 400)
+cal <- which(group <= n_cal)
+test <- which(group > n_cal)
+length(cal); length(test)
+```
+
+The calibration and test groups are disjoint. In an application, train the
+prediction model on a separate training set before generating either set
+of predictive draws; reusing training observations as calibration data
+makes every diagnostic in this vignette optimistic.
+
+## 3. Auditing held-out forecasts
+
+```{r}
+diagnostics <- bayes_calibration(draws[, test, drop = FALSE], y[test])
+diagnostics$intervals
+diagnostics$histogram
+```
+
+The 95% interval covers far less than 95% of test observations, and the
+rank histogram piles up at both ends: the classic U shape of an
+overconfident forecaster. Note that the *mean* forecast is unbiased here;
+calibration failure is about spread, not location, which is why checking
+only RMSE or bias would miss it.
+
+### Interpretation checklist
+
+- Under-coverage at several levels (50%, 80%, 95%) is stronger evidence
+  than under-coverage at one level.
+- With 180 test observations, the standard error of a 95% coverage
+  estimate is about $\sqrt{0.95 \times 0.05 / 180} \approx 1.6\%$ even
+  before accounting for within-group dependence; do not over-read small
+  deviations.
+
+## 4. What a calibrated forecaster looks like
+
+Repeat the audit with the correct predictive standard deviation. The ranks
+should be approximately uniform and coverage close to nominal at every
+level.
+
+```{r}
+set.seed(15)
+draws_ok <- matrix(stats::rnorm(400 * length(y), sd = 1), nrow = 400)
+ok <- bayes_calibration(draws_ok[, test, drop = FALSE], y[test])
+ok$intervals
+ok$histogram
+```
+
+The contrast between sections 3 and 4 is the working definition of the
+diagnostic: same observations, same means, different spread, visibly
+different ranks. If a real model's histogram looks like section 3, the
+model's predictive distribution is too narrow for the population being
+predicted, whatever its in-sample fit statistics say.
+
+## 5. Repairing width: split conformal calibration
+
+Split conformal prediction converts held-out errors into an interval with
+a finite-sample coverage guarantee under exchangeability. With predictive
+center $m_i$ (here the draw mean) and scale $s_i$ (here the draw SD), the
+nonconformity score is
+
+$$
+e_i = \frac{|y_i - m_i|}{s_i},
+$$
+
+and the interval for a new observation is $m \pm \hat{q}\, s$, where
+$\hat{q}$ is the $\lceil (n+1)(1-\alpha) \rceil / n$ empirical quantile of
+the calibration scores. The $n+1$ correction is what makes the guarantee
+finite-sample rather than asymptotic.
+
+```{r}
+fit <- bayes_conformal_calibrate(draws[, cal, drop = FALSE], y[cal],
+                                 level = 0.9)
+fit$threshold
+intervals <- bayes_conformal_predict(fit, draws[, test, drop = FALSE])
+covered <- y[test] >= intervals$lower & y[test] <= intervals$upper
+mean(covered)
+mean(intervals$upper - intervals$lower)
+```
+
+Individual calibration uses one score per row when `group = NULL`. Its
+usual coverage guarantee requires exchangeable rows. Spatial and temporal
+dependence can violate exchangeability, and neither approach guarantees
+coverage for every subgroup or under distribution shift. Small calibration
+samples may yield infinite bounds at the requested level: with $n$
+calibration scores, levels above $n/(n+1)$ cannot be certified, which is
+the method being honest rather than broken.
+
+### Interpretation checklist
+
+- Conformal calibration repairs *width*, not bias or a wrong mean model.
+- The guarantee is marginal over the calibration/test population, not
+  conditional on a treatment, site, or season.
+- Report the calibration size $n$; it bounds the levels you can certify.
+
+## 6. Grouped data: simultaneous coverage within a group
+
+Field data arrive in groups — plots in a site, plants in a plot, visits to
+a sensor. If the decision concerns a whole new group (for example, "will
+all plots in this new field stay above the stress threshold?"), row-wise
+calibration answers the wrong question. With `group` supplied, the score
+is the maximum standardized absolute error within each group, and the
+target becomes simultaneous coverage of the observations in one new
+exchangeable group.
+
+```{r}
+fit_g <- bayes_conformal_calibrate(draws[, cal, drop = FALSE], y[cal],
+                                   group = group[cal], level = 0.9)
+fit_g$threshold
+intervals_g <- bayes_conformal_predict(fit_g, draws[, test, drop = FALSE])
+covered_g <- y[test] >= intervals_g$lower & y[test] <= intervals_g$upper
+mean(tapply(covered_g, group[test], all))
+mean(intervals_g$upper - intervals_g$lower)
+```
+
+Grouped intervals are wider — they must cover the worst observation in the
+group, not a typical one. Group sizes and sampling schemes should be
+comparable between calibration and deployment; a calibration set of
+3-plot groups does not certify simultaneous coverage for 30-plot groups.
+
+## 7. From simulated draws to a fitted model
+
+The same audit applies to draws from a fitted `bayes_fit`. Here a native
+RCBD fit predicts its own training plots; in real work the predicted rows
+must be held out from fitting, ideally whole blocks or sites.
+
+```{r}
+d <- bayes_teaching_data("rcbd")
+des <- bayes_rcbd(d, "yield", "cultivar", "block")
+fit_native <- bayes_fit(des, engine = "native", draws = 1000, seed = 1)
+pred <- bayes_predict(fit_native, newdata = d, type = "predictive")
+bayes_calibration(pred$draws, d$yield)$intervals
+```
+
+In-sample predictive coverage is expected to look good and proves little;
+it is shown only to fix the interface. The honest version replaces `d`
+with a new trial, a new season, or at minimum held-out blocks, and uses
+`bayes_cv_folds()` / `bayes_cv()` (vignette v41) to generate the held-out
+draws systematically.
+
+## 8. Choosing levels, scales, and calibration size
+
+- **Level.** Certifying 95% needs at least 19 calibration scores in
+  principle and far more in practice; 90% is a common working level for
+  agronomic decisions, with 95% reserved for high-stakes thresholds.
+- **Scale.** `scale = "sd"` lets interval width follow the predictive SD,
+  which is right when some plots are genuinely harder to predict.
+  `scale = "constant"` is safer when the SD itself is untrustworthy.
+- **Calibration size.** The threshold is an order statistic; its sampling
+  variability shrinks like $1/\sqrt{n}$. A few hundred calibration rows
+  (or groups) is a practical floor for stable 90% intervals.
+
+```{r}
+fit_const <- bayes_conformal_calibrate(draws[, cal, drop = FALSE], y[cal],
+                                       level = 0.9, scale = "constant")
+fit_const$threshold
+```
+
+## 9. Common mistakes
+
+1. **Calibrating on training data.** Scores are too small, intervals too
+   narrow, and the guarantee void. Calibration rows must not have
+   influenced the predictive draws.
+2. **Splitting rows instead of groups.** Random row splits leak group
+   information; split by the unit that will be new at deployment
+   (site, field, season, genotype).
+3. **Reading coverage without width.** Any method can cover by widening.
+   Compare widths at equal realized coverage.
+4. **Expecting conditional coverage.** Marginal 90% can coexist with 70%
+   coverage in one treatment and 98% in another; audit strata explicitly
+   (vignette v42) when subgroup decisions matter.
+5. **Ignoring shift.** Conformal guarantees assume exchangeability with
+   the calibration population. A new region or an extreme season is a new
+   population until recalibrated (see sequential calibration, v41).
+
+## 10. Reporting checklist
+
+- [ ] Training, calibration, and test sets are disjoint at the deployment
+      unit (group/site/season), and sizes are reported.
+- [ ] Rank histogram shape and coverage at 50/80/95% are reported with
+      interval widths.
+- [ ] Conformal level, scale choice, grouping, and threshold are stated.
+- [ ] The population the guarantee refers to is named explicitly.
+- [ ] Subgroup coverage was checked where decisions are subgroup-specific.
+- [ ] Seeds and draw counts are recorded so the audit is reproducible.
+
+## 11. Function map and a complete audit script
+
+| Question | Function | Input that must be held out |
+|---|---|---|
+| Do intervals cover at nominal levels? | `bayes_calibration()` | test observations and their draws |
+| How wide must intervals become? | `bayes_conformal_calibrate()` | calibration scores |
+| What are the repaired intervals? | `bayes_conformal_predict()` | new predictive draws |
+| Must a whole group be covered? | grouped scores via `group =` | calibration groups |
+| Which stratum fails? | `bayes_calibration_strata()` (v42) | held-out draws by stratum |
+
+The complete audit, end to end, is short enough to keep in a project
+script and rerun whenever the model or the deployment population changes:
+
+```{r}
+audit <- function(draws_cal, y_cal, draws_test, y_test, level = 0.9) {
+  cal <- bayes_conformal_calibrate(draws_cal, y_cal, level = level)
+  iv <- bayes_conformal_predict(cal, draws_test)
+  c(threshold = cal$threshold,
+    coverage = mean(y_test >= iv$lower & y_test <= iv$upper),
+    mean_width = mean(iv$upper - iv$lower))
+}
+audit(draws[, cal, drop = FALSE], y[cal],
+      draws[, test, drop = FALSE], y[test])
+audit(draws_ok[, cal, drop = FALSE], y[cal],
+      draws_ok[, test, drop = FALSE], y[test])
+```
+
+The overconfident forecaster needs a threshold well above the nominal
+normal quantile; the calibrated one needs a threshold close to it. That
+single number — how much widening the data demanded — is a compact,
+reportable summary of miscalibration severity, and tracking it across
+seasons is an early-warning system for drift.
+
+## 12. Where to go next
+
+Vignette v41 covers simulation-based calibration of the computation itself
+and sequential (online) conformal calibration under drift. Vignette v42
+covers native-engine SBC and stratified calibration audits with
+cluster-bootstrap uncertainty. The grouped-score construction follows the
+split conformal framework; see the package references for the underlying
+literature on conformal prediction and forecast verification.

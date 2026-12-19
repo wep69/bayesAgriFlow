@@ -1,0 +1,15 @@
+test_that("SBC bins respect discrete ranks and simulation seed", {
+  s <- data.frame(rank=rep(0:4,20),draws=4)
+  z <- bayes_sbc_check(s,bins=3,simulations=500,seed=3)
+  expect_equal(z$bins$count,c(40,40,20))
+  expect_equal(z$bins$probability,c(.4,.4,.2))
+  expect_equal(z$p_value,1)
+  expect_equal(z,bayes_sbc_check(s,3,500,.95,3))
+  expect_error(bayes_sbc_check(data.frame(rank=6,draws=4)))
+  expect_error(bayes_sbc_check(transform(s,draws=seq_len(nrow(s)))))
+})
+test_that("SBC flags a gross rank discrepancy", {
+  z <- bayes_sbc_check(data.frame(rank=rep(0,100),draws=99),simulations=500)
+  expect_lt(z$p_value,.01)
+  expect_true(any(z$bins$count>z$bins$upper))
+})

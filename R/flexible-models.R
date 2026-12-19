@@ -341,6 +341,15 @@ bayes_pymc_info <- function() {
     return(list(available = FALSE, reticulate = FALSE, python = NA_character_,
                 pymc = FALSE, pymc_bart = FALSE, arviz = FALSE, numpy = FALSE))
   }
+  # Status checks must never provision a managed Python environment.
+  keys <- c("RETICULATE_AUTOCONFIGURE", "RETICULATE_USE_MANAGED_VENV")
+  old <- Sys.getenv(keys, unset = NA_character_)
+  on.exit({
+    missing <- is.na(old)
+    if (any(missing)) Sys.unsetenv(keys[missing])
+    if (any(!missing)) do.call(Sys.setenv, as.list(old[!missing]))
+  }, add = TRUE)
+  Sys.setenv(RETICULATE_AUTOCONFIGURE = "FALSE", RETICULATE_USE_MANAGED_VENV = "no")
   cfg <- tryCatch(reticulate::py_config(), error = function(e) NULL)
   mods <- function(x) tryCatch(reticulate::py_module_available(x), error = function(e) FALSE)
   ver <- function(x) {
@@ -378,7 +387,16 @@ bayes_pymc_info <- function() {
 bayes_setup_pymc <- function(install = FALSE, envname = "bayesAgriFlow-pymc",
                              python = NULL,
                              packages = c("pymc>=6", "pymc-bart>=0.12", "arviz>=1.1", "numpy")) {
-  if (!isTRUE(install)) return(bayes_pymc_info())
+  if (!isTRUE(install)) {
+    status <- bayes_pymc_info()
+    if (!status$reticulate)
+      message("Instale reticulate para verificar Python. / Install reticulate to inspect Python.")
+    else if (!status$available || !status$arviz || !status$numpy)
+      message("Confira o Python ativo e os pacotes ausentes. / Check active Python and missing packages. ",
+              "reticulate::use_virtualenv('", envname, "', required = TRUE) ",
+              "antes de iniciar Python / before starting Python.")
+    return(status)
+  }
   .baf_require("reticulate", "for explicit PyMC environment setup")
   envs <- tryCatch(reticulate::virtualenv_list(), error = function(e) character())
   if (!envname %in% envs) reticulate::virtualenv_create(envname, python = python)

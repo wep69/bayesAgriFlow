@@ -1,9 +1,9 @@
 ---
-title: "Advanced Experimental Designs: From Candidate Matrix to Bayesian Analysis"
+title: "Advanced Experimental Designs | From Candidate Matrix to Bayesian Analysis"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Advanced experimental designs: from candidate matrix to Bayesian analysis}
+  %\VignetteIndexEntry{Advanced Experimental Designs | From Candidate Matrix to Bayesian Analysis}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

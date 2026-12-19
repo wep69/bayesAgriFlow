@@ -141,15 +141,25 @@ cal2 <- bayes_rs_calibrate(c, "ground_biomass", "uav_biomass", group = "platform
 cal3 <- bayes_rs_calibrate(c, "ground_biomass", "uav_biomass", draws = 100, seed = 1)
 
 # 5. remote-sensing models: three examples
-des <- bayes_rs_model(z, "biomass", c("rs_ndvi", "canopy_height"), x_coord = "x", y_coord = "y", block = "block")
+des <- bayes_rs_model(z, "biomass", c("rs_ndvi", "canopy_height"),
+                      x_coord = "x", y_coord = "y", block = "block")
 des_simple <- bayes_rs_model(d, "biomass", "ndvi", spatial = FALSE)
 des_me <- bayes_rs_model(d, "biomass", "ndvi", predictor_sd = c(ndvi = "ndvi_se"), spatial = FALSE)
 
 # 6. multi-sensor fusion: three examples
 f <- bayes_teaching_data("sensor_fusion")
-fus <- bayes_rs_fusion(f, "biomass", list(uav = c("uav_ndvi", "height"), satellite = "sat_ndvi"), x_coord = "x", y_coord = "y")
-fus2 <- bayes_rs_fusion(f, "biomass", list(uav = "uav_ndvi", proximal = "soil_moisture"), spatial = FALSE)
-fus3 <- bayes_rs_fusion(f, "biomass", list(uav = "uav_ndvi", satellite = "sat_ndvi"), predictor_sd = c(uav_ndvi = "uav_ndvi_se", sat_ndvi = "sat_ndvi_se"), spatial = FALSE)
+fus <- bayes_rs_fusion(f, "biomass",
+                       list(uav = c("uav_ndvi", "height"),
+                            satellite = "sat_ndvi"),
+                       x_coord = "x", y_coord = "y")
+fus2 <- bayes_rs_fusion(f, "biomass",
+                        list(uav = "uav_ndvi", proximal = "soil_moisture"),
+                        spatial = FALSE)
+fus3 <- bayes_rs_fusion(f, "biomass",
+                        list(uav = "uav_ndvi", satellite = "sat_ndvi"),
+                        predictor_sd = c(uav_ndvi = "uav_ndvi_se",
+                                         sat_ndvi = "sat_ndvi_se"),
+                        spatial = FALSE)
 
 # 7. phenotyping wrapper: three examples
 ph <- bayes_rs_phenotype(d, "biomass", c("ndvi", "canopy_height"), x_coord = "x", y_coord = "y")

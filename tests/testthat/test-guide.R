@@ -1,0 +1,31 @@
+test_that("search and glossary accept both languages", {
+  expect_true("bayes_rcbd" %in% bayes_find("quero comparar cultivares")$fun)
+  expect_equal(bayes_find("tenho dose e resposta")$fun, "bayes_polynomial")
+  expect_equal(bayes_find("tenho contagens")$fun, "bayes_glmm")
+  expect_equal(bayes_glossary("priori")$term, "prior")
+  expect_equal(bayes_glossary("Rhat", "en")$term, "R-hat")
+  expect_error(bayes_find(" "), "Supply")
+  expect_true(nrow(bayes_start()$choices) > 1)
+})
+test_that("native pilot preserves the design and flags incomplete blocks", {
+  d <- bayes_teaching_data("rcbd")
+  x <- bayes_rcbd(d, "yield", "cultivar", "block")
+  a <- bayes_start(x, quick = TRUE)
+  b <- bayes_start(x, "en", explain = FALSE)
+  expect_equal(a$prior_summary, b$prior_summary)
+  expect_null(b$pilot)
+  expect_null(b$guidance)
+  expect_equal(a$pilot$draws, 100L)
+  expect_false(a$pilot$diagnostics$mcmc)
+  expect_error(bayes_start(bayes_rcbd(d[-1, ], "yield", "cultivar", "block")))
+  expect_error(bayes_start(x, quick = NA))
+})
+test_that("optional models stop at the plan", {
+  d <- bayes_factorial(bayes_teaching_data("factorial"), "yield",
+                       c("cultivar", "fertilizer"), "block")
+  expect_equal(bayes_start(d)$engine, "native")
+  x <- bayes_split_plot(bayes_teaching_data("split_plot"), "yield", "block",
+                        "irrigation", "cultivar", "whole_plot_id")
+  expect_equal(bayes_start(x)$engine, "brms")
+  expect_error(bayes_start(x, quick = TRUE), "nativo")
+})

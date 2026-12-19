@@ -1,11 +1,11 @@
 ---
-title: "Bayesian Mixed Models: Random Slopes, Nested Structures, and Crossed Effects"
+title: "Bayesian Mixed Models | Random Slopes, Nested Structures, and Crossed Effects"
 author: "bayesAgriFlow Development Team"
 date: "`r format(Sys.Date())`"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Bayesian Mixed Models, Random Slopes, and Hierarchies}
+  %\VignetteIndexEntry{Bayesian Mixed Models | Random Slopes, Nested Structures, and Crossed Effects}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

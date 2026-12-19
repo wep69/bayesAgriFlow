@@ -14,6 +14,10 @@
 #'   the native engine.
 #' @param sigma_scale Scale/rate parameter used for the inverse-gamma prior.
 #' @param brms_prior Optional explicit `brms` prior object or vector.
+#' @param native_center Optional fixed intercept prior mean for the native engine.
+#'   Defaults to the observed response mean.
+#' @param native_reference_sd Optional fixed positive reference scale for the
+#'   native residual-variance prior. Defaults to the observed response SD.
 #' @return A `bayes_prior` object.
 #' @export
 #' @examples
@@ -27,7 +31,7 @@
 bayes_prior <- function(strategy = c("regularizing", "skeptical", "weak", "custom"),
                         coefficient_scale = NULL, intercept_scale = NULL,
                         sigma_shape = 2, sigma_scale = 1,
-                        brms_prior = NULL) {
+                        brms_prior = NULL, native_center = NULL, native_reference_sd = NULL) {
   strategy <- match.arg(strategy)
   defaults <- switch(strategy,
     regularizing = c(coef = 2.5, int = 5),
@@ -40,13 +44,21 @@ bayes_prior <- function(strategy = c("regularizing", "skeptical", "weak", "custo
   vals <- c(coefficient_scale, intercept_scale, sigma_shape, sigma_scale)
   if (any(!is.finite(vals)) || any(vals <= 0)) .baf_stop("Prior scale parameters must be positive and finite.")
 
+  if (!is.null(native_center) && (!is.numeric(native_center) ||
+      length(native_center)!=1L || !is.finite(native_center)))
+    .baf_stop("native_center must be a finite scalar.")
+  if (!is.null(native_reference_sd) && (!is.numeric(native_reference_sd) ||
+      length(native_reference_sd)!=1L || !is.finite(native_reference_sd) ||
+      native_reference_sd<=0)) .baf_stop("native_reference_sd must be positive and finite.")
   out <- list(
     strategy = strategy,
     coefficient_scale = coefficient_scale,
     intercept_scale = intercept_scale,
     sigma_shape = sigma_shape,
     sigma_scale = sigma_scale,
-    brms_prior = brms_prior
+    brms_prior = brms_prior,
+    native_center = native_center,
+    native_reference_sd = native_reference_sd
   )
   class(out) <- "bayes_prior"
   out
@@ -105,7 +117,8 @@ bayes_prior_predictive <- function(design, prior = bayes_prior(), draws = 200,
   X <- .baf_model_matrix(f, design$data)
   y <- design$data[[design$response]]
   sy <- .baf_make_response_sd(y)
-  center <- mean(y, na.rm = TRUE)
+  center <- prior$native_center %||% mean(y, na.rm = TRUE)
+  ref_sd <- prior$native_reference_sd %||% sy
   p <- ncol(X)
   # Match the native conjugate model: beta | sigma^2 is Normal with
   # coefficient-scale multipliers expressed relative to residual sigma.
@@ -116,7 +129,7 @@ bayes_prior_predictive <- function(design, prior = bayes_prior(), draws = 200,
   sigma2 <- 1 / stats::rgamma(
     draws,
     shape = prior$sigma_shape,
-    rate = prior$sigma_scale * sy^2
+    rate = prior$sigma_scale * ref_sd^2
   )
   beta <- matrix(stats::rnorm(draws * p), nrow = draws, ncol = p)
   beta <- beta * (sqrt(sigma2) %o% scales)

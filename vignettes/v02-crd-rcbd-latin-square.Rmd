@@ -1,11 +1,11 @@
 ---
-title: "CRD, RCBD, and Latin Square: One Bayesian Design-Aware Workflow"
+title: "CRD, RCBD, and Latin Square | One Bayesian Design-Aware Workflow"
 author: "bayesAgriFlow Development Team"
 date: "`r format(Sys.Date())`"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{CRD, RCBD, and Latin Square}
+  %\VignetteIndexEntry{CRD, RCBD, and Latin Square | One Bayesian Design-Aware Workflow}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

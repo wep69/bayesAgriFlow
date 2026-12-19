@@ -48,11 +48,16 @@
 #' compatible brms-backed models. These are predictive-combination weights,
 #' not posterior model probabilities. Formal marginal-likelihood Bayesian model
 #' averaging is handled separately by [bayes_bma_weights()].
+#' Models must use the same response columns, row order, shared data columns,
+#' and trials/exposure definitions. Predictor sets can differ. Include stable
+#' observation IDs as shared columns when rows could otherwise be ambiguous.
+#' Verify response scale and likelihood support before comparing models.
 #'
 #' @param fits Named list of two or more compatible `bayes_fit` objects.
 #' @param method Weighting method: `"stacking"`, `"pseudobma+"`, or
 #'   `"pseudobma"`.
 #' @param cores Number of CPU cores passed to `loo::loo_model_weights()`.
+#' @param moment_match Request brms moment matching for problematic LOO observations.
 #' @param bb_n Number of Bayesian-bootstrap replicates for pseudo-BMA+.
 #' @param seed Seed used for pseudo-BMA+ Bayesian-bootstrap weighting.
 #' @return A `bayes_model_weights` object.
@@ -65,7 +70,7 @@
 #' # Example 3: plain pseudo-BMA without the Bayesian bootstrap
 #' if (FALSE) bayes_model_weights(list(m1 = fit1, m2 = fit2), method = "pseudobma", cores = 4)
 bayes_model_weights <- function(fits, method = c("stacking", "pseudobma+", "pseudobma"),
-                                cores = 1L, bb_n = 1000L, seed = 20260824) {
+                                cores = 1L, bb_n = 1000L, seed = 20260824, moment_match = FALSE) {
   fits <- .baf_named_fit_list(fits)
   if (length(fits) < 2L) .baf_stop("Supply at least two models.")
   method <- match.arg(method)
@@ -75,12 +80,13 @@ bayes_model_weights <- function(fits, method = c("stacking", "pseudobma+", "pseu
   }
   nobs <- vapply(fits, function(x) nrow(x$design$data), integer(1))
   if (length(unique(nobs)) != 1L) .baf_stop("Candidate models must describe the same number of observations.")
-  .baf_require("loo", "for predictive model weighting")
   cores <- as.integer(cores)
   if (!is.finite(cores) || cores < 1L) .baf_stop("'cores' must be a positive integer.")
   bb_n <- as.integer(bb_n)
   if (!is.finite(bb_n) || bb_n < 100L) .baf_stop("'bb_n' must be at least 100.")
-  loos <- lapply(fits, bayes_loo)
+   .baf_same_target(fits)
+  .baf_require("loo", "for predictive model weighting")
+  loos <- lapply(fits, bayes_loo, moment_match = moment_match)
   names(loos) <- names(fits)
   if (method == "stacking") {
     w <- loo::loo_model_weights(loos, method = "stacking", cores = cores)

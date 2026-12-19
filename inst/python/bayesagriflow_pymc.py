@@ -36,12 +36,15 @@ def fit_bart(X, y, family="gaussian", trees=50, alpha=0.95, beta=2.0,
             raise ValueError("PyMC-BART in bayesAgriFlow 0.4.0 supports gaussian and bernoulli families.")
         kwargs = dict(draws=int(draws), tune=int(tune), chains=int(chains),
                       cores=int(cores), blas_cores=int(blas_cores),
-                      random_seed=int(seed), progressbar=False,
-                      idata_kwargs={"log_likelihood": True})
+                      random_seed=int(seed), progressbar=False)
         if family == "gaussian":
             kwargs["nuts"] = {"target_accept": float(target_accept),
                               "max_treedepth": int(max_treedepth)}
         idata = pm.sample(**kwargs)
+        # PyMC >= 6 deprecates idata_kwargs={"log_likelihood": True};
+        # compute the log-likelihood group explicitly (needed by az.loo).
+        if hasattr(pm, "compute_log_likelihood"):
+            idata = pm.compute_log_likelihood(idata)
     scalar_draws = np.empty((0, 0), dtype=float)
     if scalar_names:
         cols = []
@@ -130,10 +133,11 @@ def diagnostics(pyfit):
 def loo_summary(pyfit):
     np, pm, pmb, az = _imports()
     z = az.loo(pyfit["idata"], pointwise=True)
+    # arviz >= 1.0 renamed elpd_loo -> elpd and p_loo -> p.
     return {
-        "elpd_loo": [float(z.elpd_loo)],
+        "elpd_loo": [float(getattr(z, "elpd_loo", z.elpd))],
         "se": [float(z.se)],
-        "p_loo": [float(z.p_loo)],
+        "p_loo": [float(getattr(z, "p_loo", z.p))],
         "n_samples": [int(z.n_samples)],
         "n_data_points": [int(z.n_data_points)],
         "warning": [bool(z.warning)],

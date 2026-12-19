@@ -1,0 +1,302 @@
+---
+title: "Native simulation-based calibration and stratified audits"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Native simulation-based calibration and stratified audits}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+# Purpose
+
+The native engine is the package's dependency-light Gaussian route: it
+samples directly from a conjugate posterior, so there is no MCMC error to
+diagnose — but there is still code, and code can be wrong.
+`bayes_sbc_native()` runs simulation-based calibration (SBC, vignette
+v41) against the native engine under a fixed prior, for the actual design
+being fitted. The second half of this vignette audits predictive
+calibration **by strata** — treatment, site, season — with
+`bayes_calibration_strata()`, because marginal coverage can hide a
+stratum where intervals systematically miss.
+
+Both halves use known-truth simulation and run without optional
+backends.
+
+## 1. Why the native prior needs a fixed route for SBC
+
+In ordinary use the native engine scales its prior using the response,
+which is convenient for analysis: the same prior strategy adapts to yield
+in tonnes per hectare or in grams per plant. For SBC that convenience is
+a problem. SBC requires simulating parameters from *the* prior and then
+fitting with *the same* prior; if the prior is a function of the
+simulated response, the pair (simulation, fit) no longer satisfies the
+SBC identity, and rank non-uniformity would confound a specification
+artifact with a computational error.
+
+The fixed route removes the ambiguity: `bayes_prior(native_center = ...,
+native_reference_sd = ...)` declares an intercept prior mean and a
+reference scale before any response is simulated. Design predictors,
+blocks, and treatment structure remain fixed at their observed values;
+only parameters and the response are redrawn each replication.
+
+### Interpretation checklist
+
+- A native SBC result is a claim about the fixed-prior computation, not
+  about the data-scaled prior used in routine fits.
+- If ranks fail under the fixed route, the engine code is suspect; if
+  they pass, routine use still needs predictive checks on real data.
+
+## 2. SBC for a dose-response regression
+
+```{r}
+library(bayesAgriFlow)
+d <- data.frame(dose = seq(-1, 1, length.out = 20), yield = rep(0, 20))
+prior <- bayes_prior(native_center = 0, native_reference_sd = 1)
+s <- bayes_sbc_native(bayes_regression(d, "yield", "dose"), prior,
+                      reps = 30, draws = 99, seed = 23)
+head(s)
+unique(s$parameter)
+```
+
+Each replication simulates coefficients from the fixed prior, simulates
+a response at the fixed doses, refits with the native engine, and ranks
+the true coefficient among 99 posterior draws. Thirty replications
+demonstrate the interface; they cannot detect subtle errors. Treat the
+replication count as a power decision: hundreds for a smoke test,
+thousands before claiming sensitive validation in a paper.
+
+## 3. Checking ranks parameter by parameter
+
+SBC is run per parameter. A correct intercept with a broken slope (for
+example, a coding error in the design matrix) is exactly the failure
+mode a pooled check would dilute.
+
+```{r}
+bayes_sbc_check(subset(s, parameter == "dose"),
+                simulations = 500, seed = 1)$bins
+bayes_sbc_check(subset(s, parameter == "dose"),
+                simulations = 500, seed = 1)$p_value
+```
+
+Read the bin shape with the p-value: U shape means the computed
+posterior is too narrow, a hump too wide, a slope biased. With 30
+replications the bins are coarse; the honest conclusion from this chunk
+is "no gross failure visible at this resolution", and the vignette says
+so rather than dressing it up as validation.
+
+### Interpretation checklist
+
+- Check every parameter that enters a reported contrast, not only the
+  intercept.
+- State replications and draws; a p-value without them is uninterpretable.
+- More replications narrow the reference bands; budget before running.
+
+## 4. SBC respects the experimental design
+
+The simulation keeps the design structure — blocks stay blocks, treatments
+stay assigned to the same plots — because the fit's claim is conditional
+on that structure. An RCBD example:
+
+```{r}
+rcbd <- bayes_teaching_data("rcbd")
+s_rcbd <- bayes_sbc_native(
+  bayes_rcbd(rcbd, "yield", "cultivar", "block"), prior,
+  reps = 30, draws = 99, seed = 7)
+unique(s_rcbd$parameter)
+bayes_sbc_check(subset(s_rcbd, parameter == "cultivarC2"),
+                simulations = 500, seed = 1)$p_value
+```
+
+This is the design-aware point of the package in miniature: calibration
+of the computation is checked under the randomization structure that
+generated the data, not under an imaginary completely randomized layout.
+The same applies to split-plot and factorial designs supported by the
+native engine; designs routed to brms/Stan need SBC through that backend
+instead, and the native result does not transfer.
+
+## 5. What native SBC cannot establish
+
+- **Model adequacy.** Uniform ranks under the assumed Gaussian model say
+  nothing about whether field errors are Gaussian, homoscedastic, or
+  independent across plots.
+- **Prior suitability.** The fixed prior is a testing device. Whether
+  the routine data-scaled prior is scientifically sensible is a separate
+  question (vignette v01).
+- **Other engines.** brms/CmdStan/RStan/PyMC routes have their own
+  computation and need their own diagnostics (R-hat, ESS, divergences,
+  and ideally SBC through the backend).
+- **Small-replication certainty.** Non-significance at low replication
+  counts is weak evidence, as section 3 notes.
+
+## 6. Stratified calibration: marginal coverage can lie
+
+Suppose 95% intervals cover 95% of held-out observations overall, but
+only 80% under the treatment a recommendation will actually use, and 99%
+under the control. The marginal number is correct and the decision is
+still misled. `bayes_calibration_strata()` reports coverage and width by
+stratum, with uncertainty from a bootstrap that respects clustering:
+independent sites are resampled globally, preserving the treatment
+observations within each selected site.
+
+```{r}
+set.seed(4)
+site <- rep(1:12, each = 4)
+treatment <- rep(c("A", "B"), length.out = length(site))
+y <- stats::rnorm(12)[site] + stats::rnorm(length(site))
+draws <- matrix(stats::rnorm(200 * length(site), sd = sqrt(2)), nrow = 200)
+a <- bayes_calibration_strata(draws, y, treatment, cluster = site,
+                              levels = c(0.8, 0.95), bootstrap = 200,
+                              seed = 1)
+a$summary
+```
+
+Here the predictive distribution matches the generating process
+(site effect variance 1 plus residual variance 1), so both strata should
+cover near nominal, with bootstrap intervals reflecting that only 12
+independent sites inform the estimate. Intervals are pointwise and
+conditional on the supplied forecasts; the calculation does not include
+refitting uncertainty, and sites must be independent for the cluster
+bootstrap interpretation. Few sites make intervals unstable — that
+instability is information, not a defect to smooth over.
+
+## 7. A stratum-specific failure, made visible
+
+Now make the forecaster overconfident only under treatment B, as happens
+when a new cultivar is more variable than the calibration population.
+
+```{r}
+set.seed(5)
+sd_pred <- ifelse(treatment == "B", 0.6, sqrt(2))
+draws_bad <- matrix(stats::rnorm(200 * length(site),
+                                 sd = rep(sd_pred, each = 200)),
+                    nrow = 200)
+b <- bayes_calibration_strata(draws_bad, y, treatment, cluster = site,
+                              levels = 0.95, bootstrap = 200, seed = 1)
+b$summary
+```
+
+Treatment B under-covers while A remains near nominal. A marginal audit
+(v40) would report an intermediate number and could pass a lax threshold;
+the stratified audit names the failing stratum, which is where a
+recalibration or a wider, treatment-specific interval must be applied.
+Conformal repair can then be stratified as well, at the cost of smaller
+calibration samples per stratum — the usual bias-variance trade of
+conditional guarantees.
+
+### Interpretation checklist
+
+- Define strata by the decisions to be made (treatment, region, season),
+  before looking at coverage, to avoid cherry-picking.
+- Compare widths at equal coverage across strata; a stratum can "pass"
+  only by being uselessly wide.
+- Bootstrap intervals that include nominal coverage with 12 sites are
+  weak evidence; collect more sites or accept the uncertainty openly.
+
+## 8. Putting the two halves together
+
+A defensible native-engine workflow is:
+
+1. **Computation:** `bayes_sbc_native()` under the fixed prior for the
+   exact design, enough replications for the claim being made, ranks
+   checked per parameter.
+2. **Prediction:** held-out draws from new blocks/sites/seasons audited
+   with `bayes_calibration()` (v40).
+3. **Equity across strata:** `bayes_calibration_strata()` for every
+   stratum a recommendation distinguishes, with cluster bootstrap at
+   the independent unit.
+4. **Repair:** split conformal calibration (v40), stratified if the
+   audit demands it and sample sizes allow; sequential adaptation (v41)
+   if deployment is a stream.
+
+```{r}
+# The audit objects compose: strata summary next to the marginal audit.
+bayes_calibration(draws_bad, y, levels = 0.95)$intervals
+b$summary
+```
+
+The marginal 95% coverage sits between the two strata, exactly the
+averaging that section 7 warns about.
+
+## 9. Common mistakes
+
+1. **Running native SBC with the data-scaled prior.** The fixed route
+   exists precisely to avoid confounding specification with computation.
+2. **Claiming validation from 30 replications.** State the resolution
+   the run actually had.
+3. **Transferring native SBC to Stan routes.** Different computation,
+   different diagnostics.
+4. **Stratifying after seeing failures.** Post-hoc strata inflate false
+   alarms and hide real ones; predeclare decision-relevant strata.
+5. **Ignoring clustering in the bootstrap.** Resampling rows when sites
+   are the independent unit understates uncertainty.
+6. **Treating bootstrap intervals as coverage guarantees.** They quantify
+   estimation uncertainty of realized coverage, conditional on the
+   forecasts supplied.
+
+## 10. Reporting checklist
+
+- [ ] Fixed prior (center and reference SD), design, replications, draws,
+      and seed are stated for native SBC.
+- [ ] Rank checks are reported per parameter with bin shapes.
+- [ ] Strata were predeclared by decision relevance; cluster unit and
+      number of independent clusters are stated.
+- [ ] Coverage and width are reported per stratum with bootstrap
+      uncertainty, next to the marginal audit.
+- [ ] Limitations are explicit: computation vs. model adequacy, native
+      vs. optional engines, refitting uncertainty excluded.
+
+## 11. Function map and a minimal validation script
+
+| Question | Function | Must be fixed in advance |
+|---|---|---|
+| Is native computation correct for this design? | `bayes_sbc_native()` | fixed prior, design, seed |
+| Are ranks uniform per parameter? | `bayes_sbc_check()` | bins/simulations |
+| Which stratum under-covers? | `bayes_calibration_strata()` | strata, cluster unit |
+| What is the marginal picture? | `bayes_calibration()` (v40) | held-out set |
+
+A minimal script that a project can rerun at each release:
+
+```{r}
+validate_native <- function(design, prior, reps = 100, seed = 1) {
+  s <- bayes_sbc_native(design, prior, reps = reps, draws = 99,
+                        seed = seed)
+  params <- unique(s$parameter)
+  p <- vapply(params, function(par) {
+    bayes_sbc_check(subset(s, parameter == par),
+                    simulations = 500, seed = seed)$p_value
+  }, numeric(1))
+  data.frame(parameter = params, p_value = p)
+}
+validate_native(bayes_regression(d, "yield", "dose"), prior, reps = 30)
+```
+
+Read the table as a screen, not a verdict: with several parameters,
+one small p-value is expected by chance, and with 30 replications only
+gross failures surface. The script's value is that it is cheap,
+seeded, and identical across releases, so a change in its output is a
+change in the computation — which is precisely what regression
+validation should detect.
+
+Keep the script with the analysis project, not with the package: designs,
+priors, and strata are study-specific, and the validation claim should
+travel with the study that makes it.
+
+When a stratum fails, the sequence matters: first confirm the failure is
+not estimation noise (bootstrap interval, number of clusters), then look
+for a scientific cause (new cultivar, sensor drift, season), and only
+then widen intervals for that stratum. Recalibration without diagnosis
+hides exactly the field signal the audit was built to find.
+
+## 12. Where to go next
+
+Vignette v40 covers held-out calibration and split conformal repair,
+including grouped scores. Vignette v41 covers SBC theory, a deliberately
+wrong posterior, and sequential conformal calibration under drift.
+Together with this vignette they form the package's calibration trilogy:
+computation, prediction, and strata.

@@ -3,7 +3,7 @@ title: "Projection Predictive Selection"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Projection predictive selection}
+  %\VignetteIndexEntry{Projection Predictive Selection}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

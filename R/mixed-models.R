@@ -356,6 +356,11 @@ bayes_loo <- function(fit, ...) {
 
 #' Compare brms-backed models by PSIS-LOO
 #'
+#' Models must use the same response columns, row order, shared data columns,
+#' and trials/exposure definitions. Predictor sets can differ. Include stable
+#' observation IDs as shared columns when rows could otherwise be ambiguous.
+#' Verify response scale and likelihood support before comparing models.
+#'
 #' @param ... Two or more `bayes_fit` objects.
 #' @return A `loo_compare` table.
 #' @export
@@ -376,6 +381,7 @@ bayes_compare_models <- function(...) {
   if (!all(ok)) .baf_stop("All models must be brms- or PyMC-backed bayes_fit objects.")
   engines <- unique(vapply(fits, `[[`, character(1), "engine"))
   if (length(engines) != 1L) .baf_stop("Cross-engine LOO comparison is not automated because pointwise likelihood definitions must be verified explicitly.")
+  .baf_same_target(fits)
   if (engines == "brms") {
     .baf_require("loo", "for model comparison")
     loos <- lapply(fits, bayes_loo)

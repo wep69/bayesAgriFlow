@@ -3,7 +3,7 @@ title: "Design Efficiency, Pseudoquadratic Surfaces, Assurance, and Augmentation
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Design efficiency, pseudoquadratic surfaces, assurance, and augmentation}
+  %\VignetteIndexEntry{Design Efficiency, Pseudoquadratic Surfaces, Assurance, and Augmentation}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

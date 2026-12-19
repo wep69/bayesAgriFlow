@@ -1,0 +1,35 @@
+---
+title: "Your first analysis with complete blocks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Your first analysis with complete blocks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+How were cultivars allocated? Choose an RCBD if one plot per cultivar was randomized in each block. For two stages of randomization, read v05 before choosing the model. A column named block alone cannot establish the design.
+
+```{r}
+library(bayesAgriFlow)
+bayes_find("cultivar", "en")
+d <- bayes_teaching_data("rcbd")
+with(d, table(block, cultivar))
+x <- bayes_rcbd(d, "yield", "cultivar", "block")
+g <- bayes_start(x, lang = "en", quick = TRUE)
+g$guidance
+g$prior_summary
+g$pilot$seconds
+```
+
+Inspect simulated extremes. Impossible negative values or implausible upper limits call for review of prior scale and response family. The native calibration uses observed location and spread. Pilot draws only test the workflow. The time projection includes setup overhead and may overestimate cost.
+
+```{r}
+fit <- bayes_fit(x, engine = "native", prior = g$prior, draws = 4000, seed = 57)
+bayes_diagnose(fit)$summary
+check <- bayes_pp_check(fit)
+check$observed
+head(check$replicated)
+bayes_glossary("ROPE", "en")
+```
+
+After justifying the prior, examine Monte Carlo errors and compare replicated means and standard deviations with observed values. Poor replication warrants model review before the contrasts in v04. Define the ROPE in production units before interpreting differences.

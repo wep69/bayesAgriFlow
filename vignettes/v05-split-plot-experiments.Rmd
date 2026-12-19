@@ -1,11 +1,11 @@
 ---
-title: "Bayesian Split-Plot Experiments: Experimental Units, Hierarchy, and Treatment Comparisons"
+title: "Bayesian Split-Plot Experiments | Experimental Units, Hierarchy, and Treatment Comparisons"
 author: "bayesAgriFlow Development Team"
 date: "`r format(Sys.Date())`"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Bayesian Split-Plot Experiments}
+  %\VignetteIndexEntry{Bayesian Split-Plot Experiments | Experimental Units, Hierarchy, and Treatment Comparisons}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

@@ -1,19 +1,21 @@
 TY  - JOUR
+ID  - Tendeiro2025
 AU  - Tendeiro, Jorge N.
 AU  - Hoekstra, Rink
 AU  - Wong, Tsz Keung
 AU  - Kiers, Henk A. L.
-TI  - Introduction to the Bayes factor: A Shiny/R app
+TI  - Introduction to the Bayes Factor: A Shiny/R App
 JO  - Teaching Statistics
 PY  - 2025
 VL  - 47
 IS  - 1
+DO  - 10.1111/test.12380
 SP  - 5
 EP  - 16
-DO  - 10.1111/test.12380
 ER  -
 
 TY  - JOUR
+ID  - vanDoorn2021
 AU  - van Doorn, Johnny
 AU  - van den Bergh, Don
 AU  - Böhm, Udo
@@ -34,27 +36,29 @@ AU  - Sarafoglou, Alexandra
 AU  - Stefan, Angelika
 AU  - Voelkel, Jan G.
 AU  - Wagenmakers, Eric-Jan
-TI  - The JASP guidelines for conducting and reporting a Bayesian analysis
+TI  - The JASP Guidelines for Conducting and Reporting a Bayesian Analysis
 JO  - Psychonomic Bulletin & Review
 PY  - 2021
 VL  - 28
+DO  - 10.3758/s13423-020-01798-5
 SP  - 813
 EP  - 826
-DO  - 10.3758/s13423-020-01798-5
 ER  -
 
 TY  - JOUR
+ID  - Kruschke2021
 AU  - Kruschke, John K.
 TI  - Bayesian Analysis Reporting Guidelines
 JO  - Nature Human Behaviour
 PY  - 2021
 VL  - 5
+DO  - 10.1038/s41562-021-01177-7
 SP  - 1282
 EP  - 1291
-DO  - 10.1038/s41562-021-01177-7
 ER  -
 
 TY  - JOUR
+ID  - Makowski2019
 AU  - Makowski, Dominique
 AU  - Ben-Shachar, Mattan S.
 AU  - Chen, S. H. Annabel
@@ -63,48 +67,52 @@ TI  - Indices of Effect Existence and Significance in the Bayesian Framework
 JO  - Frontiers in Psychology
 PY  - 2019
 VL  - 10
-SP  - 2767
 DO  - 10.3389/fpsyg.2019.02767
+SP  - 2767
 ER  -
 
 TY  - JOUR
+ID  - HeldOtt2018
 AU  - Held, Leonhard
 AU  - Ott, Manuela
 TI  - On p-Values and Bayes Factors
 JO  - Annual Review of Statistics and Its Application
 PY  - 2018
 VL  - 5
+DO  - 10.1146/annurev-statistics-031017-100307
 SP  - 393
 EP  - 419
-DO  - 10.1146/annurev-statistics-031017-100307
 ER  -
 
 TY  - JOUR
+ID  - Annis2017
 AU  - Annis, Jeffrey
 AU  - Miller, Brent J.
 AU  - Palmeri, Thomas J.
-TI  - Bayesian inference with Stan: A tutorial on adding custom distributions
+TI  - Bayesian Inference with Stan: A Tutorial on Adding Custom Distributions
 JO  - Behavior Research Methods
 PY  - 2017
 VL  - 49
+DO  - 10.3758/s13428-016-0746-9
 SP  - 863
 EP  - 886
-DO  - 10.3758/s13428-016-0746-9
 ER  -
 
 TY  - JOUR
+ID  - Buerkner2017
 AU  - Bürkner, Paul-Christian
 TI  - brms: An R Package for Bayesian Multilevel Models Using Stan
 JO  - Journal of Statistical Software
 PY  - 2017
 VL  - 80
 IS  - 1
+DO  - 10.18637/jss.v080.i01
 SP  - 1
 EP  - 28
-DO  - 10.18637/jss.v080.i01
 ER  -
 
 TY  - JOUR
+ID  - Gronau2020
 AU  - Gronau, Quentin F.
 AU  - Singmann, Henrik
 AU  - Wagenmakers, Eric-Jan
@@ -113,12 +121,13 @@ JO  - Journal of Statistical Software
 PY  - 2020
 VL  - 92
 IS  - 10
+DO  - 10.18637/jss.v092.i10
 SP  - 1
 EP  - 29
-DO  - 10.18637/jss.v092.i10
 ER  -
 
 TY  - BOOK
+ID  - PinheiroBates2000
 AU  - Pinheiro, José C.
 AU  - Bates, Douglas M.
 TI  - Mixed-Effects Models in S and S-PLUS
@@ -126,9 +135,11 @@ PY  - 2000
 PB  - Springer
 SN  - 978-0-387-98957-0
 DO  - 10.1007/b98882
+T2  - Statistics and Computing
 ER  -
 
 TY  - BOOK
+ID  - GelmanHill2007
 AU  - Gelman, Andrew
 AU  - Hill, Jennifer
 TI  - Data Analysis Using Regression and Multilevel/Hierarchical Models
@@ -136,9 +147,11 @@ PY  - 2007
 PB  - Cambridge University Press
 SN  - 978-0-521-68689-1
 DO  - 10.1017/CBO9780511790942
+T2  - Analytical Methods for Social Research
 ER  -
 
 TY  - JOUR
+ID  - Bolker2009
 AU  - Bolker, Benjamin M.
 AU  - Brooks, Mollie E.
 AU  - Clark, Connie J.
@@ -151,61 +164,79 @@ JO  - Trends in Ecology & Evolution
 PY  - 2009
 VL  - 24
 IS  - 3
+DO  - 10.1016/j.tree.2008.10.008
 SP  - 127
 EP  - 135
-DO  - 10.1016/j.tree.2008.10.008
 ER  -
 
 TY  - JOUR
+ID  - Pedersen2019
 AU  - Pedersen, Eric J.
 AU  - Miller, David L.
 AU  - Simpson, Gavin L.
 AU  - Ross, Noam
 TI  - Hierarchical Generalized Additive Models in Ecology: An Introduction with mgcv
 JO  - PeerJ
-VL  - 7
-SP  - e6876
 PY  - 2019
+VL  - 7
 DO  - 10.7717/peerj.6876
+SP  - e6876
 ER  -
 
 TY  - JOUR
+ID  - Rubin1981
 AU  - Rubin, Donald B.
 TI  - The Bayesian Bootstrap
 JO  - The Annals of Statistics
+PY  - 1981
 VL  - 9
 IS  - 1
+DO  - 10.1214/aos/1176345338
 SP  - 130
 EP  - 134
-PY  - 1981
-DO  - 10.1214/aos/1176345338
 ER  -
 
 TY  - JOUR
+ID  - Chipman2010
 AU  - Chipman, Hugh A.
 AU  - George, Edward I.
 AU  - McCulloch, Robert E.
 TI  - BART: Bayesian Additive Regression Trees
 JO  - The Annals of Applied Statistics
+PY  - 2010
 VL  - 4
 IS  - 1
+DO  - 10.1214/09-AOAS285
 SP  - 266
 EP  - 298
-PY  - 2010
-DO  - 10.1214/09-AOAS285
 ER  -
 
 TY  - JOUR
+ID  - AbrilPla2023
 AU  - Abril-Pla, Oriol
+AU  - Andreani, Virgile
+AU  - Carroll, Colin
+AU  - Dong, Larry
+AU  - Fonnesbeck, Christopher J.
+AU  - Kochurov, Maxim
+AU  - Kumar, Ravin
+AU  - Lao, Junpeng
+AU  - Luhmann, Christian C.
+AU  - Martin, Osvaldo A.
+AU  - Osthege, Michael
+AU  - Vieira, Ricardo
+AU  - Wiecki, Thomas
+AU  - Zinkov, Robert
 TI  - PyMC: A Modern, and Comprehensive Probabilistic Programming Framework in Python
 JO  - PeerJ Computer Science
-VL  - 9
-SP  - e1516
 PY  - 2023
+VL  - 9
 DO  - 10.7717/peerj-cs.1516
+SP  - e1516
 ER  -
 
 TY  - GEN
+ID  - Quiroga2022
 AU  - Quiroga, Miriana
 AU  - Garay, Pablo G.
 AU  - Alonso, Juan M.
@@ -213,6 +244,7 @@ AU  - Loyola, Juan Martin
 AU  - Martin, Osvaldo A.
 TI  - Bayesian Additive Regression Trees for Probabilistic Programming
 PY  - 2022
+PB  - arXiv
 DO  - 10.48550/arXiv.2206.03619
 ER  -
 
@@ -226,9 +258,9 @@ JO  - Journal of the Royal Statistical Society: Series C (Applied Statistics)
 PY  - 1998
 VL  - 47
 IS  - 3
+DO  - 10.1111/1467-9876.00113
 SP  - 299
 EP  - 350
-DO  - 10.1111/1467-9876.00113
 ER  -
 
 TY  - JOUR
@@ -236,12 +268,12 @@ ID  - Malosetti2013
 AU  - Malosetti, Marcos
 AU  - Ribaut, Jean-Marcel
 AU  - van Eeuwijk, Fred A.
-TI  - The statistical analysis of multi-environment data: modeling genotype-by-environment interaction and its genetic basis
+TI  - The Statistical Analysis of Multi-Environment Data: Modeling Genotype-by-Environment Interaction and Its Genetic Basis
 JO  - Frontiers in Physiology
 PY  - 2013
 VL  - 4
-SP  - 44
 DO  - 10.3389/fphys.2013.00044
+SP  - 44
 ER  -
 
 TY  - JOUR
@@ -252,9 +284,9 @@ JO  - The R Journal
 PY  - 2018
 VL  - 10
 IS  - 1
+DO  - 10.32614/RJ-2018-017
 SP  - 395
 EP  - 411
-DO  - 10.32614/RJ-2018-017
 ER  -
 
 TY  - BOOK
@@ -262,9 +294,9 @@ ID  - LittleRubin2019
 AU  - Little, Roderick J. A.
 AU  - Rubin, Donald B.
 TI  - Statistical Analysis with Missing Data
-ET  - 3
-PB  - Wiley
 PY  - 2019
+PB  - Wiley
+ET  - 3
 DO  - 10.1002/9781119482260
 ER  -
 
@@ -275,9 +307,9 @@ AU  - Ruppert, David
 AU  - Stefanski, Leonard A.
 AU  - Crainiceanu, Ciprian M.
 TI  - Measurement Error in Nonlinear Models: A Modern Perspective
-ET  - 2
-PB  - Chapman and Hall/CRC
 PY  - 2006
+PB  - Chapman and Hall/CRC
+ET  - 2
 SN  - 9781584886334
 ER  -
 
@@ -285,9 +317,9 @@ TY  - BOOK
 ID  - Agresti2010
 AU  - Agresti, Alan
 TI  - Analysis of Ordinal Categorical Data
-ET  - 2
-PB  - Wiley
 PY  - 2010
+PB  - Wiley
+ET  - 2
 DO  - 10.1002/9780470594001
 ER  -
 
@@ -296,12 +328,13 @@ ID  - McLachlanPeel2000
 AU  - McLachlan, Geoffrey
 AU  - Peel, David
 TI  - Finite Mixture Models
-PB  - Wiley
 PY  - 2000
+PB  - Wiley
 DO  - 10.1002/0471721182
 ER  -
 
 TY  - JOUR
+ID  - Hoeting1999
 AU  - Hoeting, Jennifer A.
 AU  - Madigan, David
 AU  - Raftery, Adrian E.
@@ -311,12 +344,13 @@ JO  - Statistical Science
 PY  - 1999
 VL  - 14
 IS  - 4
+DO  - 10.1214/ss/1009212519
 SP  - 382
 EP  - 417
-DO  - 10.1214/ss/1009212519
-ER  - 
+ER  -
 
 TY  - JOUR
+ID  - Yao2018
 AU  - Yao, Yuling
 AU  - Vehtari, Aki
 AU  - Simpson, Daniel
@@ -326,12 +360,13 @@ JO  - Bayesian Analysis
 PY  - 2018
 VL  - 13
 IS  - 3
+DO  - 10.1214/17-BA1091
 SP  - 917
 EP  - 1007
-DO  - 10.1214/17-BA1091
-ER  - 
+ER  -
 
 TY  - JOUR
+ID  - PiironenVehtari2017
 AU  - Piironen, Juho
 AU  - Vehtari, Aki
 TI  - Comparison of Bayesian Predictive Methods for Model Selection
@@ -339,12 +374,13 @@ JO  - Statistics and Computing
 PY  - 2017
 VL  - 27
 IS  - 3
+DO  - 10.1007/s11222-016-9649-y
 SP  - 711
 EP  - 735
-DO  - 10.1007/s11222-016-9649-y
-ER  - 
+ER  -
 
 TY  - JOUR
+ID  - Pavone2023
 AU  - Pavone, Federico
 AU  - Piironen, Juho
 AU  - Bürkner, Paul-Christian
@@ -354,12 +390,13 @@ JO  - Computational Statistics
 PY  - 2023
 VL  - 38
 IS  - 1
+DO  - 10.1007/s00180-022-01231-6
 SP  - 349
 EP  - 371
-DO  - 10.1007/s00180-022-01231-6
-ER  - 
+ER  -
 
 TY  - JOUR
+ID  - FrazierPowell2010
 AU  - Frazier, Peter I.
 AU  - Powell, Warren B.
 TI  - Paradoxes in Learning and the Marginal Value of Information
@@ -367,12 +404,13 @@ JO  - Decision Analysis
 PY  - 2010
 VL  - 7
 IS  - 4
+DO  - 10.1287/deca.1100.0190
 SP  - 378
 EP  - 403
-DO  - 10.1287/deca.1100.0190
-ER  - 
+ER  -
 
 TY  - JOUR
+ID  - Ades2004
 AU  - Ades, A. E.
 AU  - Lu, G.
 AU  - Claxton, K.
@@ -381,13 +419,13 @@ JO  - Medical Decision Making
 PY  - 2004
 VL  - 24
 IS  - 2
+DO  - 10.1177/0272989X04263162
 SP  - 207
 EP  - 227
-DO  - 10.1177/0272989X04263162
-ER  - 
-
+ER  -
 
 TY  - JOUR
+ID  - BrionesEncinia2002
 AU  - Briones-Encinia, Florencio
 AU  - Martínez-Garza, Ángel
 TI  - Eficiencia de algunos diseños experimentales en la estimación de una superficie de respuesta
@@ -400,6 +438,7 @@ EP  - 210
 ER  -
 
 TY  - JOUR
+ID  - BoxWilson1951
 AU  - Box, George E. P.
 AU  - Wilson, K. B.
 TI  - On the Experimental Attainment of Optimum Conditions
@@ -407,29 +446,30 @@ JO  - Journal of the Royal Statistical Society: Series B (Methodological)
 PY  - 1951
 VL  - 13
 IS  - 1
+DO  - 10.1111/j.2517-6161.1951.tb00067.x
 SP  - 1
 EP  - 38
-DO  - 10.1111/j.2517-6161.1951.tb00067.x
 ER  -
 
 TY  - JOUR
+ID  - Lenth2009
 AU  - Lenth, Russell V.
 TI  - Response-Surface Methods in R, Using rsm
 JO  - Journal of Statistical Software
 PY  - 2009
 VL  - 32
 IS  - 7
+DO  - 10.18637/jss.v032.i07
 SP  - 1
 EP  - 17
-DO  - 10.18637/jss.v032.i07
 ER  -
 
 TY  - BOOK
 ID  - cressie2011spatiotemporal
 AU  - Cressie, Noel
 AU  - Wikle, Christopher K.
-PY  - 2011
 TI  - Statistics for Spatio-Temporal Data
+PY  - 2011
 PB  - Wiley
 SN  - 9780471692744
 ER  -
@@ -439,35 +479,101 @@ ID  - lindgren2011spde
 AU  - Lindgren, Finn
 AU  - Rue, Håvard
 AU  - Lindström, Johan
-PY  - 2011
 TI  - An explicit link between Gaussian fields and Gaussian Markov random fields: the stochastic partial differential equation approach
 JO  - Journal of the Royal Statistical Society: Series B (Statistical Methodology)
+PY  - 2011
 VL  - 73
 IS  - 4
+DO  - 10.1111/j.1467-9868.2011.00777.x
 SP  - 423
 EP  - 498
-DO  - 10.1111/j.1467-9868.2011.00777.x
-ER  -
-TY  - JOUR
-AU  - Yang, Guijun
-AU  - Liu, Jiangang
-AU  - Zhao, Chunjiang
-TI  - Unmanned Aerial Vehicle Remote Sensing for Field-Based Crop Phenotyping: Current Status and Perspectives
-JO  - Frontiers in Plant Science
-VL  - 8
-SP  - 1111
-PY  - 2017
-DO  - 10.3389/fpls.2017.01111
 ER  -
 
 TY  - JOUR
+ID  - Yang2017UAV
+AU  - Yang, Guijun
+AU  - Liu, Jiangang
+AU  - Zhao, Chunjiang
+AU  - Li, Zhenhong
+AU  - Huang, Yanbo
+AU  - Yu, Haiyang
+AU  - Xu, Bo
+AU  - Yang, Xiaodong
+AU  - Zhu, Dongmei
+AU  - Zhang, Xiaoyan
+AU  - Zhang, Ruyang
+AU  - Feng, Haikuan
+AU  - Zhao, Xiaoqing
+AU  - Li, Zhenhai
+AU  - Li, Heli
+AU  - Yang, Hao
+TI  - Unmanned Aerial Vehicle Remote Sensing for Field-Based Crop Phenotyping: Current Status and Perspectives
+JO  - Frontiers in Plant Science
+PY  - 2017
+VL  - 8
+DO  - 10.3389/fpls.2017.01111
+SP  - 1111
+ER  -
+
+TY  - JOUR
+ID  - XueSu2017VI
 AU  - Xue, Jinru
 AU  - Su, Baofeng
 TI  - Significant Remote Sensing Vegetation Indices: A Review of Developments and Applications
 JO  - Journal of Sensors
+PY  - 2017
 VL  - 2017
+DO  - 10.1155/2017/1353691
 SP  - 1
 EP  - 17
-PY  - 2017
-DO  - 10.1155/2017/1353691
+ER  -
+
+TY  - GEN
+ID  - Gelman2020Workflow
+AU  - Gelman, Andrew
+AU  - Vehtari, Aki
+AU  - Simpson, Daniel
+AU  - Margossian, Charles C.
+AU  - Carpenter, Bob
+AU  - Yao, Yuling
+AU  - Kennedy, Lauren
+AU  - Gabry, Jonah
+AU  - Bürkner, Paul-Christian
+AU  - Modrák, Martin
+TI  - Bayesian Workflow
+PY  - 2020
+PB  - arXiv
+UR  - https://arxiv.org/abs/2011.01808
+ER  -
+
+TY  - JOUR
+ID  - Vehtari2021Rank
+AU  - Vehtari, Aki
+AU  - Gelman, Andrew
+AU  - Simpson, Daniel
+AU  - Carpenter, Bob
+AU  - Bürkner, Paul-Christian
+TI  - Rank-Normalization, Folding, and Localization: An Improved Rhat for Assessing Convergence of MCMC (with Discussion)
+JO  - Bayesian Analysis
+PY  - 2021
+VL  - 16
+IS  - 2
+DO  - 10.1214/20-BA1221
+SP  - 667
+EP  - 718
+ER  -
+
+TY  - JOUR
+ID  - RiutortMayol2023
+AU  - Riutort-Mayol, Gabriel
+AU  - Bürkner, Paul-Christian
+AU  - Andersen, Michael R.
+AU  - Solin, Arno
+AU  - Vehtari, Aki
+TI  - Practical Hilbert space approximate Bayesian Gaussian processes for probabilistic programming
+JO  - Statistics and Computing
+PY  - 2023
+VL  - 33
+DO  - 10.1007/s11222-022-10167-2
+SP  - 17
 ER  -

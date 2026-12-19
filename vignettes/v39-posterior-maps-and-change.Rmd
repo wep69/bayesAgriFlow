@@ -10,7 +10,8 @@ bibliography: references.bib
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = TRUE)
+library(bayesAgriFlow)
 ```
 
 # Purpose
@@ -241,7 +242,7 @@ Repeated remote-sensing acquisitions can be treated as a monitoring system. The 
 
 ```{r}
 sat <- bayes_teaching_data("satellite")
-des <- bayes_rs_model(sat, "biomass", c("ndvi","evi"), x_coord="x", y_coord="y", time="day", subject="location_id", temporal="ar1")
+des <- bayes_rs_model(sat, "biomass", c("ndvi","evi"), x_coord="x", y_coord="y", time="day", subject="plot_id", temporal="ar1")
 if (FALSE) {
   fit <- bayes_fit(des, engine="brms", compute=bayes_compute(backend="cmdstanr"))
   pred <- bayes_rs_predict(fit, monitoring_grid)

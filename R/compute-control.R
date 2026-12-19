@@ -111,9 +111,13 @@ bayes_compute_info <- function(compute = NULL) {
   if (is.null(compute)) compute <- bayes_compute()
   if (!inherits(compute, "bayes_compute")) .baf_stop("'compute' must be a bayes_compute object.")
   pkg_status <- function(p) {
-    ok <- requireNamespace(p, quietly = TRUE)
+    # Read the DESCRIPTION without loading the namespace: loading brms,
+    # rstan and reticulate just to report versions costs seconds.
+    version <- tryCatch(suppressWarnings(utils::packageDescription(p, fields = "Version")),
+                        error = function(e) NA_character_)
+    ok <- length(version) == 1L && !is.na(version)
     list(installed = ok,
-         version = if (ok) as.character(utils::packageVersion(p)) else NA_character_)
+         version = if (ok) as.character(version) else NA_character_)
   }
   cmdstan_version <- NA_character_
   cmdstan_path <- NA_character_

@@ -1,10 +1,54 @@
-# bayesAgriFlow 1.3.0
+# bayesAgriFlow 1.4.0
+
+Release with 156 exports, 26 S3 registrations and 45 vignettes. Version 1.4.0
+consolidates the 1.3.0.90xx development line: guided entry points, predictive
+calibration, simulation-based calibration, conformal and online calibration,
+batch calibration, publication-ready tables and visual exploration, on top of
+the 1.3.0 remote-sensing, 1.2.0 spatiotemporal and 1.1.0 advanced-design
+modules. See NEWS.md. Historical notes below describe the 1.3.0 baseline.
 
 `bayesAgriFlow` provides a unified, design-aware Bayesian workflow for agricultural and biological experiments. Version 1.3.0 preserves the frozen 1.2.0 line and adds **Remote-Sensing Bayesian Models** for analysis-ready UAV, satellite, proximal-sensor, and field-phenotyping workflows. The module reuses the established spatial, spatiotemporal, measurement-error, prediction, and decision layers rather than creating a separate image-analysis architecture.
 
+## Comece aqui | Start here
+
+Read the guides
+`start-pt` or `start-en` after building vignettes.
+
+```r
+library(bayesAgriFlow)
+bayes_start()
+bayes_find("quero comparar cultivares")
+d <- bayes_rcbd(bayes_teaching_data("rcbd"), "yield", "cultivar", "block")
+guide <- bayes_start(d, quick = TRUE)
+guide$guidance
+guide$prior_summary
+bayes_glossary("ROPE", lang = "en")
+```
+
+```mermaid
+flowchart TD
+    A["Randomization stages"] -->|Two| B["Split plots v05"]
+    A -->|One| C["Complete blocks?"]
+    C -->|Yes| D["RCBD v02"]
+    C -->|No| E["Check independence before CRD v02"]
+    D --> F["Check response family"]
+    E --> F
+    B --> F
+    F -->|Counts| G["GLMM v13"]
+    F -->|Gaussian| H["Review priors v01 and design-specific engine"]
+```
+
+| Randomization or outcome | Start | Continue |
+|---|---|---|
+| Independent plots or complete blocks | v02 | v04 contrasts |
+| Factorial or split plots | v03 or v05 | v10 hierarchy |
+| Quantitative dose | v08 | v09 economics |
+| Counts | v13 | v06 diagnostics |
+| Repeated maps | v33 | v39 change |
+
 ## Installation
 
-Download and install with all dependencies and the 40 vignettes rebuilt:
+To install the published GitHub branch with all optional dependencies and rebuild its vignettes, use the following command. Development features may differ.
 
 ```r
 remotes::install_github(
@@ -18,7 +62,7 @@ remotes::install_github(
 
 Documentation: <https://wep69.github.io/bayesAgriFlow/>
 
-Cheatsheets (PDF, outside the package installation): <https://wep69.github.io/cheatsheet/bayesAgriFlow_cheatsheets_1.3.0.pdf>
+Cheatsheet 1.4.0 (PDF, 10 pages, complete 156-function map): <https://github.com/wep69/bayesAgriFlow/blob/main/cheatsheet/bayesAgriFlow_cheatsheets_1.4.0.pdf> (also installed under `inst/cheatsheets/`)
 
 ## What 1.3.0 adds
 

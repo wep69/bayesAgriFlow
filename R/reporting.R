@@ -133,6 +133,17 @@ bayes_report <- function(fit, file = NULL, contrast_factor = NULL,
     paste0("- Strategy: ", fit$prior$strategy),
     paste0("- Coefficient scale: ", fit$prior$coefficient_scale),
     paste0("- Intercept scale: ", fit$prior$intercept_scale),
+    if (fit$engine == "native") {
+      prior <- .baf_native_prior_values(fit)
+      c(
+        if (prior$has_intercept) paste0("- Intercept prior center: ", prior$center,
+          if (prior$fixed_center) " (fixed)" else " (response mean)"),
+        paste0("- Reference SD: ", prior$reference_sd,
+          if (prior$fixed_reference) " (fixed)" else " (response SD)"),
+        paste0("- Residual variance inverse-gamma shape: ", prior$sigma_shape),
+        paste0("- Residual variance inverse-gamma scale: ", prior$sigma_scale)
+      )
+    },
     "",
     "## Posterior summary",
     "",

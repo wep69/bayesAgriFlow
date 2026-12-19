@@ -1,0 +1,16 @@
+test_that("calibration validates inputs and produces bounded ranks", {
+  d <- matrix(rep(1, 20), nrow=5)
+  a <- bayes_calibration(d,rep(1,4),seed=3,bins=4)
+  expect_equal(a,bayes_calibration(d,rep(1,4),seed=3,bins=4))
+  expect_true(all(a$observations$randomized_rank>=0 & a$observations$randomized_rank<=1))
+  expect_equal(a$observations$crps,rep(0,4))
+  expect_true(all(a$intervals$coverage==1 & a$intervals$width==0))
+  expect_equal(sum(a$histogram$count),4)
+  expect_error(bayes_calibration(d,1))
+  expect_error(bayes_calibration(d,rep(1,4),levels=1))
+})
+test_that("calibration handles a single observation", {
+  a <- bayes_calibration(matrix(c(0,1,2),ncol=1),1)
+  expect_equal(nrow(a$observations),1)
+  expect_equal(nrow(a$intervals),3)
+})

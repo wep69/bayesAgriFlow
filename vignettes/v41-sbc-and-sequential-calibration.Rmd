@@ -1,0 +1,301 @@
+---
+title: "SBC diagnostics and sequential calibration"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SBC diagnostics and sequential calibration}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+# Purpose
+
+Two different questions are often confused under the word "calibration".
+**Simulation-based calibration (SBC)** asks whether the computation is
+correct: if parameters are drawn from the prior, data from the likelihood,
+and posterior draws from the fitted model, the rank of the true parameter
+among the posterior draws must be discrete-uniform. **Sequential
+(online) conformal calibration** asks whether predictive intervals keep
+covering as new observations arrive over time, possibly under drift.
+This vignette treats both, with known-truth simulations throughout and
+no optional backend.
+
+SBC validates computation under the assumed model. It cannot validate
+that the model describes a field. Predictive calibration on held-out
+data (vignette v40) is the complementary check.
+
+## 1. The SBC identity
+
+One SBC replication is:
+
+1. draw $\theta^\ast \sim p(\theta)$ from the prior;
+2. draw $y \sim p(y \mid \theta^\ast)$ from the likelihood;
+3. draw $\theta^{(1)}, \dots, \theta^{(S)} \sim p(\theta \mid y)$ from
+   the posterior computation being tested;
+4. record the rank
+   $r = \sum_{s=1}^{S} \mathbf{1}\{\theta^{(s)} < \theta^\ast\}$.
+
+If step 3 samples from the true posterior, then $\theta^\ast$ is
+exchangeable with the posterior draws and $r$ is uniform on
+$\{0, 1, \dots, S\}$. Any systematic departure — U shape, hump, slope —
+is evidence that the computation does not target the stated posterior:
+a coding error, a wrong Jacobian, a sampler that has not converged, or
+a prior in the fit that differs from the prior in step 1.
+
+### Interpretation checklist
+
+- SBC tests the *pair* (prior, likelihood, computation) exactly as
+  specified; changing any of them changes the claim.
+- Uniform ranks are necessary, not sufficient: some errors preserve
+  ranks while distorting other quantities.
+- Correlated posterior draws (unthinned MCMC) break the reference
+  distribution; use effectively independent draws.
+
+## 2. A correct computation, checked
+
+The smallest useful example is a normal mean with known variance:
+$\theta \sim N(0, 1)$, $y \mid \theta \sim N(\theta, 1)$, so
+$\theta \mid y \sim N(y/2, 1/2)$ exactly.
+
+```{r}
+library(bayesAgriFlow)
+s <- bayes_sbc(function() {
+  theta <- stats::rnorm(1)
+  list(truth = theta, data = stats::rnorm(1, theta))
+}, function(y) stats::rnorm(200, y / 2, sqrt(0.5)), reps = 300, seed = 25)
+head(s)
+check <- bayes_sbc_check(s, simulations = 1000, seed = 1)
+check$bins
+check$p_value
+```
+
+The bins fluctuate around their expectation and the p-value is
+unremarkable. `bayes_sbc_check()` compares the binned ranks with the
+distribution of bin counts under discrete uniformity, simulated at the
+same replication count, so the reference already includes the Monte
+Carlo noise of a finite SBC run. With 300 replications, only fairly
+gross computational errors are detectable; sensitive diagnostics need
+thousands of replications and a budget decision made before looking.
+
+## 3. A wrong computation, caught
+
+Now corrupt the posterior: center it at $y$ instead of $y/2$ and make it
+far too narrow. The ranks should pile up at the extremes.
+
+```{r}
+bad <- bayes_sbc(function() {
+  theta <- stats::rnorm(1)
+  list(truth = theta, data = stats::rnorm(1, theta))
+}, function(y) stats::rnorm(200, y, 0.1), reps = 300, seed = 25)
+bad_check <- bayes_sbc_check(bad, simulations = 1000, seed = 1)
+bad_check$bins
+bad_check$p_value
+```
+
+The contrast between sections 2 and 3 is the point of the method: the
+same simulator, the same data-generating process, and a posterior that
+is wrong in a way no single fit would reveal, because any one posterior
+looks plausible in isolation. SBC is a test of the procedure over the
+prior, which is exactly the level at which software errors live.
+
+### Interpretation checklist
+
+- A U shape means the computed posterior is too narrow (or the prior
+  used in fitting is narrower than the prior simulated from).
+- A hump means too wide; a slope means biased location.
+- Investigate the shape, not only the p-value: different bugs have
+  different signatures.
+
+## 4. Designing an SBC run for a real model
+
+For package models, `bayes_sbc_native()` automates the loop for the
+native Gaussian engine (vignette v42). For a custom simulator with
+`bayes_sbc()`, keep these rules:
+
+- **Simulate from the prior you fit with**, including every
+  hyperparameter and every data-dependent scaling. If the fitting prior
+  is scaled by the response, the simulation must reproduce that scaling
+  or use the fixed-prior route; otherwise SBC correctly reports a
+  mismatch that is really a specification difference.
+- **Fix the design.** Covariates, blocks, and plot layout stay at their
+  observed values; only parameters and responses are simulated. This
+  matches the conditional claim the fit makes.
+- **Choose replications by the error size you must detect.** Detecting a
+  5% coverage distortion at 95% needs on the order of a thousand
+  replications; 100 replications only catch gross failures.
+- **Record the seed and draw count.** Ranks depend on $S$; comparisons
+  across runs need the same $S$ or an explicit normalization.
+
+```{r}
+# Rank uniformity is about the whole distribution, not the mean rank.
+c(mean_rank = mean(s$rank), expected = 100,
+  sd_rank = stats::sd(s$rank), expected_sd = sqrt(200 * 202 / 12))
+```
+
+## 5. From computation to prediction: sequential intervals
+
+Deployment is sequential: forecasts are issued, outcomes arrive, and the
+next forecast should learn from the miss. `bayes_conformal_online()`
+maintains a conformal state over a rolling window of recent scores and
+optionally adapts the target level after each observation. At each step
+the interval uses only previously observed scores; forecast draws must
+exist before the corresponding outcome is observed, or the procedure is
+leaking the future into its own evaluation.
+
+```{r}
+set.seed(12)
+initial <- matrix(stats::rnorm(200 * 60), nrow = 200)
+cal <- bayes_conformal_calibrate(initial, stats::rnorm(60))
+n <- 100
+d <- matrix(stats::rnorm(200 * n), nrow = 200)
+y <- stats::rnorm(n, mean = ifelse(seq_len(n) > 50, 1, 0))
+fixed <- bayes_conformal_online(cal, d, y, seq_len(n), window = 50,
+                                gamma = 0)
+adaptive <- bayes_conformal_online(cal, d, y, seq_len(n), window = 50,
+                                   gamma = 0.02)
+mean(fixed$covered)
+mean(adaptive$covered)
+```
+
+The outcome mean shifts by one unit halfway through — a stand-in for a
+season change, a sensor recalibration, or a new cultivar. The fixed
+state keeps certifying the old population and under-covers after the
+shift; the adaptive state widens after misses and recovers coverage at
+the price of wider intervals.
+
+## 6. Reading the adaptation
+
+Coverage averaged over the whole horizon hides the dynamics. Split by
+period and inspect width as well as coverage.
+
+```{r}
+period <- rep(c("before shift", "after shift"), each = 50)
+tapply(fixed$covered, period, mean)
+tapply(adaptive$covered, period, mean)
+tapply(adaptive$upper - adaptive$lower, period, mean)
+```
+
+The adaptation parameter `gamma` controls how aggressively the target
+state moves after each observed error. Larger values track drift faster
+but make interval width volatile and can chase noise in stable periods.
+The rolling `window` controls how much history the score quantile
+remembers; short windows adapt to drift but estimate the quantile from
+few scores. Neither procedure guarantees coverage at each time under
+arbitrary distribution shift, and infinite or empty intervals are
+possible when the state is pushed to extremes — treat those as alarms,
+not as output to report.
+
+### Interpretation checklist
+
+- Report coverage before and after known regime changes separately.
+- Adaptation buys coverage with width; quote both.
+- Tune `gamma` and `window` on a validation stream, not on the stream
+  being certified.
+
+## 7. Grouped and spatial streams
+
+Sequential calibration assumes the stream order is the deployment order.
+For spatial monitoring, "time" may be visit number and the unit a sensor
+or plot; scores from the same unit are dependent, so effective
+calibration size is smaller than the row count suggests. Prefer
+calibrating on whole units (vignette v40, grouped scores) and monitoring
+coverage per unit, and be explicit that the guarantee is over the stream
+as sampled, not over a new region.
+
+```{r}
+# Coverage by unit exposes a single failing sensor that the average hides.
+unit <- rep(1:10, each = 10)
+tapply(adaptive$covered, unit, mean)
+```
+
+## 8. Cross-validation as the offline counterpart
+
+Before deployment, held-out predictive draws usually come from
+cross-validation. `bayes_cv_folds()` builds folds that respect groups
+or time order, and `bayes_cv()` scores any predictor that returns draws,
+so calibration audits can be run on genuinely held-out predictions.
+
+```{r}
+set.seed(3)
+d_cv <- data.frame(y = stats::rnorm(48), block = rep(1:8, each = 6))
+folds <- bayes_cv_folds(d_cv, group = "block")
+out <- bayes_cv(d_cv, "y", folds, function(train, test) {
+  matrix(stats::rnorm(200 * nrow(test), mean(train$y), stats::sd(train$y)),
+         ncol = nrow(test))
+}, seed = 1)
+out$pooled
+```
+
+The predictor here is deliberately trivial; in practice it wraps a
+`bayes_fit()` on the training folds. The protocol — folds defined by the
+deployment unit, draws only from training data — is what makes the
+resulting calibration audit honest.
+
+## 9. Common mistakes
+
+1. **Simulating from a different prior than the fit uses.** SBC then
+   "fails" correctly but for a specification reason; align the priors
+   first, especially data-scaled native priors (v42).
+2. **Too few replications.** A non-significant p-value at 100
+   replications is absence of evidence, not evidence of correctness.
+3. **Thinning ignored.** Correlated MCMC draws distort ranks; thin or
+   use independent draws per replication.
+4. **Adapting on the evaluation stream.** Tuning `gamma`/`window` on the
+   same stream used to claim coverage invalidates the claim.
+5. **Averaging over a shift.** Horizon-average coverage can look nominal
+   while every post-shift interval misses.
+
+## 10. Reporting checklist
+
+- [ ] Prior, likelihood, design held fixed, replications, draws per
+      replication, and seed are stated for SBC.
+- [ ] Rank histogram shape is shown, not only a p-value.
+- [ ] Sequential procedure states window, gamma, initial calibration
+      size, and that intervals use only past scores.
+- [ ] Coverage and width are reported by period/regime and, where
+      relevant, by unit.
+- [ ] Claims distinguish computational correctness (SBC) from predictive
+      performance on new data (v40).
+
+## 11. Function map and choosing replication counts
+
+| Question | Function | Key choice |
+|---|---|---|
+| Is the computation correct? | `bayes_sbc()` + `bayes_sbc_check()` | replications, draws per replication |
+| Is the native engine correct for this design? | `bayes_sbc_native()` (v42) | fixed prior, design |
+| Do intervals keep covering over time? | `bayes_conformal_online()` | window, gamma |
+| Where do held-out draws come from offline? | `bayes_cv_folds()` + `bayes_cv()` | fold unit (group/time) |
+
+Replication count is a power calculation. The standard error of an
+empirical coverage estimate $\hat{p}$ from $R$ independent replications
+is $\sqrt{p(1-p)/R}$; at $p = 0.95$:
+
+```{r}
+R <- c(100, 300, 1000, 3000)
+data.frame(replications = R,
+           se_coverage_95 = sqrt(0.95 * 0.05 / R))
+```
+
+One hundred replications cannot distinguish 95% from 90% coverage;
+a thousand can, barely. The same arithmetic governs sequential
+calibration windows: a window of 50 scores estimates a 90% quantile
+from its five largest values, so width will jump as scores enter and
+leave. Choose both numbers from the decision at stake, and write them
+down before running — a calibration claim is only as strong as the
+resolution it was measured at.
+
+The same resolution logic applies to the online window: report it, and
+interpret week-to-week width changes against the noise a window of that
+size must produce even when nothing in the field has changed.
+
+## 12. Where to go next
+
+Vignette v40 covers held-out calibration and split conformal intervals,
+including grouped scores. Vignette v42 applies SBC to the native engine
+with its fixed-prior route and audits calibration by strata with
+cluster-bootstrap uncertainty.

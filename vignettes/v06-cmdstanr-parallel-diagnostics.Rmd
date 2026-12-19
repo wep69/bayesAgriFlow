@@ -5,7 +5,7 @@ date: "`r format(Sys.Date())`"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{CmdStanR, Parallel Computing, and Diagnostics}
+  %\VignetteIndexEntry{CmdStanR, Parallel Computing, Reproducibility, and MCMC Diagnostics}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

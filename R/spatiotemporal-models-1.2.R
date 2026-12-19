@@ -25,11 +25,20 @@
 #' @param ar_order Autoregressive order. Version 1.2.0 validates order 1.
 #' @return A `bayes_design` of type `spatiotemporal`.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: basic design specification with treatment and subject roles
 #' d <- bayes_teaching_data("spatiotemporal")
-#' bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, subject = "plot_id")
-#' bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment, temporal = "factor")
-#' bayes_plan(bayes_spatiotemporal(d, "yield", "x", "y", "day", temporal = "linear"))
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' des
+#' # Example 2: realistic Matérn spatial covariance with AR(1) time
+#' des2 <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                              subject = "plot_id", spatial_cov = "matern32",
+#'                              temporal = "ar1")
+#' bayes_plan(des2)
+#' # Example 3: diagnostic coverage audit before any fit
+#' bayes_st_monitor(des)
 bayes_spatiotemporal <- function(data, response, x_coord, y_coord, time,
                                  fixed = NULL, subject = NULL, block = NULL,
                                  group = NULL,
@@ -84,11 +93,22 @@ bayes_spatiotemporal <- function(data, response, x_coord, y_coord, time,
 #' @param time_scale Positive time-step scaling.
 #' @return A positive semidefinite covariance matrix up to numerical precision.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: separable covariance for a spatiotemporal design
 #' d <- bayes_teaching_data("spatiotemporal")
-#' S <- bayes_st_covariance(d, "x", "y", "day", spatial_range = 2, temporal_rho = .7)
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' S <- bayes_st_covariance(des, spatial_range = 2, temporal_rho = 0.7)
 #' dim(S)
-#' range(diag(bayes_st_covariance(d, "x", "y", "day", 1.5, .4, nugget = .2)))
+#' # Example 2: same quantity from the raw table, Matérn kernel
+#' S2 <- bayes_st_covariance(d, "x", "y", "day", spatial_range = 1.5,
+#'                           temporal_rho = 0.5, kernel = "matern32")
+#' range(S2)
+#' # Example 3: edge case, no temporal correlation and a nugget
+#' S3 <- bayes_st_covariance(d, "x", "y", "day", temporal_rho = 0,
+#'                           nugget = 0.1)
+#' diag(S3)[1:3]
 bayes_st_covariance <- function(data, x_coord = NULL, y_coord = NULL, time = NULL,
                                 spatial_range = 1, temporal_rho = 0.5,
                                 spatial_sd = 1, nugget = 0,
@@ -121,11 +141,22 @@ bayes_st_covariance <- function(data, x_coord = NULL, y_coord = NULL, time = NUL
 #' @param level Credible interval mass.
 #' @return A data frame of GP and AR parameters available in the posterior.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: design first; parameters exist only after a brms/Stan fit
 #' d <- bayes_teaching_data("spatiotemporal")
-#' bayes_plan(bayes_spatiotemporal(d, "yield", "x", "y", "day", subject="plot_id"))
-#' if (FALSE) bayes_st_parameters(st_fit)
-#' if (FALSE) bayes_st_parameters(st_fit, level = .90)
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' bayes_plan(des)
+#' # Example 2: guarded fit and GP/AR parameter summary
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   fit <- bayes_fit(des, engine = "brms")
+#'   bayes_st_parameters(fit)
+#' }
+#' # Example 3: narrower credible level for the same summary
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   bayes_st_parameters(fit, level = 0.90)
+#' }
 bayes_st_parameters <- function(fit, level = 0.95) {
   if (!inherits(fit, "bayes_fit") || fit$engine != "brms" || fit$design$type != "spatiotemporal") .baf_stop("'fit' must be a brms-backed spatiotemporal bayes_fit.")
   dr <- .baf_parameter_draws(fit)
@@ -142,11 +173,23 @@ bayes_st_parameters <- function(fit, level = 0.95) {
 #' @param ndraws Optional retained posterior draws.
 #' @return The standard `bayes_predict()` result.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: prediction grid from the last observed day
 #' d <- bayes_teaching_data("spatiotemporal")
-#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", subject="plot_id")
-#' if (FALSE) bayes_st_predict(st_fit, d[1:6,])
-#' if (FALSE) bayes_st_predict(st_fit, d[1:6,], type="predictive", ndraws=500)
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' grid <- d[d$day == max(d$day), ]
+#' nrow(grid)
+#' # Example 2: guarded posterior mean prediction on that grid
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   fit <- bayes_fit(des, engine = "brms")
+#'   head(bayes_st_predict(fit, grid)$summary)
+#' }
+#' # Example 3: predictive draws are wider than mean draws by construction
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   head(bayes_st_predict(fit, grid, type = "predictive")$summary)
+#' }
 bayes_st_predict <- function(fit, newdata = NULL, type = c("mean","predictive"), level = 0.95, ndraws = NULL) {
   if (!inherits(fit,"bayes_fit") || fit$design$type != "spatiotemporal") .baf_stop("'fit' must be a fitted spatiotemporal bayes_fit.")
   bayes_predict(fit, newdata = newdata, type = match.arg(type), level = level, ndraws = ndraws)
@@ -160,11 +203,25 @@ bayes_st_predict <- function(fit, newdata = NULL, type = c("mean","predictive"),
 #' @param ndraws Optional retained posterior draws.
 #' @return A posterior mean forecast result.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: build a future grid one week after the last visit
 #' d <- bayes_teaching_data("spatiotemporal")
-#' if (FALSE) bayes_st_forecast(st_fit, transform(d[1:4,], day=max(d$day)+7))
-#' if (FALSE) bayes_st_forecast(st_fit, d[1:4,], allow_interpolation=TRUE)
-#' if (FALSE) bayes_st_forecast(st_fit, transform(d[1:4,], day=max(d$day)+14), ndraws=500)
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' future <- d[d$day == max(d$day), ]
+#' future$day <- future$day + 7
+#' range(future$day)
+#' # Example 2: guarded forecast at the future times
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   fit <- bayes_fit(des, engine = "brms")
+#'   head(bayes_st_forecast(fit, future)$summary)
+#' }
+#' # Example 3: interpolation inside the observed window must be explicit
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   mid <- d[d$day == sort(unique(d$day))[3], ]
+#'   head(bayes_st_forecast(fit, mid, allow_interpolation = TRUE)$summary)
+#' }
 bayes_st_forecast <- function(fit, newdata, allow_interpolation = FALSE, level = 0.95, ndraws = NULL) {
   if (!inherits(fit,"bayes_fit") || fit$design$type != "spatiotemporal") .baf_stop("'fit' must be a fitted spatiotemporal bayes_fit.")
   if (!is.data.frame(newdata)) .baf_stop("'newdata' must be a data frame.")
@@ -182,11 +239,22 @@ bayes_st_forecast <- function(fit, newdata, allow_interpolation = FALSE, level =
 #' @param ndraws Optional retained posterior draws.
 #' @return A data frame with prediction rows and exceedance probabilities.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: choose a scientifically meaningful threshold first
 #' d <- bayes_teaching_data("spatiotemporal")
-#' if (FALSE) head(bayes_st_exceedance(st_fit, threshold=6))
-#' if (FALSE) head(bayes_st_exceedance(st_fit, threshold=4, direction="below"))
-#' if (FALSE) bayes_st_exceedance(st_fit, threshold=5, newdata=d[1:10,], ndraws=500)
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' stats::quantile(d$yield, c(0.5, 0.75))
+#' # Example 2: guarded probability of exceeding that threshold
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   fit <- bayes_fit(des, engine = "brms")
+#'   head(bayes_st_exceedance(fit, threshold = 6))
+#' }
+#' # Example 3: the complementary direction, for stress mapping
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   head(bayes_st_exceedance(fit, threshold = 4, direction = "below"))
+#' }
 bayes_st_exceedance <- function(fit, threshold, newdata = NULL, direction = c("above","below"), ndraws = NULL) {
   direction <- match.arg(direction)
   if (!is.finite(threshold)) .baf_stop("'threshold' must be finite.")
@@ -204,11 +272,22 @@ bayes_st_exceedance <- function(fit, threshold, newdata = NULL, direction = c("a
 #' @param ndraws Optional retained posterior draws.
 #' @return A data frame containing posterior mean change, credible limits, and probability of change exceeding the threshold.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: matched locations between the first and last visits
 #' d <- bayes_teaching_data("spatiotemporal")
-#' if (FALSE) bayes_st_change(st_fit, d, min(d$day), max(d$day))
-#' if (FALSE) bayes_st_change(st_fit, d, min(d$day), max(d$day), threshold=.5)
-#' if (FALSE) bayes_st_change(st_fit, d, min(d$day), max(d$day), pair_by=c("x","y"), ndraws=500)
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' sort(unique(d$day))
+#' # Example 2: guarded posterior change between those visits
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   fit <- bayes_fit(des, engine = "brms")
+#'   head(bayes_st_change(fit, d, min(d$day), max(d$day)))
+#' }
+#' # Example 3: require a practically relevant gain, not any positive change
+#' if (requireNamespace("brms", quietly = TRUE)) {
+#'   head(bayes_st_change(fit, d, min(d$day), max(d$day), threshold = 0.5))
+#' }
 bayes_st_change <- function(fit, newdata, baseline_time, comparison_time, pair_by = NULL, threshold = 0, ndraws = NULL) {
   if (!inherits(fit,"bayes_fit") || fit$design$type != "spatiotemporal") .baf_stop("'fit' must be a fitted spatiotemporal bayes_fit.")
   if (!is.data.frame(newdata)) .baf_stop("'newdata' must be a data frame.")
@@ -234,11 +313,19 @@ bayes_st_change <- function(fit, newdata, baseline_time, comparison_time, pair_b
 #' @param x_coord,y_coord,time,subject Roles used when raw data are supplied.
 #' @return A list of coverage diagnostics.
 #' @export
+#' @noRd
 #' @examples
+#' # Example 1: coverage audit of a spatiotemporal design
 #' d <- bayes_teaching_data("spatiotemporal")
-#' bayes_st_monitor(bayes_spatiotemporal(d,"yield","x","y","day",subject="plot_id"))
-#' bayes_st_monitor(d,"x","y","day","plot_id")
-#' bayes_st_monitor(d,"x","y","day")$complete_location_time_fraction
+#' des <- bayes_spatiotemporal(d, "yield", "x", "y", "day", ~ treatment,
+#'                             subject = "plot_id")
+#' bayes_st_monitor(des)
+#' # Example 2: the same audit on the raw monitoring table
+#' m <- bayes_teaching_data("st_monitoring")
+#' bayes_st_monitor(m, "x", "y", "week", subject = "sensor_id")
+#' # Example 3: diagnostic, dropping one visit shows incomplete coverage
+#' bayes_st_monitor(m[m$week != max(m$week), ], "x", "y", "week",
+#'                  subject = "sensor_id")
 bayes_st_monitor <- function(design, x_coord=NULL, y_coord=NULL, time=NULL, subject=NULL) {
   if (inherits(design,"bayes_design")) {
     if (design$type!="spatiotemporal") .baf_stop("A design input must have type 'spatiotemporal'.")
@@ -258,6 +345,7 @@ bayes_st_monitor <- function(design, x_coord=NULL, y_coord=NULL, time=NULL, subj
 }
 
 #' @export
+#' @noRd
 print.bayes_st_monitor <- function(x, ...) {
   cat("<bayes_st_monitor>
 ")

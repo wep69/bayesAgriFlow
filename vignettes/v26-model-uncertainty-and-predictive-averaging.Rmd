@@ -3,7 +3,7 @@ title: "Model Uncertainty and Predictive Averaging"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Model uncertainty and predictive averaging}
+  %\VignetteIndexEntry{Model Uncertainty and Predictive Averaging}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

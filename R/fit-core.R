@@ -222,15 +222,18 @@
   m0 <- rep(0, p)
   if ("(Intercept)" %in% colnames(X)) {
     scales[colnames(X) == "(Intercept)"] <- prior$intercept_scale
-    m0[colnames(X) == "(Intercept)"] <- mean(y)
+    m0[colnames(X) == "(Intercept)"] <- prior$native_center %||% mean(y)
   }
   V0i <- diag(1 / (scales^2), p)
   XtX <- crossprod(X)
   Vn <- solve(V0i + XtX)
-  mn <- as.vector(Vn %*% (V0i %*% m0 + crossprod(X, y)))
+  # Center first to avoid subtracting large, nearly equal sums of squares.
+  centered <- y - drop(X %*% m0)
+  delta <- drop(Vn %*% crossprod(X, centered))
+  mn <- m0 + delta
   an <- prior$sigma_shape + n / 2
-  bn <- prior$sigma_scale * sy^2 +
-    0.5 * (sum(y^2) + sum(m0 * (V0i %*% m0)) - sum(mn * (solve(Vn, mn))))
+  bn <- prior$sigma_scale * (prior$native_reference_sd %||% sy)^2 +
+    0.5 * (sum((centered - X %*% delta)^2) + sum((delta / scales)^2))
 
   set.seed(seed)
   sigma2 <- 1 / stats::rgamma(draws, shape = an, rate = bn)
@@ -455,7 +458,10 @@
                                     "mixture", "distributional") ||
     (design$type == "factorial" && !is.null(design$roles$block)) ||
     length(.baf_random_terms(design)) > 0L
-  if (has_group && length(.baf_random_terms(design)) > 0L) {
+  # Design-specific group terms are compiled directly in the formula.
+  direct_group <- design$type %in% c("rcbd", "split_plot", "split_split", "strip_plot") ||
+    (design$type == "factorial" && !is.null(design$roles$block))
+  if (has_group && (direct_group || length(.baf_random_terms(design)) > 0L)) {
     sd_scale <- if (fam %in% c("gaussian", "student")) sy else 1.5
     out <- c(out, brms::set_prior(sprintf("student_t(3, 0, %.10g)", sd_scale), class = "sd"))
   }
@@ -665,7 +671,10 @@ bayes_fit <- function(design, engine = c("auto", "native", "bayesfactor", "brms"
     seed = if (engine == "native") seed else compute$seed,
     started = started,
     finished = Sys.time(),
-    package_version = "1.3.0"
+    package_version = as.character(utils::packageVersion("bayesAgriFlow")),
+    backend_versions = vapply(switch(engine, native = character(),
+      brms = c("brms", compute$backend), pymc = "reticulate", bayesfactor = "BayesFactor"),
+      function(pkg) as.character(utils::packageVersion(pkg)), character(1))
   )
   class(out) <- "bayes_fit"
   out

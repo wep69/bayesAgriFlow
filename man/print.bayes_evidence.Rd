@@ -14,8 +14,10 @@ Compact console display for `bayes_evidence` objects: posterior evidence quantit
 The object `x`, invisibly.
 }
 \examples{
-des <- bayes_crd(bayes_teaching_data("crd"), "yield", "treatment")
-fit <- bayes_fit(des, engine = "native", draws = 1000)
-ev <- bayes_evidence(fit)
-ev
+if (requireNamespace("BayesFactor", quietly = TRUE)) {
+  des <- bayes_crd(bayes_teaching_data("crd"), "yield", "treatment")
+  fit <- bayes_fit(des, engine = "native", draws = 1000)
+  ev <- bayes_evidence(fit)
+  ev
+}
 }

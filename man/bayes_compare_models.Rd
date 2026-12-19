@@ -4,6 +4,12 @@
 \description{
 Compare brms-backed models by PSIS-LOO
 }
+\details{
+Models must use the same response columns, row order, shared data columns,
+and trials/exposure definitions. Predictor sets can differ. Include stable
+observation IDs as shared columns when rows could otherwise be ambiguous.
+Verify response scale and likelihood support before comparing models.
+}
 \usage{
 bayes_compare_models(...)
 }

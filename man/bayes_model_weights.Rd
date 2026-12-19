@@ -4,16 +4,23 @@
 \description{
 Compute predictive stacking, pseudo-BMA+, or pseudo-BMA weights from compatible brms-backed Bayesian models using PSIS-LOO predictive information.
 }
+\details{
+Models must use the same response columns, row order, shared data columns,
+and trials/exposure definitions. Predictor sets can differ. Include stable
+observation IDs as shared columns when rows could otherwise be ambiguous.
+Verify response scale and likelihood support before comparing models.
+}
 \usage{
 bayes_model_weights(fits,
                     method = c("stacking", "pseudobma+", "pseudobma"),
-                    cores = 1, bb_n = 1000, seed = 20260824)
+                    cores = 1, bb_n = 1000, seed = 20260824, moment_match = FALSE)
 }
 \arguments{
   \item{fits}{Named list of two or more compatible \code{bayes_fit} objects.}
   \item{method}{Predictive weighting method.}
   \item{cores}{Number of CPU cores passed to \code{loo::loo_model_weights()}.}
   \item{bb_n}{Number of Bayesian-bootstrap replicates for pseudo-BMA+.}
+  \item{moment_match}{Request moment matching in brms. Requires all Stan parameters saved.}
   \item{seed}{Random seed used by pseudo-BMA+ weighting.}
 }
 \value{
