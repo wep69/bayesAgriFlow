@@ -1,6 +1,6 @@
-# bayesAgriFlow 1.4.0 — Cheatsheet (10 pages, 156 functions)
+# bayesAgriFlow 1.5.0 — Cheatsheet (11 pages, 186 functions)
 
-Maintained textual source for `bayesAgriFlow-cheatsheet.pdf`. Function names verified against NAMESPACE (156 exports). No numerical results are depicted; code snippets are usage patterns.
+Maintained textual source for `bayesAgriFlow-cheatsheet.pdf`. Function names verified against NAMESPACE (186 exports). No numerical results are depicted; code snippets are usage patterns.
 
 
 ## Page 1. Quick start and experimental designs
@@ -298,3 +298,47 @@ bayes_report(res$fit, file = "report.md")
 - `bayes_batch()` — Fit one design per response
 
 *Alternative text:* Page 10 lists 2 functions for integrated end-to-end workflow: bayes_analyze, bayes_batch.
+
+
+## Page 11. 1.5.0 estimand modules: zeros, risk, priors, events, dose, stability, raters, sequential
+
+```r
+bayes_estimand_two_part(fit); bayes_estimand_yield_quantile(pred, threshold = 6.5)
+bayes_check_prior_conflict(pr, y); bayes_check_ppc_targeted(fit, y)
+bayes_estimand_ed(fit_dose); bayes_decide_select(fit_ammi)
+```
+
+**Remember:** Name the agronomic estimand first (P(zero), yield-risk quantile, ED50, P(top-q), latent severity); teaching Metropolis engines carry no hierarchy -- declared in each Rd.
+
+- `bayes_fit_two_part()` — Fit a two-part (zero-inflated or hurdle) model via brms
+- `bayes_two_part_families()` — Two-part families supported by the 1.5.0 module
+- `bayes_estimand_two_part()` — Two-part estimands: P(zero), positive mean and marginal mean
+- `bayes_design_composition()` — Declare a composition design (counts with a fixed total)
+- `bayes_estimand_composition()` — Composition estimands under a Dirichlet-multinomial posterior
+- `bayes_estimand_yield_quantile()` — Yield-risk quantile estimands from predictive draws
+- `bayes_prior_elicit()` — Elicit a prior by quantile matching (base R)
+- `bayes_prior_pool()` — Linear pooling of elicited priors
+- `bayes_check_prior_conflict()` — Prior-data conflict and sensitivity check (base R)
+- `bayes_check_ppc_targeted()` — Targeted posterior predictive check
+- `bayes_design_event()` — Declare a time-to-event design (emergence, disease onset, phenology)
+- `bayes_fit_time_to_event()` — Fit a cure-fraction AFT event-time model (base-R Metropolis)
+- `bayes_estimand_event_time()` — Event-time estimands: t10/t50/t90 and final fraction
+- `bayes_predict_event_by()` — Predict event probability by a horizon (decision layer)
+- `bayes_design_dose()` — Declare a dose-response design
+- `bayes_fit_dose_response()` — Fit a Bayesian dose-response curve (base-R Metropolis)
+- `bayes_estimand_ed()` — Effective-dose estimands (ED10/ED50/ED90)
+- `bayes_estimand_hormesis()` — Hormesis estimand: stimulation probability and peak dose
+- `bayes_decide_dose()` — Dose decision under a declared loss (decision layer)
+- `bayes_design_met()` — Declare a multi-environment trial (MET) design
+- `bayes_fit_ammi()` — AMMI fit as posterior draws of cell means (base R)
+- `bayes_estimand_stability()` — Stability estimands: B-WAAS, B-WAASY and SM
+- `bayes_decide_select()` — Genotype selection decision: P(top-q) under B-WAASY
+- `bayes_design_scoring()` — Declare a visual scoring design (raters and ordinal severity)
+- `bayes_fit_rater()` — Fit a many-facet ordinal rater model (base-R Metropolis)
+- `bayes_estimand_severity()` — Latent severity estimands by treatment
+- `bayes_estimand_rater()` — Rater severity estimands
+- `bayes_design_sequential()` — Declare a sequential monitoring design with a pre-registered rule
+- `bayes_simulate_sequential()` — Simulate a sequential design under null and alternative
+- `bayes_monitor_interim()` — Apply the pre-registered interim rule to observed data
+
+*Alternative text:* Page 11 lists 30 functions for 1.5.0 estimand modules: zeros, risk, priors, events, dose, stability, raters, sequential: bayes_fit_two_part, bayes_two_part_families, bayes_estimand_two_part, bayes_design_composition, bayes_estimand_composition, bayes_estimand_yield_quantile, bayes_prior_elicit, bayes_prior_pool, bayes_check_prior_conflict, bayes_check_ppc_targeted, bayes_design_event, bayes_fit_time_to_event, bayes_estimand_event_time, bayes_predict_event_by, bayes_design_dose, bayes_fit_dose_response, bayes_estimand_ed, bayes_estimand_hormesis, bayes_decide_dose, bayes_design_met, bayes_fit_ammi, bayes_estimand_stability, bayes_decide_select, bayes_design_scoring, bayes_fit_rater, bayes_estimand_severity, bayes_estimand_rater, bayes_design_sequential, bayes_simulate_sequential, bayes_monitor_interim.

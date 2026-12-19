@@ -62,7 +62,7 @@ remotes::install_github(
 
 Documentation: <https://wep69.github.io/bayesAgriFlow/>
 
-Cheatsheet 1.4.0 (PDF, 10 pages, complete 156-function map): <https://github.com/wep69/bayesAgriFlow/blob/main/cheatsheet/bayesAgriFlow_cheatsheets_1.4.0.pdf> (also installed under `inst/cheatsheets/`)
+Cheatsheet 1.5.0 (PDF, 11 pages, complete 186-function map): <https://github.com/wep69/bayesAgriFlow/blob/main/cheatsheet/bayesAgriFlow_cheatsheets_1.5.0.pdf> (also installed under `inst/cheatsheets/`)
 
 ## New in 1.5.0: named agronomic estimands
 
