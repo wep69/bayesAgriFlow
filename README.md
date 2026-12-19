@@ -1,4 +1,4 @@
-# bayesAgriFlow 1.4.1
+# bayesAgriFlow 1.5.0
 
 Release with 156 exports, 26 S3 registrations and 45 vignettes. Version 1.4.0
 consolidates the 1.3.0.90xx development line: guided entry points, predictive
@@ -63,6 +63,19 @@ remotes::install_github(
 Documentation: <https://wep69.github.io/bayesAgriFlow/>
 
 Cheatsheet 1.4.0 (PDF, 10 pages, complete 156-function map): <https://github.com/wep69/bayesAgriFlow/blob/main/cheatsheet/bayesAgriFlow_cheatsheets_1.4.0.pdf> (also installed under `inst/cheatsheets/`)
+
+## New in 1.5.0: named agronomic estimands
+
+Thirty new functions in six modules, same philosophy (design-aware,
+four layers, Imports base R only, optional backends in Suggests):
+two-part hurdle/zero-inflated models, composition and yield-risk
+quantiles; prior elicitation, pooling, conflict screening and
+targeted predictive checks; generic time-to-event with a cure
+fraction (germination-specific workflows remain in germinaFlow);
+dose-response with hormesis, ED estimands and dose decisions; AMMI
+stability indices B-WAAS/B-WAASY/SM with selection probabilities;
+many-facet rater models and pre-registered sequential monitoring.
+Vignettes v43-v48. Meta-analysis is deliberately out of scope.
 
 ## Five worked examples
 

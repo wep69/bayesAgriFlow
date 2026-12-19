@@ -24,7 +24,11 @@ A `bayes_optimum` object whose response field is net return.
 }
 \examples{
 # Example 1: economic nitrogen optimum
-f <- bayes_fit(bayes_polynomial(bayes_teaching_data("dose"), "yield", "nitrogen", 2), draws = 600)
+f <- bayes_fit(bayes_polynomial(bayes_teaching_data("dose"),
+    "yield",
+    "nitrogen",
+    2),
+    draws = 600)
 bayes_economic_optimum(f, c(0, 200), output_price = 1.2, input_cost_per_unit = 0.8)
 # Example 2: include a fixed operational cost
 bayes_economic_optimum(f, c(0, 200), 1.2, 0.8, fixed_cost = 20)

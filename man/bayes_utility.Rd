@@ -20,7 +20,8 @@ A \code{bayes_utility} object containing utility and original outcome draws plus
 }
 \examples{
 # Example 1
-y <- cbind(Control=rnorm(1000,5,.4), Fertilized=rnorm(1000,6,.5)); bayes_utility(y,1200,c(0,650))
+y <- cbind(Control=rnorm(1000,5,.4),
+    Fertilized=rnorm(1000,6,.5)); bayes_utility(y,1200,c(0,650))
 # Example 2
 bayes_utility(y, value_per_unit=1, action_costs=0)
 # Example 3

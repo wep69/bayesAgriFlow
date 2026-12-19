@@ -1,0 +1,38 @@
+---
+title: "Time-to-event with a cure fraction"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Time-to-event with a cure fraction}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+```
+
+
+# Purpose
+
+Emergence, disease onset and phenology are event-time problems: units
+that never show the event are not missing data, and daily inspection
+means interval censoring. Scope boundary: germination-specific
+workflows (hydrothermal time, seed-lot design) belong to the companion
+germinaFlow package; this module is the generic event-time layer.
+
+```{r}
+d <- bayes_teaching_data("event")
+fit <- bayes_fit_time_to_event(
+  bayes_design_event(d, "day_lower", "day_upper", "event", "treatment"),
+  draws = 2000)
+bayes_estimand_event_time(fit)
+bayes_predict_event_by(fit, horizon = 7, threshold = 0.7)
+```
+
+Quantiles are unconditional: if the cure fraction exceeds 1 - q, the
+q-quantile does not exist and is reported as such. Cure and a
+long-tailed latency are weakly separated in a short window; report
+sensitivity to the window length.
+

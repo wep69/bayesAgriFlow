@@ -1,0 +1,39 @@
+---
+title: "Visual scoring raters and sequential monitoring"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Visual scoring raters and sequential monitoring}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+```
+
+
+# Purpose
+
+Disease severity scores mix incidence, latent severity and rater
+harshness. Sequential monitoring mixes evidence accumulation with
+error inflation from repeated looks. Both modules separate the parts.
+
+```{r}
+d <- bayes_teaching_data("scoring")
+fit <- bayes_fit_rater(bayes_design_scoring(d, "score", "treatment",
+                                            "rater"), draws = 2000)
+bayes_estimand_severity(fit)
+bayes_estimand_rater(fit)
+```
+
+```{r}
+des <- bayes_design_sequential(c(20, 40, 60), threshold = 0.975)
+bayes_simulate_sequential(des, truth = c(0, 0.5), reps = 2000)
+```
+
+The sequential rule must be registered before the first look;
+unplanned peeking invalidates the simulation. Adaptive field
+reallocation is not part of this module.
+

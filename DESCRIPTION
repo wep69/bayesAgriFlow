@@ -1,7 +1,7 @@
 Package: bayesAgriFlow
 Type: Package
 Title: Unified Bayesian Workflows for Agricultural Experimental Designs
-Version: 1.4.1
+Version: 1.5.0
 Authors@R: c(
     person("Walter Esfrain", "Pereira",
            role = c("aut", "cre", "cph"),
@@ -24,7 +24,8 @@ Imports: stats, utils, graphics, parallel, grDevices
 Suggests: BayesFactor, bayestestR, posterior, brms, cmdstanr, rstan,
         BFpack, bridgesampling, loo, projpred, bayesplot, emmeans,
         lme4, mgcv, rsm, officer, openxlsx, vdiffr, AlgDesign, terra,
-        sf, reticulate, ggplot2, knitr, rmarkdown, testthat (>= 3.0.0)
+        sf, reticulate, ggplot2, knitr, rmarkdown, priorsense, SHELF,
+        testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://wep69.github.io/bayesAgriFlow/,

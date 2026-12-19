@@ -30,5 +30,9 @@ bayes_censored(d, "residue", ~ treatment, "censor", group = "block", family = "l
 bayes_censored(d, "residue", ~ treatment, "censor", family = "gaussian")
 
 # Example 3
-bayes_censoring_summary(bayes_censored(d, "residue", ~ treatment, "censor", family = "lognormal"))
+bayes_censoring_summary(bayes_censored(d,
+    "residue",
+    ~ treatment,
+    "censor",
+    family = "lognormal"))
 }

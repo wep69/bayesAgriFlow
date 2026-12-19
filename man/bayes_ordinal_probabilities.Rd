@@ -22,7 +22,9 @@ Version 1.0.0 routes this structure to optional brms/Stan. Priors, posterior pre
 if (FALSE) bayes_ordinal_probabilities(ordinal_fit)
 
 # Example 2
-if (FALSE) bayes_ordinal_probabilities(ordinal_fit, newdata = ordinal_fit$design$data[1:3, ])
+if (FALSE) bayes_ordinal_probabilities(ordinal_fit,
+    newdata = ordinal_fit$design$data[1:3,
+    ])
 
 # Example 3
 if (FALSE) bayes_ordinal_probabilities(ordinal_fit, level = 0.90)

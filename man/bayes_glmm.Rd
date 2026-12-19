@@ -7,7 +7,10 @@ Specify a generalized linear mixed model
 \usage{
 bayes_glmm(data, response, fixed, group,
                        family = c("bernoulli", "binomial", "poisson",
-                                  "negbinomial", "gamma", "lognormal", "beta"),
+                                  "negbinomial", "gamma", "lognormal", "beta",
+                                  "zero_inflated_negbinomial",
+                                  "hurdle_negbinomial", "hurdle_gamma",
+                                  "beta_binomial"),
                        random_slopes = NULL, nested = NULL, crossed = NULL,
                        trials = NULL, exposure = NULL, link = NULL)
 }

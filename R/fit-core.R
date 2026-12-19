@@ -284,6 +284,9 @@
   if (fam == "zero_inflated_negbinomial") return(brms::zero_inflated_negbinomial(link = link %||% "log"))
   if (fam == "hurdle_poisson") return(brms::hurdle_poisson(link = link %||% "log"))
   if (fam == "hurdle_negbinomial") return(brms::hurdle_negbinomial(link = link %||% "log"))
+  if (fam == "hurdle_gamma") return(brms::hurdle_gamma(link = link %||% "log"))
+  if (fam == "beta_binomial") return(brms::beta_binomial(link = link %||% "logit"))
+  if (fam == "dirichlet_multinomial") return(brms::dirichlet_multinomial(link = link %||% "logit"))
   if (fam == "zero_one_inflated_beta") return(brms::zero_one_inflated_beta(link = link %||% "logit"))
   .baf_stop("Unsupported brms family: ", fam)
 }

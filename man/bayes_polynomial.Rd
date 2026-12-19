@@ -22,5 +22,9 @@ bayes_polynomial(bayes_teaching_data("dose"), "yield", "nitrogen", degree = 2)
 # Example 2: cubic model
 bayes_polynomial(bayes_teaching_data("dose"), "yield", "nitrogen", degree = 3)
 # Example 3: fit a quadratic model
-bayes_fit(bayes_polynomial(bayes_teaching_data("dose"), "yield", "nitrogen", 2), draws = 500)
+bayes_fit(bayes_polynomial(bayes_teaching_data("dose"),
+    "yield",
+    "nitrogen",
+    2),
+    draws = 500)
 }

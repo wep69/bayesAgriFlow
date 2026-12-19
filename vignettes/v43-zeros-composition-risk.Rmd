@@ -1,0 +1,45 @@
+---
+title: "Two-part models, composition and yield risk"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Two-part models, composition and yield risk}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+```
+
+
+# Purpose
+
+Pest counts with many zeros, species composition with a fixed total and
+yield-risk quantiles share one lesson: report the named estimand, not
+the raw coefficients. Hurdle zeros are structural; zero-inflated zeros
+mix structural and sampling zeros. Negative correlation between
+composition counts is an artefact of the fixed total.
+
+```{r}
+d <- bayes_teaching_data("composition")
+des <- bayes_design_composition(d, c("grass", "broadleaf", "sedge"),
+                                "treatment")
+bayes_estimand_composition(des)
+```
+
+```{r}
+set.seed(1)
+yrep <- matrix(rnbinom(4000, 2, mu = 8), ncol = 1)
+yrep[sample(4000, 1600)] <- 0
+bayes_estimand_two_part(yrep)
+bayes_estimand_yield_quantile(rnorm(4000, 7, 1.2), threshold = 5)
+```
+
+Fitting a two-part model uses the explicit brms/CmdStan backend
+(`bayes_fit_two_part()`); nothing is installed silently. Yield
+quantiles come from the predictive distribution of a validated model,
+not from an asymmetric-Laplace quantile fit, whose naive intervals can
+undercover.
+

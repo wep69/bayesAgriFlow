@@ -155,3 +155,33 @@ page,page_title,function,role,key_inputs,output,source_text,alternative_text,evi
 9,"Graphics, reports and export",bayes_explore,Export an offline interactive companion,,,cheatsheet-source.md,"bayes_explore: Export an offline interactive companion (page 9, Graphics, reports and export)",NAMESPACE
 10,Integrated end-to-end workflow,bayes_analyze,Run the integrated Bayesian workflow,,,cheatsheet-source.md,"bayes_analyze: Run the integrated Bayesian workflow (page 10, Integrated end-to-end workflow)",NAMESPACE
 10,Integrated end-to-end workflow,bayes_batch,Fit one design per response,,,cheatsheet-source.md,"bayes_batch: Fit one design per response (page 10, Integrated end-to-end workflow)",NAMESPACE
+11,1.5.0 estimand modules,bayes_fit_two_part,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_fit_two_part: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_two_part_families,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_two_part_families: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_two_part,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_two_part: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_design_composition,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_design_composition: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_composition,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_composition: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_yield_quantile,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_yield_quantile: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_prior_elicit,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_prior_elicit: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_prior_pool,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_prior_pool: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_check_prior_conflict,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_check_prior_conflict: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_check_ppc_targeted,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_check_ppc_targeted: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_design_event,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_design_event: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_fit_time_to_event,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_fit_time_to_event: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_event_time,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_event_time: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_predict_event_by,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_predict_event_by: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_design_dose,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_design_dose: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_fit_dose_response,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_fit_dose_response: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_ed,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_ed: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_hormesis,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_hormesis: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_decide_dose,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_decide_dose: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_design_met,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_design_met: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_fit_ammi,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_fit_ammi: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_stability,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_stability: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_decide_select,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_decide_select: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_design_scoring,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_design_scoring: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_fit_rater,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_fit_rater: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_severity,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_severity: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_estimand_rater,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_estimand_rater: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_design_sequential,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_design_sequential: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_simulate_sequential,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_simulate_sequential: 1.5.0 estimand module,NAMESPACE
+11,1.5.0 estimand modules,bayes_monitor_interim,Named agronomic estimand (1.5.0),,,cheatsheet-source.md,bayes_monitor_interim: 1.5.0 estimand module,NAMESPACE

@@ -21,7 +21,10 @@ A `bayes_design`.
 # Example 1: cultivar-specific dose curves
 bayes_qual_quant(bayes_teaching_data("qual_quant"), "yield", "cultivar", "nitrogen")
 # Example 2: inspect the generated analysis plan
-bayes_plan(bayes_qual_quant(bayes_teaching_data("qual_quant"), "yield", "cultivar", "nitrogen"))
+bayes_plan(bayes_qual_quant(bayes_teaching_data("qual_quant"),
+    "yield",
+    "cultivar",
+    "nitrogen"))
 # Example 3: fit the interaction model
 bayes_fit(bayes_qual_quant(bayes_teaching_data("qual_quant"), "yield",
           "cultivar", "nitrogen"), draws = 500)

@@ -1,3 +1,24 @@
+# bayesAgriFlow 1.5.0 (development)
+
+## New estimand modules
+
+* Two-part (hurdle/zero-inflated) families via explicit brms backend,
+  composition estimands with overdispersion inflation, and yield-risk
+  quantile estimands from predictive draws.
+* Prior elicitation by quantile matching, linear pooling, prior-data
+  conflict screening and targeted posterior predictive checks.
+* Generic time-to-event models with interval censoring and a cure
+  fraction (germination-specific workflows remain in germinaFlow).
+* Dose-response curves (log-logistic, Brain-Cousens, Cedergreen) with
+  ED estimands, hormesis probability and dose decisions under a
+  declared loss.
+* AMMI stability indices B-WAAS/B-WAASY/SM from posterior draws and
+  genotype selection probabilities.
+* Many-facet ordinal rater model with latent severity estimands, and
+  sequential monitoring by pre-registered rules with simulation.
+* Six new simulated teaching datasets; vignettes v43-v48.
+* Meta-analysis / network meta-analysis deliberately out of scope.
+
 # bayesAgriFlow 1.4.1
 
 * Fix `bayes_st_forecast()` (and `bayes_predict()` on new spatiotemporal

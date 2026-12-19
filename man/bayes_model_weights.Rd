@@ -32,5 +32,8 @@ if (FALSE) bayes_model_weights(list(linear = fit1, quadratic = fit2))
 # Example 2
 if (FALSE) bayes_model_weights(list(m1 = fit1, m2 = fit2), method = "pseudobma+")
 # Example 3
-if (FALSE) bayes_model_weights(list(m1 = fit1, m2 = fit2), method = "pseudobma", cores = 4)
+if (FALSE) bayes_model_weights(list(m1 = fit1,
+    m2 = fit2),
+    method = "pseudobma",
+    cores = 4)
 }

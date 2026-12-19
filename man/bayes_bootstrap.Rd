@@ -32,5 +32,9 @@ bb <- bayes_bootstrap(bayes_teaching_data("crd"), "yield", "treatment", draws = 
 bb$summary
 
 # Example 3
-bayes_bootstrap(bayes_teaching_data("crd"), "yield", "treatment", statistic = "median", draws = 500)
+bayes_bootstrap(bayes_teaching_data("crd"),
+    "yield",
+    "treatment",
+    statistic = "median",
+    draws = 500)
 }

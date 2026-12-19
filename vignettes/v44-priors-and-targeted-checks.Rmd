@@ -1,0 +1,43 @@
+---
+title: "Prior elicitation, conflict and targeted checks"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Prior elicitation, conflict and targeted checks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+```
+
+
+# Purpose
+
+Priors are part of the analysis, not an appendix. Elicit them from
+quantiles, pool experts transparently, screen for prior-data conflict
+and check the model on statistics tied to your estimand. pd, ROPE and
+Bayes factors are not an automatic trio; ROPE bounds belong in
+agronomic units.
+
+```{r}
+a <- bayes_prior_elicit(c("0.25" = 0.2, "0.75" = 0.8), "normal")
+b <- bayes_prior_elicit(c("0.25" = 0.0, "0.75" = 0.5), "normal")
+bayes_prior_pool(list(a, b))
+set.seed(1)
+bayes_check_prior_conflict(rnorm(4000, 0, 1), rnorm(4000, .3, .4))
+```
+
+```{r}
+set.seed(2)
+y <- rpois(80, 3); y[sample(80, 30)] <- 0
+bayes_check_ppc_targeted(y, matrix(rpois(2000 * 80, 2), nrow = 2000),
+                         stats = "zero_prop")
+```
+
+The zero-proportion check flags the missing hurdle part immediately,
+which a generic discrepancy might dilute. For joint power-scaling
+sensitivity, use the priorsense package when installed.
+

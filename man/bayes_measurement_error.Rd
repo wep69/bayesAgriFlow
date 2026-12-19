@@ -27,8 +27,17 @@ d <- bayes_teaching_data("measurement_error")
 bayes_measurement_error(d, "yield", ~ soil_n + cultivar, "soil_n", "soil_n_se")
 
 # Example 2
-bayes_measurement_error(d, "yield", ~ soil_n + cultivar, "soil_n", "soil_n_se", ~ organic_matter)
+bayes_measurement_error(d,
+    "yield",
+    ~ soil_n + cultivar,
+    "soil_n",
+    "soil_n_se",
+    ~ organic_matter)
 
 # Example 3
-bayes_plan(bayes_measurement_error(d, "yield", ~ soil_n + cultivar, "soil_n", "soil_n_se"))
+bayes_plan(bayes_measurement_error(d,
+    "yield",
+    ~ soil_n + cultivar,
+    "soil_n",
+    "soil_n_se"))
 }

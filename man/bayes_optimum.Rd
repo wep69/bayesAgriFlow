@@ -20,7 +20,11 @@ A `bayes_optimum` object with draw-level optima and summaries.
 }
 \examples{
 # Example 1: quadratic biological optimum
-f <- bayes_fit(bayes_polynomial(bayes_teaching_data("dose"), "yield", "nitrogen", 2), draws = 600)
+f <- bayes_fit(bayes_polynomial(bayes_teaching_data("dose"),
+    "yield",
+    "nitrogen",
+    2),
+    draws = 600)
 bayes_optimum(f, domain = c(0, 200))
 # Example 2: a finer optimization grid
 bayes_optimum(f, domain = c(0, 200), grid = 501)

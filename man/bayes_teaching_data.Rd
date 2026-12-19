@@ -13,8 +13,8 @@ bayes_teaching_data(name = c(
   "missing", "censored", "ordinal", "mixture", "distributional",
   "model_selection", "decision", "voi", "ccd", "ccd_multiresponse",
   "pseudoquadratic", "spatiotemporal", "st_monitoring", "uav",
-  "satellite", "sensor_fusion", "rs_calibration"
-))
+  "satellite", "sensor_fusion", "rs_calibration", "two_part",
+  "composition", "event", "dose_response", "met", "scoring"))
 }
 \arguments{
   \item{name}{One of the frozen teaching datasets.}

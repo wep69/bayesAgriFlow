@@ -1,0 +1,36 @@
+---
+title: "Dose-response, hormesis and effective doses"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dose-response, hormesis and effective doses}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+```
+
+
+# Purpose
+
+Herbicide and input dose-response needs ED values with uncertainty and
+an honest hormesis test: a positive stimulation parameter is not
+evidence until it exceeds a declared delta in response units.
+
+```{r}
+d <- bayes_teaching_data("dose_response")
+fit <- bayes_fit_dose_response(bayes_design_dose(d, "dose", "biomass"),
+                               model = "brain_cousens", draws = 2000)
+bayes_estimand_ed(fit)
+bayes_estimand_hormesis(fit, delta = 0.3)
+bayes_decide_dose(fit, candidates = c(1, 3, 10, 30),
+                  target_response = 4, cost_per_dose = 0.05)
+```
+
+ED is defined on the descending limb relative to the fitted
+asymptotes. If doses do not bracket the response mid-point, the design
+object warns that ED is prior-driven extrapolation.
+

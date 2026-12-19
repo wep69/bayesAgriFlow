@@ -19,7 +19,10 @@ bayes_design(data, response, treatment = NULL, block = NULL,
                          trials = NULL, exposure = NULL,
                          family = c("gaussian", "student", "bernoulli",
                                     "binomial", "poisson", "negbinomial",
-                                    "gamma", "lognormal", "beta"),
+                                    "gamma", "lognormal", "beta",
+                                    "zero_inflated_negbinomial",
+                                    "hurdle_negbinomial", "hurdle_gamma",
+                                    "beta_binomial"),
                          link = NULL, degree = 2L,
                          ancova_interaction = FALSE,
                          type = c("crd", "rcbd", "latin_square",
@@ -51,8 +54,10 @@ bayes_design(data, response, treatment = NULL, block = NULL,
   \item{covariate}{Name of a quantitative covariate for ANCOVA.}
   \item{fixed}{Fixed-effect specification for mixed, repeated, and GLMM models. Supply a one-sided formula or a character vector of column names.}
   \item{group}{Character vector of random-intercept grouping factors.}
-  \item{random_slopes}{Named list mapping grouping factors to random-slope predictors, for example `list(block = "dose")`.}
-  \item{nested}{Optional list of nested grouping chains such as `list(c("site", "block"))`.}
+  \item{random_slopes}{Named list mapping grouping factors to random-slope predictors,
+    for example `list(block = "dose")`.}
+  \item{nested}{Optional list of nested grouping chains such as `list(c("site",
+    "block"))`.}
   \item{crossed}{Optional character vector of crossed random-intercept factors.}
   \item{subject}{Subject or experimental-unit identifier for repeated measures.}
   \item{time}{Time variable for repeated measures.}

@@ -30,5 +30,8 @@ if (FALSE) bayes_projection_select(reference_fit)
 # Example 2
 if (FALSE) bayes_projection_select(reference_fit, cv_method="kfold", K=5)
 # Example 3
-if (FALSE) bayes_projection_select(reference_fit, cross_validate=FALSE, method="L1", nterms_max=8)
+if (FALSE) bayes_projection_select(reference_fit,
+    cross_validate=FALSE,
+    method="L1",
+    nterms_max=8)
 }

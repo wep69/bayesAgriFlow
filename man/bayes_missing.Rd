@@ -27,7 +27,11 @@ d <- bayes_teaching_data("missing")
 bayes_missing(d, "yield", ~ soil_n + organic_matter, "soil_n")
 
 # Example 2
-bayes_missing(d, "yield", ~ soil_n + organic_matter, "soil_n", list(soil_n = ~ organic_matter))
+bayes_missing(d,
+    "yield",
+    ~ soil_n + organic_matter,
+    "soil_n",
+    list(soil_n = ~ organic_matter))
 
 # Example 3
 bayes_plan(bayes_missing(d, "yield", ~ soil_n + organic_matter, "soil_n"))

@@ -190,7 +190,10 @@ bayes_strip_plot <- function(data, response, block, strip_row, strip_column,
 #'            exposure = "exposure")
 bayes_glmm <- function(data, response, fixed, group,
                        family = c("bernoulli", "binomial", "poisson",
-                                  "negbinomial", "gamma", "lognormal", "beta"),
+                                  "negbinomial", "gamma", "lognormal", "beta",
+                                  "zero_inflated_negbinomial",
+                                  "hurdle_negbinomial", "hurdle_gamma",
+                                  "beta_binomial"),
                        random_slopes = NULL, nested = NULL, crossed = NULL,
                        trials = NULL, exposure = NULL, link = NULL) {
   family <- match.arg(family)

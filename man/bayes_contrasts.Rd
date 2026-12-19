@@ -2,7 +2,8 @@
 \alias{bayes_contrasts}
 \title{Pairwise posterior treatment contrasts}
 \description{
-Contrasts are computed from posterior draws of standardized population-level treatment means. In version 0.3.0 the population is the observed covariate distribution. For multilevel `brms` fits, grouping effects are omitted from the marginal mean (`re_formula = NA`).
+Contrasts are computed from posterior draws of standardized population-level treatment means. In version 0.3.0 the population is the observed covariate distribution. For multilevel `brms` fits,
+    grouping effects are omitted from the marginal mean (`re_formula = NA`).
 }
 \usage{
 bayes_contrasts(fit, factor, rope = NULL, meaningful = NULL,

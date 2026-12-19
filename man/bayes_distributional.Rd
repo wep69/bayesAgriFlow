@@ -26,8 +26,14 @@ d <- bayes_teaching_data("distributional")
 bayes_distributional(d, "yield", ~ irrigation + treatment, list(sigma = ~ treatment))
 
 # Example 2
-bayes_distributional(d, "yield", ~ irrigation * treatment, list(sigma = ~ irrigation + treatment))
+bayes_distributional(d,
+    "yield",
+    ~ irrigation * treatment,
+    list(sigma = ~ irrigation + treatment))
 
 # Example 3
-bayes_plan(bayes_distributional(d, "yield", ~ irrigation + treatment, list(sigma = ~ treatment)))
+bayes_plan(bayes_distributional(d,
+    "yield",
+    ~ irrigation + treatment,
+    list(sigma = ~ treatment)))
 }

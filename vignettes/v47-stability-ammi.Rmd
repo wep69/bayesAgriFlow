@@ -1,0 +1,36 @@
+---
+title: "Genotype stability: B-WAAS, B-WAASY and selection"
+author: "bayesAgriFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Genotype stability: B-WAAS, B-WAASY and selection}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(bayesAgriFlow)
+```
+
+
+# Purpose
+
+Multi-environment selection needs stability with uncertainty, not a
+point ranking. B-WAAS summarises absolute AMMI scores weighted by
+axis variance; B-WAASY combines yield and stability with breeder
+weights; P(top-q) turns the posterior into a selection decision.
+
+```{r}
+d <- bayes_teaching_data("met")
+fit <- bayes_fit_ammi(bayes_design_met(d, "genotype", "environment",
+                                       "yield"), draws = 1000)
+bayes_estimand_stability(fit)
+bayes_decide_select(fit, top_q = 3)
+```
+
+Indices summarise the tested environments only. Factor-analytic
+models with environmental covariates and prediction in untested
+environments are a later line. Axis rotation/sign is not identified,
+so indices use absolute scores.
+
