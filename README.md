@@ -64,6 +64,13 @@ Documentation: <https://wep69.github.io/bayesAgriFlow/>
 
 Cheatsheet 1.5.0 (PDF, 11 pages, complete 186-function map): <https://github.com/wep69/bayesAgriFlow/blob/main/cheatsheet/bayesAgriFlow_cheatsheets_1.5.0.pdf> (also installed under `inst/cheatsheets/`)
 
+Image infographics (English): a dense illustrated series of sixteen
+infographics mapping the functions of each layer — purpose, when to use
+each function, and a minimal usage example — collected in the
+[atlas (PDF, 17 pages)](https://github.com/wep69/bayesAgriFlow/blob/main/inst/infographics/image-en/atlas-infographics-image-en.pdf)
+under `inst/infographics/image-en/`, with alternative texts. Numbers in the
+illustrations are schematic.
+
 ## New in 1.5.0: named agronomic estimands
 
 Thirty new functions in six modules, same philosophy (design-aware,
